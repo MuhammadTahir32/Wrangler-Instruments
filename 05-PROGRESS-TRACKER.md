@@ -1,0 +1,226 @@
+# Progress Tracker
+### Wrangler Surgical Instruments — Webstore & Admin · v1.0
+
+**How to use:** update `Status` and `Completion %` as work proceeds; keep `Notes` for blockers and decisions. A task is *Completed* only when it meets the Definition of Done (Implementation Plan §18). IDs match `03-IMPLEMENTATION-PLAN.md` and `04-ROADMAP.md`.
+
+**Statuses:** Not Started · Planned · In Progress · Blocked · Review · Completed  |  **Priority:** Critical · High · Medium · Low  |  Tags in Notes: *NOW* = required for v1.0 but may follow the MVP gate; *FUT* = post-launch.
+
+## Phase summary
+
+| Phase | Name | Tasks | Completed | Avg. completion % |
+|---|---|---:|---:|---:|
+| P0 | Discovery & Content Audit | 10 | 1 | 20% |
+| P1 | Brand & Design System | 10 | 0 | 0% |
+| P2 | Architecture & Setup | 8 | 0 | 0% |
+| P3 | Supabase Foundation | 11 | 0 | 0% |
+| P4 | Core Website | 13 | 0 | 0% |
+| P5 | Catalog & Commerce | 12 | 0 | 0% |
+| P6 | Admin Panel | 17 | 0 | 0% |
+| P7 | Data Migration | 6 | 0 | 0% |
+| P8 | Motion & Interaction Polish | 8 | 0 | 0% |
+| P9 | QA & Accessibility | 7 | 0 | 0% |
+| P10 | Performance & SEO | 7 | 0 | 0% |
+| P11 | Deployment & Launch | 8 | 0 | 0% |
+| P12 | Post-launch | 4 | 0 | 0% |
+| **All** | | **121** | **1** | **2%** |
+
+## Detailed tracker
+
+
+### P0 — Discovery & Content Audit
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P0 | **P0-00** Analyze source material | Slice & review all 21 site screenshots; compare 2 admin samples; read download.md; sample brand colors; light market research | Critical | — | Completed | 100% | Findings in PRD §2–3, §11.1 |
+| P0 | **P0-00b** Draft planning documents | PRD; Brand Theme; Implementation Plan; Roadmap; Tracker | Critical | P0-00 | Review | 95% | Awaiting your review/sign-off |
+| P0 | **P0-01** PRD sign-off & open questions | Review PRD; answer Q1–Q9 (pricing visibility, COD scope, entity naming, export, appointments, email, roles, analytics, content owner); record decisions | Critical | P0-00b | Planned | 0% | Defaults in PRD §18.2 apply if unanswered |
+| P0 | **P0-02** Asset inventory | Logo (SVG); certificate PDFs + numbers/validity; factory/QA photos; brand copy; catalog PDFs | Critical | P0-01 | Planned | 0% |  |
+| P0 | **P0-03** Obtain product export | WooCommerce CSV/DB export; original image files; attribute/tag lists; confirm product count (758 seen) | Critical | P0-01 | Planned | 0% | Fallback: scrape |
+| P0 | **P0-04** Competitor audit | Select 5–8 named competitors (Sialkot + EU/UK/US); audit nav, PDP data, quote flow, trust, performance; summarize patterns | Medium | P0-01 | Planned | 0% | Current research is light (PRD §3) |
+| P0 | **P0-05** Crawl & redirect inventory | Crawl live site; export URLs + titles + metadata; map old→new URLs (incl. 6 Sustainability subpages, /mdr) | High | P0-01 | Planned | 0% |  |
+| P0 | **P0-06** Taxonomy cleanup | Resolve 28-category overlaps (Knives & Scalpel / Knives & Blades / Scalpel); group by specialty; define facet value lists (11 facets); client approval | High | P0-03 | Planned | 0% | Needs client product knowledge |
+| P0 | **P0-07** Regulatory claims review | List all certification/FDA/CE/UKCA/MDR claims; verify wording vs documents; decide approved phrasing | High | P0-02 | Planned | 0% | Risk R6 |
+| P0 | **P0-08** Photography spec & shoot list | Define specimen-photo standard; shortlist ~30 hero/category SKUs; schedule shoot or sourcing | Medium | P0-02 | Planned | 0% | Risk R4 |
+
+### P1 — Brand & Design System
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P1 | **P1-01** Finalize brand theme & logo usage | Confirm palette; logo SVG one-color versions; clear-space rules; sign-off | High | P0-02 | Not Started | 0% |  |
+| P1 | **P1-02** Typography setup | Self-host Inter Tight + JetBrains Mono; subset; fluid type scale; admin scale | High | P1-01 | Not Started | 0% |  |
+| P1 | **P1-03** Token contrast automation | Script computes WCAG ratios for all token pairs; fail below AA; re-verify success-tint pair | High | P1-01 | Not Started | 0% |  |
+| P1 | **P1-04** Wireframes | Home (8 frames @96svh); Listing; PDP; Quote; Checkout; mobile variants | High | P0-01 | Not Started | 0% |  |
+| P1 | **P1-05** Hi-fi: Home | 8 sections desktop + mobile; hero plate & callouts; range index; pinned story; evidence; lanes; map; resources; quote band | Critical | P1-04, P1-01 | Not Started | 0% |  |
+| P1 | **P1-06** Hi-fi: catalog & commerce | Listing (grid/table/facets/mobile sheet); PDP; Quote builder; COD checkout; confirmations; empty/error states | Critical | P1-04 | Not Started | 0% |  |
+| P1 | **P1-07** Hi-fi: admin | Shell + ink sidebar; dashboard; data table; product editor; order detail; quote editor | Critical | P1-01 | Not Started | 0% | Direction B improved (PRD §11.1) |
+| P1 | **P1-08** Motion storyboards | Per-section entry/scroll/hover/transition/reduced-motion/touch table; timings from tokens | High | P1-05 | Not Started | 0% |  |
+| P1 | **P1-09** Component inventory & state matrix | List components; 7 states each; keyboard/pointer/touch notes; long-content & empty rules | High | P1-05, P1-06 | Not Started | 0% |  |
+| P1 | **P1-10** Design review & freeze (M1) | Review with client; collect changes; freeze | Critical | P1-05..09 | Not Started | 0% |  |
+
+### P2 — Architecture & Setup
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P2 | **P2-01** Stack spike (go/no-go) | Scaffold TanStack Start; deploy to Workers staging; SSR + server fn + env + Supabase read; cookie auth; measure bundle/cold start; document fallback | Critical | — | Planned | 0% | Retires R1/R2 |
+| P2 | **P2-02** Repo & tooling | pnpm; TS strict; ESLint (a11y, Tailwind); Prettier; Husky; Tailwind v4; shadcn init; CVA; Lucide | Critical | P2-01 | Not Started | 0% |  |
+| P2 | **P2-03** Style architecture & enforcement | tokens.css; base.css; utilities.css (section-frame/flow, container-page, eyebrow, ruler-edge, spec-row, plate); vendor.css; stylelint; arbitrary-value rule | Critical | P2-02, P1-01 | Not Started | 0% | The 'no CSS mess' contract |
+| P2 | **P2-04** Routing skeleton | _site/_account/_admin/_auth layouts; pending/error/notFound boundaries; head() scaffolding; search-param schemas | High | P2-02 | Not Started | 0% |  |
+| P2 | **P2-05** Environments & secrets | Supabase staging + prod projects; Cloudflare envs; typed env loader; secrets handling | High | P2-01 | Not Started | 0% |  |
+| P2 | **P2-06** CI pipeline | Typecheck; lint; unit; build; preview deploy; Playwright smoke; migration check; bundle grep for service key | High | P2-02 | Not Started | 0% |  |
+| P2 | **P2-07** Motion foundation | LenisProvider (single RAF with gsap.ticker); useMotion presets (matchMedia); Reveal; SplitHeading; PinnedStory shell; LazyMotionRoot; reduced-motion switch | High | P2-02, P1-08 | Not Started | 0% |  |
+| P2 | **P2-08** Testing harness | Vitest; Testing Library; Playwright; axe; pgTAP wiring | Medium | P2-02 | Not Started | 0% |  |
+
+### P3 — Supabase Foundation
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P3 | **P3-01** Migrations: core catalog | categories; products; variants; images; documents; extensions/enums/helpers | Critical | P2-05 | Not Started | 0% |  |
+| P3 | **P3-02** Migrations: facets, stock | facet_types/values/product_facet_values; certificates; inventory_levels/movements | Critical | P3-01 | Not Started | 0% |  |
+| P3 | **P3-03** Migrations: people & orders | profiles; customers; addresses; orders; items; status history; payments; cod_collections; delivery_zones | Critical | P3-01 | Not Started | 0% |  |
+| P3 | **P3-04** Migrations: quotes | quotes; items; messages; attachments; status history | Critical | P3-01 | Not Started | 0% |  |
+| P3 | **P3-05** Migrations: content & system | articles; pages; site_blocks; promotions; locations; store_settings; inquiries; email_outbox; audit_log + triggers | High | P3-01 | Not Started | 0% |  |
+| P3 | **P3-06** Auth, roles, permissions | roles; role_permissions; staff_members; custom_access_token_hook; owner bootstrap; MFA policy | Critical | P3-03 | Not Started | 0% |  |
+| P3 | **P3-07** RLS policies & views | Default deny; public views; customer-own policies; staff policies per module; no anon inserts | Critical | P3-02..06 | Not Started | 0% |  |
+| P3 | **P3-08** Storage buckets & policies | product-media; documents; quote-attachments; signed upload/download flows; MIME/size rules | High | P3-06 | Not Started | 0% |  |
+| P3 | **P3-09** RLS / SQL test suite | pgTAP: anon limits; cross-customer isolation; role limits; stock non-negative; transitions; idempotency | Critical | P3-07, P3-10 | Not Started | 0% | Release gate |
+| P3 | **P3-10** SQL business functions | catalog_search + facet counts; place_cod_order; submit_quote; transition_order/quote; adjust_stock; number sequences | Critical | P3-02..04 | Not Started | 0% |  |
+| P3 | **P3-11** Seed data | Categories; facets; ~40 sample products; certificates; zones; settings; test staff | Medium | P3-07 | Not Started | 0% |  |
+
+### P4 — Core Website
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P4 | **P4-01** App shell | Navbar (transparent→solid); mega-menu (grouped); mobile sheet; basket icon; search trigger; footer; skip link | Critical | P2-04, P1-05 | Not Started | 0% |  |
+| P4 | **P4-02** Section & pattern primitives | SectionFrame; RulerEdge; Plate; DimensionCallout; Eyebrow; PageHeader; CertTag | Critical | P2-03 | Not Started | 0% |  |
+| P4 | **P4-03** Home — static build | Sections 1–8 at 96svh frames; responsive; real data hooks (certs, locations) | Critical | P4-02, P3-05 | Not Started | 0% |  |
+| P4 | **P4-04** Home — hero sequence & reveals | Headline mask reveal; plate settle; ruler draw; pointer tilt; scroll drift; reveal primitives on other sections | High | P4-03, P2-07 | Not Started | 0% | Hero motion is MVP |
+| P4 | **P4-05** About + milestone ruler | Mission; timeline 2007–2021 (scroll-driven); values; locations | High | P4-02 | Not Started | 0% |  |
+| P4 | **P4-06** Solutions & Single-Use/MDR | Solutions overview; merged single-use + MDR page; lanes comparison; CTA | High | P4-02 | Not Started | 0% |  |
+| P4 | **P4-07** Quality & Certifications | QA process page; certificate wall from DB; validity states; documents | High | P4-02, P3-05 | Not Started | 0% |  |
+| P4 | **P4-08** R&D & Contact | R&D page; contact form (type, country, file); Turnstile; server fn; outbox email | High | P4-02, P3-05 | Not Started | 0% |  |
+| P4 | **P4-09** Legal pages | Terms; Privacy; Shipping/Returns (COD policy); Cookies | Medium | P4-01 | Not Started | 0% | Copy needs client/legal |
+| P4 | **P4-10** Responsive pass | Verify all pages at 360/768/1024/1280/1920; fix frame behavior on short viewports | High | P4-03..09 | Not Started | 0% |  |
+| P4 | **P4-11** Private label & OEM page | Process; capabilities; MOQ guidance; artwork upload; quote CTA | Medium | P4-02 | Not Started | 0% | NOW |
+| P4 | **P4-12** Resources hub & articles | Hub; article template (TOC, progress, related products); migrate 3 guides | Medium | P4-02, P3-05 | Not Started | 0% | NOW |
+| P4 | **P4-13** Sustainability & CSR pages | Hub; ethical manufacturing; child-labour policy; awareness campaign | Medium | P4-12 | Not Started | 0% | NOW |
+
+### P5 — Catalog & Commerce
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P5 | **P5-01** Listing route & URL state | Search-param schema; loader → catalog_search; pagination URLs; canonical rules | Critical | P3-10, P4-01 | Not Started | 0% |  |
+| P5 | **P5-02** Facet rail, chips, counts | 11 facets with counts; applied chips; clear-all; mobile bottom sheet; a11y | Critical | P5-01 | Not Started | 0% |  |
+| P5 | **P5-03** Grid & table views | Plate cards; table view with qty + add; density; skeletons; empty/error | Critical | P5-01 | Not Started | 0% |  |
+| P5 | **P5-04** Category pages | Intro copy (collapsible); sibling categories; SEO head; breadcrumbs | High | P5-01 | Not Started | 0% |  |
+| P5 | **P5-05** Search & command palette | Search page; ⌘K palette; debounce; recent/popular; keyboard nav | High | P5-01 | Not Started | 0% |  |
+| P5 | **P5-06** Product detail page | Gallery + zoom; spec table; variants; docs; cert chips; sticky mobile bar; JSON-LD | Critical | P5-01 | Not Started | 0% |  |
+| P5 | **P5-07** Basket (shared) | Persisted store; MOQ/pack rules; lane eligibility per line; drawer + page | Critical | P5-06 | Not Started | 0% |  |
+| P5 | **P5-08** Quote builder & status | Form sections; attachments; autosave; submit_quote; confirmation; magic-link status + thread | Critical | P5-07, P3-08 | Not Started | 0% |  |
+| P5 | **P5-09** COD checkout | Server eligibility gate; PK validation; zone fee; place_cod_order; idempotency; confirmation; tracking link; Turnstile | Critical | P5-07, P3-10 | Not Started | 0% |  |
+| P5 | **P5-10** Transactional emails | Templates; outbox processor (cron); retries; staff alerts; SPF/DKIM test | High | P5-08, P5-09 | Not Started | 0% |  |
+| P5 | **P5-11** Accounts | Auth pages; /account (orders, quotes, addresses); basket sync; reorder from quote | Medium | P3-06, P5-07 | Not Started | 0% | NOW |
+| P5 | **P5-12** Requested-together & related | Related by category/facets; co-quoted products query | Low | P5-06 | Not Started | 0% | NOW |
+
+### P6 — Admin Panel
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P6 | **P6-01** Admin shell | Auth guard + permission-filtered nav; ink sidebar; header; ⌘K; breadcrumbs; shortcut sheet | Critical | P3-06, P1-07 | Not Started | 0% |  |
+| P6 | **P6-02** Data-table & form kits | Server-side table; URL state; saved views; bulk bar; CSV export; form kit; dirty guard; undo toast | Critical | P6-01 | Not Started | 0% |  |
+| P6 | **P6-03** Products list & editor | Tabs (General/Specs/Variants & Stock/Media/Docs/SEO); drag-reorder images; drafts; archive; bulk edit | Critical | P6-02 | Not Started | 0% |  |
+| P6 | **P6-04** Categories & facets admin | Category tree DnD; intro/SEO; facet types/values; product counts | High | P6-02 | Not Started | 0% |  |
+| P6 | **P6-05** Media library | Upload; normalize; alt text enforcement; usage tracking; delete safeguards | High | P6-02, P3-08 | Not Started | 0% |  |
+| P6 | **P6-06** Orders & COD panel | List/filters; detail timeline; status transitions; courier/tracking; collected/remitted; notes; print slip | Critical | P6-02, P3-10 | Not Started | 0% |  |
+| P6 | **P6-07** Quotes pipeline & editor | Table + kanban; SLA badges; line pricing; terms; thread; internal notes; assignment | Critical | P6-02, P3-10 | Not Started | 0% |  |
+| P6 | **P6-08** Certificates admin | CRUD; file upload; validity; expiry alerts; product links | High | P6-02 | Not Started | 0% |  |
+| P6 | **P6-09** Settings | Company info; delivery zones & fees; COD rules; quote SLA; email templates; SEO defaults | High | P6-02 | Not Started | 0% |  |
+| P6 | **P6-10** Team & roles | Invite staff; role assignment; permission matrix view; MFA status | High | P6-01, P3-06 | Not Started | 0% |  |
+| P6 | **P6-11** Dashboard | KPI cards + sparklines; trend chart; most-requested; quotes by country; low-stock & cert alerts; activity; date range | High | P6-06, P6-07 | Not Started | 0% | Shell + KPIs MVP; charts NOW |
+| P6 | **P6-12** Inventory module | Levels; reorder points; adjustments + ledger; low-stock queue | Medium | P6-03 | Not Started | 0% | NOW |
+| P6 | **P6-13** Customers module | List; profile; orders/quotes history; notes | Medium | P6-06 | Not Started | 0% | NOW |
+| P6 | **P6-14** Content admin | Articles (editor); pages; home blocks; promotions; locations | Medium | P6-02 | Not Started | 0% | NOW |
+| P6 | **P6-15** Audit log UI | Filter by actor/entity/date; diff viewer | Low | P3-05 | Not Started | 0% | NOW |
+| P6 | **P6-16** PDF documents | Quotation PDF; packing slip; pdf-lib in server fn; branding | Medium | P6-06, P6-07 | Not Started | 0% | NOW; Risk R3 |
+| P6 | **P6-17** Quote → order conversion | Convert accepted quote; carry prices; domestic COD or manual order | Medium | P6-07, P6-06 | Not Started | 0% | NOW |
+
+### P7 — Data Migration
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P7 | **P7-01** Importer | Parse Woo export; normalize names/sizes; map taxonomy; create products/variants; idempotent by source_id | Critical | P0-03, P0-06, P3-10 | Not Started | 0% |  |
+| P7 | **P7-02** Image pipeline | Fetch; trim; pad 4:5; background unify; AVIF/WebP; upload; alt-text suggestions | High | P7-01, P3-08 | Not Started | 0% | Risk R4 |
+| P7 | **P7-03** Dry runs & QA | Dry-run reports; duplicates/collisions; missing images; fix loop; 30-SKU spot check | High | P7-01 | Not Started | 0% |  |
+| P7 | **P7-04** Production import | Run against production; verify counts; snapshot | High | P7-03, P11-01 | Not Started | 0% |  |
+| P7 | **P7-05** Content migration | Move existing copy into pages/articles; unify entity naming; fix copy inconsistencies | Medium | P0-07, P4-12 | Not Started | 0% |  |
+| P7 | **P7-06** Redirect map | Generate old→new JSON; Worker middleware; test list | Critical | P0-05 | Not Started | 0% | SEO-critical |
+
+### P8 — Motion & Interaction Polish
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P8 | **P8-01** Pinned craft story | GSAP pin + scrub 4 steps; progress ruler; static fallback; keyboard step controls | High | P4-03, P2-07 | Not Started | 0% |  |
+| P8 | **P8-02** Range index hover preview | Cursor-follow plate; Framer crossfade; focus equivalent; mobile carousel | Medium | P4-03 | Not Started | 0% |  |
+| P8 | **P8-03** Evidence tag interactions | Flip/expand tags; stagger; focus + touch behavior | Medium | P4-07 | Not Started | 0% |  |
+| P8 | **P8-04** Solutions lanes tabs | Framer shared-layout tabs; content crossfade; a11y tabs pattern | Medium | P4-06 | Not Started | 0% |  |
+| P8 | **P8-05** Export map arcs | SVG map; stroke-draw arcs; market hover reveal; data from settings | Medium | P4-03 | Not Started | 0% |  |
+| P8 | **P8-06** Animation performance profiling | Performance traces; long-task check; 4× throttle; budgets per section | High | P8-01..05 | Not Started | 0% |  |
+| P8 | **P8-07** Reduced-motion & touch audit | Verify static equivalents; no hover-only content; Lenis disabled paths | High | P8-06 | Not Started | 0% |  |
+| P8 | **P8-08** Route transitions | Short outlet transition / View Transitions; ScrollTrigger kill/refresh; focus management | Medium | P2-07 | Not Started | 0% |  |
+
+### P9 — QA & Accessibility
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P9 | **P9-01** Functional test plans | Quote; COD; admin lifecycle; roles; edge cases (out of stock, MOQ, zone) | High | P5, P6 | Not Started | 0% |  |
+| P9 | **P9-02** E2E suites | Playwright: guest quote; COD eligible/ineligible; order lifecycle; product CRUD; role limits | Critical | P9-01 | Not Started | 0% |  |
+| P9 | **P9-03** Accessibility automation + keyboard audit | axe CI on all templates; keyboard-only run; focus order; zoom 200–400% | Critical | P4..P6 | Not Started | 0% |  |
+| P9 | **P9-04** Screen-reader pass | NVDA + VoiceOver on Home, Listing, PDP, Quote, Checkout, key admin screens | High | P9-03 | Not Started | 0% |  |
+| P9 | **P9-05** Browser/device matrix | Chrome/Edge/Firefox/Safari; iOS Safari; Android Chrome; low-end Android profile | High | P9-02 | Not Started | 0% |  |
+| P9 | **P9-06** Security & RLS review | Re-run pgTAP; abuse tests (rate limit, upload, IDOR); headers; secrets scan | Critical | P3-09 | Not Started | 0% |  |
+| P9 | **P9-07** Client UAT (M6) | UAT script; defect triage; sign-off | Critical | P9-02..06 | Not Started | 0% |  |
+
+### P10 — Performance & SEO
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P10 | **P10-01** Image optimization & LCP | Cloudflare transformations; srcset; hero preload; dimensions | High | P7-02 | Not Started | 0% |  |
+| P10 | **P10-02** Bundle analysis & code-split | Route splits; lazy GSAP; admin isolation; third-party audit | High | P8 | Not Started | 0% |  |
+| P10 | **P10-03** Caching strategy | Edge cache rules; SWR; purge on publish (verify plan capability); Query staleTime | High | P5 | Not Started | 0% |  |
+| P10 | **P10-04** Metadata & structured data | Titles/descriptions; OG; JSON-LD per template; validator pass | High | P7 | Not Started | 0% |  |
+| P10 | **P10-05** Sitemap, robots, canonicals | DB-driven sitemaps; noindex rules; facet canonicals | High | P7 | Not Started | 0% |  |
+| P10 | **P10-06** Lighthouse CI budgets | Budgets in CI; fail on regression; real-device spot checks | Medium | P10-01, P10-02 | Not Started | 0% |  |
+| P10 | **P10-07** DB indexes & query plans | EXPLAIN on catalog_search & admin lists; tune indexes | Medium | P7-04 | Not Started | 0% |  |
+
+### P11 — Deployment & Launch
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P11 | **P11-01** Production environments | Supabase prod; Cloudflare prod; secrets; migrations applied | Critical | P9 | Not Started | 0% |  |
+| P11 | **P11-02** Domain, DNS, email auth | Custom domain; SPF/DKIM/DMARC; test deliverability | Critical | P11-01 | Not Started | 0% |  |
+| P11 | **P11-03** Edge security | WAF; rate-limit rules; Turnstile prod keys; Access on /admin; security headers | Critical | P11-01 | Not Started | 0% |  |
+| P11 | **P11-04** Observability | Sentry; analytics; uptime; alerts for 5xx/outbox failures | High | P11-01 | Not Started | 0% |  |
+| P11 | **P11-05** Backups & restore drill | PITR/exports configured; perform a restore on staging | Critical | P11-01 | Not Started | 0% |  |
+| P11 | **P11-06** Staging dress rehearsal | Full production-like run: import, quote, COD, admin; load sanity check | High | P11-01..05 | Not Started | 0% |  |
+| P11 | **P11-07** Cutover & rollback plan | Runbook; redirect verification; DNS TTL plan; rollback rehearsal | Critical | P11-06, P7-06 | Not Started | 0% |  |
+| P11 | **P11-08** Launch & hypercare | Go-live; first real quote/COD test; 72 h monitoring; Search Console submit | Critical | P11-07 | Not Started | 0% |  |
+
+### P12 — Post-launch
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| P12 | **P12-01** KPI & Search Console review | Monthly KPI report; indexing/404 review; funnel analysis | Medium | P11-08 | Not Started | 0% |  |
+| P12 | **P12-02** Future integrations backlog | Online payments; courier API; WhatsApp Business API; distributor tiered pricing | Low | P12-01 | Not Started | 0% | FUT |
+| P12 | **P12-03** Content & SEO expansion | New guides; category copy; case studies; internal linking | Medium | P12-01 | Not Started | 0% |  |
+| P12 | **P12-04** Maintenance cadence | Quarterly dependency/security updates; RLS regression run; backup restore test | Medium | P11-08 | Not Started | 0% |  |
+
+## Blockers & decisions log
+
+| Date | Item | Owner | Status | Resolution |
+|---|---|---|---|---|
+| | | | | |
+
+## Change log
+
+| Date | Change | By |
+|---|---|---|
+| 2026-10-07 | Tracker created from PRD v1.0 | Claude |
