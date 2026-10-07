@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WranglerSurgicalProduct",
+  "description": "Standardized schema for Wrangler Surgical Instruments catalog items across webstore, quote basket, and admin",
+  "type": "object",
+  "required": [
+    "sku",
+    "name",
+    "slug",
+    "category_slug",
+    "grade",
+    "material",
+    "sterility",
+    "price_mode",
+    "cod_eligible",
+    "moq"
+  ],
+  "properties": {
+    "sku": {
+      "type": "string",
+      "description": "Unique Manufacturer Stock Keeping Unit (e.g., WR-101-120)"
+    },
+    "name": {
+      "type": "string",
+      "description": "Official clinical name (e.g., Adson Dressing Forceps 12cm)"
+    },
+    "slug": {
+      "type": "string",
+      "description": "URL-safe identifier"
+    },
+    "category_slug": {
+      "type": "string",
+      "description": "Primary clinical category (e.g., forceps, scissors-shears, needle-holders)"
+    },
+    "length_mm": {
+      "type": "number",
+      "description": "Total length in millimeters"
+    },
+    "length_inch": {
+      "type": "number",
+      "description": "Total length in inches"
+    },
+    "family": {
+      "type": "string",
+      "description": "Instrument family / eponym (e.g., Adson, Metzenbaum, Mayo-Hegar)"
+    },
+    "application": {
+      "type": "string",
+      "description": "Surgical specialty or use (e.g., General Surgery, Plastic, Orthopedic, Ophthalmic)"
+    },
+    "style": {
+      "type": "string",
+      "description": "Curvature or shape (e.g., Straight, Curved, Angled, Bayonet)"
+    },
+    "tip_style": {
+      "type": "string",
+      "description": "Tip shape (e.g., Blunt/Blunt, Sharp/Blunt, Delicate, Serrated)"
+    },
+    "tip_type": {
+      "type": "string",
+      "description": "Tip tooth configuration (e.g., 1x2 Teeth, Cross-Serrated, Plain, TC Gold)"
+    },
+    "brand": {
+      "type": "string",
+      "default": "Wrangler"
+    },
+    "grade": {
+      "type": "string",
+      "enum": [
+        "Disposable Single Use",
+        "Superior",
+        "Surgical",
+        "Val OR",
+        "Triple Forged Premium"
+      ]
+    },
+    "material": {
+      "type": "string",
+      "enum": [
+        "Japanese Stainless Steel",
+        "German Stainless Steel (AISI 420/440)",
+        "Titanium Alloy",
+        "Cantabra TiAlN Coated",
+        "Standard Surgical Stainless"
+      ]
+    },
+    "sterility": {
+      "type": "string",
+      "enum": [
+        "Non-sterile",
+        "Sterile",
+        "Sterilized"
+      ]
+    },
+    "price_mode": {
+      "type": "string",
+      "enum": [
+        "quote_only",
+        "public"
+      ],
+      "default": "quote_only"
+    },
+    "price_pkr": {
+      "type": ["number", "null"],
+      "description": "Price in Pakistani Rupees (required if price_mode is public and cod_eligible is true)"
+    },
+    "cod_eligible": {
+      "type": "boolean",
+      "default": false
+    },
+    "moq": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+    },
+    "pack_size": {
+      "type": "integer",
+      "default": 1
+    },
+    "lead_time_days": {
+      "type": "integer",
+      "default": 14
+    },
+    "images": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "certifications": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "url": { "type": "string" }
+        }
+      }
+    }
+  }
+}

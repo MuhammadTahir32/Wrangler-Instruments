@@ -41,3 +41,4 @@
 - Only commit when user explicitly asks
 - Write clear commit messages following conventional commits format
 - Stage only relevant files, never secrets
+
