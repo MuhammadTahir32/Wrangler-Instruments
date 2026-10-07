@@ -207,3 +207,181 @@ export interface InventoryMovement {
   created_at: string;
 }
 
+/**
+ * Customer Profiles & CRM
+ */
+export type CustomerSegment =
+  | "domestic_retail"
+  | "hospital_institution"
+  | "export_distributor"
+  | "oem_private_label";
+
+export interface Profile {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  company_name: string | null;
+  avatar_url: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Customer {
+  id: string;
+  profile_id: string | null;
+  email: string;
+  full_name: string;
+  phone: string;
+  company_name: string | null;
+  tax_id: string | null;
+  country_code: string;
+  segment: CustomerSegment;
+  is_verified: boolean;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Address {
+  id: string;
+  customer_id: string;
+  address_type: "shipping" | "billing";
+  recipient_name: string;
+  company_name: string | null;
+  street_line_1: string;
+  street_line_2: string | null;
+  city: string;
+  state_province: string;
+  postal_code: string | null;
+  country_code: string;
+  phone: string;
+  delivery_instructions: string | null;
+  is_default: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DeliveryZone {
+  id: string;
+  code: string;
+  name: string;
+  cities: string[];
+  base_shipping_fee_pkr: number;
+  free_shipping_threshold_pkr: number;
+  estimated_days: string;
+  is_cod_enabled: boolean;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * Domestic Orders & Cash-on-Delivery
+ */
+export type OrderStatus =
+  | "pending_verification"
+  | "confirmed"
+  | "processing"
+  | "dispatched"
+  | "out_for_delivery"
+  | "delivered"
+  | "cancelled"
+  | "returned_rto";
+
+export type PaymentStatus =
+  | "pending"
+  | "authorized"
+  | "collected"
+  | "remitted"
+  | "failed"
+  | "refunded";
+
+export interface Order {
+  id: string;
+  order_number: string;
+  customer_id: string;
+  profile_id: string | null;
+  status: OrderStatus;
+  delivery_zone_id: string | null;
+  currency: string;
+  subtotal_amount: number;
+  shipping_fee_amount: number;
+  tax_amount: number;
+  total_amount: number;
+  payment_method: string;
+  payment_status: PaymentStatus;
+  shipping_address: Record<string, string | null>;
+  billing_address: Record<string, string | null>;
+  courier_name: string | null;
+  tracking_number: string | null;
+  tracking_url: string | null;
+  idempotency_key: string | null;
+  placed_at: string;
+  customer_notes: string | null;
+  admin_notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrderItem {
+  id: string;
+  order_id: string;
+  variant_id: string;
+  product_id: string;
+  sku: string;
+  product_name: string;
+  variant_name: string;
+  unit_price: number;
+  quantity: number;
+  total_price: number;
+  created_at: string;
+}
+
+export interface OrderStatusHistory {
+  id: string;
+  order_id: string;
+  from_status: OrderStatus | null;
+  to_status: OrderStatus;
+  actor_id: string | null;
+  actor_type: "staff" | "customer" | "system" | "courier_webhook";
+  comment: string | null;
+  created_at: string;
+}
+
+export interface Payment {
+  id: string;
+  order_id: string;
+  method: string;
+  status: PaymentStatus;
+  amount: number;
+  currency: string;
+  transaction_reference: string | null;
+  gateway_payload: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CodCollection {
+  id: string;
+  order_id: string;
+  courier_name: string;
+  consignment_number: string;
+  amount_expected_pkr: number;
+  amount_collected_pkr: number | null;
+  courier_fee_pkr: number;
+  net_remitted_pkr: number | null;
+  collection_status:
+    | "pending"
+    | "collected_by_courier"
+    | "remitted_to_bank"
+    | "failed_rto";
+  collected_at: string | null;
+  remitted_at: string | null;
+  reconciliation_reference: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+
