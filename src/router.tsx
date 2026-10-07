@@ -1,0 +1,29 @@
+import { createRouter } from "@tanstack/react-router";
+import { rootRoute } from "./routes/__root";
+import { siteRoute } from "./routes/_site";
+import { homeRoute } from "./routes/_site/index";
+import { adminRoute } from "./routes/_admin";
+import { accountRoute } from "./routes/_account";
+import { authRoute } from "./routes/_auth";
+
+// Construct the Route Tree
+const routeTree = rootRoute.addChildren([
+  siteRoute.addChildren([homeRoute]),
+  adminRoute,
+  accountRoute,
+  authRoute,
+]);
+
+// Create the Router
+export const router = createRouter({
+  routeTree,
+  defaultPreload: "intent",
+  scrollRestoration: true,
+});
+
+// Register Router for full TypeScript autocompletion
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}
