@@ -729,6 +729,132 @@ export interface QuoteMagicStatusView {
   updated_at: string;
 }
 
+/**
+ * SQL Business Functions (RPC) Payloads and Return Types
+ */
+export interface CatalogSearchParams {
+  query?: string;
+  category_slug?: string;
+  facets?: Record<string, string[]>;
+  sort?: "popular" | "price_asc" | "price_desc" | "newest" | "sku_asc";
+  page?: number;
+  per_page?: number;
+}
+
+export interface CatalogSearchResult {
+  items: CatalogProductView[];
+  total_count: number;
+  page: number;
+  per_page: number;
+  total_pages: number;
+  facet_counts: Record<string, Record<string, number>>;
+}
+
+export interface PlaceCodOrderItem {
+  variant_id: string;
+  quantity: number;
+}
+
+export interface PlaceCodOrderPayload {
+  customer_id?: string;
+  profile_id?: string;
+  guest_info?: {
+    full_name: string;
+    email: string;
+    phone: string;
+    company_name?: string;
+  };
+  delivery_zone_id?: string;
+  delivery_zone_code?: string;
+  shipping_address: {
+    recipient_name: string;
+    phone: string;
+    street_line_1: string;
+    street_line_2?: string;
+    city: string;
+    state_province: string;
+    country_code: string;
+    postal_code?: string;
+  };
+  billing_address?: Record<string, unknown>;
+  items: PlaceCodOrderItem[];
+  customer_notes?: string;
+}
+
+export interface PlaceCodOrderResult {
+  success: boolean;
+  order_id: string;
+  order_number: string;
+  subtotal_amount: number;
+  shipping_fee_amount: number;
+  total_amount: number;
+  currency: string;
+  is_duplicate?: boolean;
+}
+
+export interface SubmitQuoteItem {
+  product_id?: string;
+  variant_id?: string;
+  sku: string;
+  product_name: string;
+  variant_name?: string;
+  requested_quantity: number;
+  target_unit_price?: number;
+  line_notes?: string;
+}
+
+export interface SubmitQuotePayload {
+  customer_id?: string;
+  profile_id?: string;
+  guest_info?: {
+    full_name: string;
+    email: string;
+    company_name?: string;
+    country_code?: string;
+  };
+  target_currency?: "USD" | "EUR" | "GBP";
+  incoterm?: IncotermType;
+  destination_country: string;
+  destination_port_city?: string;
+  special_instructions?: string;
+  items: SubmitQuoteItem[];
+}
+
+export interface SubmitQuoteResult {
+  success: boolean;
+  quote_id: string;
+  quote_number: string;
+  raw_token: string;
+  target_currency: string;
+  incoterm: IncotermType;
+}
+
+export interface TransitionOrderResult {
+  success: boolean;
+  order_id: string;
+  from_status: OrderStatus;
+  to_status: OrderStatus;
+  unchanged?: boolean;
+}
+
+export interface TransitionQuoteResult {
+  success: boolean;
+  quote_id: string;
+  from_status: QuoteStatus;
+  to_status: QuoteStatus;
+  unchanged?: boolean;
+}
+
+export interface AdjustStockResult {
+  success: boolean;
+  variant_id: string;
+  location_code: string;
+  on_hand_quantity: number;
+  allocated_quantity: number;
+  available_quantity: number;
+}
+
+
 
 
 
