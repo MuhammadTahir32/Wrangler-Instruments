@@ -11,7 +11,7 @@
 |---|---|---:|---:|---:|
 | P0 | Discovery & Content Audit | 10 | 10 | 100% |
 | P1 | Brand & Design System | 10 | 10 | 100% |
-| P2 | Architecture & Setup | 8 | 6 | 75% |
+| P2 | Architecture & Setup | 8 | 7 | 88% |
 | P3 | Supabase Foundation | 11 | 0 | 0% |
 | P4 | Core Website | 13 | 0 | 0% |
 | P5 | Catalog & Commerce | 12 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **26** | **21%** |
+| **All** | | **121** | **27** | **22%** |
 
 ## Detailed tracker
 
@@ -67,7 +67,7 @@
 | P2 | `[x]` **P2-04** Routing skeleton | _site/_account/_admin/_auth layouts; pending/error/notFound boundaries; head() scaffolding; search-param schemas | High | P2-02 | Completed | 100% | Configured TanStack Router layout tree, boundaries, and Zod search schemas |
 | P2 | `[x]` **P2-05** Environments & secrets | Supabase staging + prod projects; Cloudflare envs; typed env loader; secrets handling | High | P2-01 | Completed | 100% | Typed Zod loaders, SSR cookies, service role factory, zero secrets leak |
 | P2 | `[x]` **P2-06** CI pipeline | Typecheck; lint; unit; build; preview deploy; Playwright smoke; migration check; bundle grep for service key | High | P2-02 | Completed | 100% | Configured .github/workflows/ci.yml, verify-bundle-secrets.js, passed audit |
-| P2 | **P2-07** Motion foundation | LenisProvider (single RAF with gsap.ticker); useMotion presets (matchMedia); Reveal; SplitHeading; PinnedStory shell; LazyMotionRoot; reduced-motion switch | High | P2-02, P1-08 | Not Started | 0% |  |
+| P2 | `[x]` **P2-07** Motion foundation | LenisProvider (single RAF with gsap.ticker); useMotion presets (matchMedia); Reveal; SplitHeading; PinnedStory shell; LazyMotionRoot; reduced-motion switch | High | P2-02, P1-08 | Completed | 100% | Single RAF Lenis loop, GSAP ScrollTrigger, Framer LazyMotion, a11y reduced-motion |
 | P2 | **P2-08** Testing harness | Vitest; Testing Library; Playwright; axe; pgTAP wiring | Medium | P2-02 | Not Started | 0% |  |
 
 ### P3 — Supabase Foundation

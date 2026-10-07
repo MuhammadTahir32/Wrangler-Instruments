@@ -2,6 +2,9 @@ import React from "react";
 import { createRoute, Outlet } from "@tanstack/react-router";
 import { rootRoute } from "./__root";
 
+import { LenisProvider } from "../components/motion/LenisProvider";
+import { LazyMotionRoot } from "../components/motion/LazyMotionRoot";
+
 export const siteRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "site",
@@ -10,7 +13,9 @@ export const siteRoute = createRoute({
 
 function SiteLayout(): React.JSX.Element {
   return (
-    <div data-theme="site" className="min-h-screen flex flex-col bg-[var(--canvas)] text-[var(--text-primary)]">
+    <LenisProvider>
+      <LazyMotionRoot>
+        <div data-theme="site" className="min-h-screen flex flex-col bg-[var(--canvas)] text-[var(--text-primary)]">
       {/* Header Landmark */}
       <header className="sticky top-0 z-40 w-full h-18 border-b border-[var(--border-subtle)] bg-[var(--canvas)]/80 backdrop-blur-md px-6 flex items-center justify-between">
         <a href="/" className="flex items-center gap-3">
@@ -53,5 +58,7 @@ function SiteLayout(): React.JSX.Element {
         </div>
       </footer>
     </div>
+  </LazyMotionRoot>
+</LenisProvider>
   );
 }
