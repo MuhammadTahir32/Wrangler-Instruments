@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 48" width="280" height="48" fill="none">
+  <!-- Calibrated Surgical Caliper Symbol -->
+  <g transform="translate(4, 4)">
+    <!-- Base micrometer ruler arc -->
+    <circle cx="20" cy="20" r="18" stroke="#D6DDDF" stroke-width="1.5" stroke-dasharray="2 2" />
+    <circle cx="20" cy="20" r="14" stroke="#0B6272" stroke-width="2" />
+    <!-- Caliper arms -->
+    <path d="M12 6 L20 20 L12 34" stroke="#0B6272" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M28 6 L20 20 L28 34" stroke="#0B6272" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Tungsten Gold pivot point & precision indicator -->
+    <circle cx="20" cy="20" r="3.5" fill="#D2A93A" stroke="#0A1214" stroke-width="1" />
+    <!-- Center vernier tick mark -->
+    <line x1="20" y1="2" x2="20" y2="7" stroke="#D2A93A" stroke-width="2" stroke-linecap="round" />
+  </g>
+
+  <!-- Typography: WRANGLER SURGICAL -->
+  <text x="54" y="24" font-family="'Inter Tight', 'Inter', system-ui, sans-serif" font-size="19" font-weight="700" letter-spacing="-0.03em" fill="#111B1E">WRANGLER</text>
+  <text x="54" y="38" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.5" font-weight="600" letter-spacing="0.18em" fill="#5A696E">SURGICAL INSTRUMENTS</text>
+</svg>
