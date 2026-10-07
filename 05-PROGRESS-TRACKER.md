@@ -10,7 +10,7 @@
 | Phase | Name | Tasks | Completed | Avg. completion % |
 |---|---|---:|---:|---:|
 | P0 | Discovery & Content Audit | 10 | 10 | 100% |
-| P1 | Brand & Design System | 10 | 5 | 50% |
+| P1 | Brand & Design System | 10 | 6 | 60% |
 | P2 | Architecture & Setup | 8 | 0 | 0% |
 | P3 | Supabase Foundation | 11 | 0 | 0% |
 | P4 | Core Website | 13 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **15** | **12%** |
+| **All** | | **121** | **16** | **13%** |
 
 ## Detailed tracker
 
@@ -51,7 +51,7 @@
 | P1 | `[x]` **P1-03** Token contrast automation | Script computes WCAG ratios for all token pairs; fail below AA; re-verify success-tint pair | High | P1-01 | Completed | 100% | Verified via scripts/verify-contrast.js (16/16 Pass) |
 | P1 | `[x]` **P1-04** Wireframes | Home (8 frames @96svh); Listing; PDP; Quote; Checkout; mobile variants | High | P0-01 | Completed | 100% | Created WIREFRAMES.md blueprints |
 | P1 | `[x]` **P1-05** Hi-fi: Home | 8 sections desktop + mobile; hero plate & callouts; range index; pinned story; evidence; lanes; map; resources; quote band | Critical | P1-04, P1-01 | Completed | 100% | Created HIFI-HOME-SPEC.md |
-| P1 | `[ ]` **P1-06** Hi-fi: catalog & commerce | Listing (grid/table/facets/mobile sheet); PDP; Quote builder; COD checkout; confirmations; empty/error states | Critical | P1-04 | Not Started | 0% |  |
+| P1 | `[x]` **P1-06** Hi-fi: catalog & commerce | Listing (grid/table/facets/mobile sheet); PDP; Quote builder; COD checkout; confirmations; empty/error states | Critical | P1-04 | Completed | 100% | Created HIFI-COMMERCE-SPEC.md |
 | P1 | **P1-07** Hi-fi: admin | Shell + ink sidebar; dashboard; data table; product editor; order detail; quote editor | Critical | P1-01 | Not Started | 0% | Direction B improved (PRD §11.1) |
 | P1 | **P1-08** Motion storyboards | Per-section entry/scroll/hover/transition/reduced-motion/touch table; timings from tokens | High | P1-05 | Not Started | 0% |  |
 | P1 | **P1-09** Component inventory & state matrix | List components; 7 states each; keyboard/pointer/touch notes; long-content & empty rules | High | P1-05, P1-06 | Not Started | 0% |  |
