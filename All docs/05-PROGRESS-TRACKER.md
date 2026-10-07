@@ -11,7 +11,7 @@
 |---|---|---:|---:|---:|
 | P0 | Discovery & Content Audit | 10 | 10 | 100% |
 | P1 | Brand & Design System | 10 | 10 | 100% |
-| P2 | Architecture & Setup | 8 | 4 | 50% |
+| P2 | Architecture & Setup | 8 | 5 | 63% |
 | P3 | Supabase Foundation | 11 | 0 | 0% |
 | P4 | Core Website | 13 | 0 | 0% |
 | P5 | Catalog & Commerce | 12 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **24** | **20%** |
+| **All** | | **121** | **25** | **21%** |
 
 ## Detailed tracker
 
@@ -65,7 +65,7 @@
 | P2 | `[x]` **P2-02** Repo & tooling | pnpm; TS strict; ESLint (a11y, Tailwind); Prettier; Husky; Tailwind v4; shadcn init; CVA; Lucide | Critical | P2-01 | Completed | 100% | Configured pnpm, TS strict, ESLint 9, Prettier, cn() & shadcn |
 | P2 | `[x]` **P2-03** Style architecture & enforcement | tokens.css; base.css; utilities.css (section-frame/flow, container-page, eyebrow, ruler-edge, spec-row, plate); vendor.css; stylelint; arbitrary-value rule | Critical | P2-02, P1-01 | Completed | 100% | The 'no CSS mess' contract; created 4 style files + stylelint |
 | P2 | `[x]` **P2-04** Routing skeleton | _site/_account/_admin/_auth layouts; pending/error/notFound boundaries; head() scaffolding; search-param schemas | High | P2-02 | Completed | 100% | Configured TanStack Router layout tree, boundaries, and Zod search schemas |
-| P2 | **P2-05** Environments & secrets | Supabase staging + prod projects; Cloudflare envs; typed env loader; secrets handling | High | P2-01 | Not Started | 0% |  |
+| P2 | `[x]` **P2-05** Environments & secrets | Supabase staging + prod projects; Cloudflare envs; typed env loader; secrets handling | High | P2-01 | Completed | 100% | Typed Zod loaders, SSR cookies, service role factory, zero secrets leak |
 | P2 | **P2-06** CI pipeline | Typecheck; lint; unit; build; preview deploy; Playwright smoke; migration check; bundle grep for service key | High | P2-02 | Not Started | 0% |  |
 | P2 | **P2-07** Motion foundation | LenisProvider (single RAF with gsap.ticker); useMotion presets (matchMedia); Reveal; SplitHeading; PinnedStory shell; LazyMotionRoot; reduced-motion switch | High | P2-02, P1-08 | Not Started | 0% |  |
 | P2 | **P2-08** Testing harness | Vitest; Testing Library; Playwright; axe; pgTAP wiring | Medium | P2-02 | Not Started | 0% |  |
