@@ -1,0 +1,22 @@
+# Wrangler Surgical Instruments — Local Worker Environment Variables Template
+# Copy this file to .dev.vars for local wrangler dev execution.
+# NEVER commit .dev.vars to version control!
+
+# Environment
+ENVIRONMENT=development
+SITE_URL=http://localhost:3000
+
+# Public Supabase credentials (safe for client bundles)
+PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key-here
+
+# Server-Only Secrets (Worker Edge runtime ONLY — NEVER expose to browser)
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key-here
+
+# Security & Verification
+CLOUDFLARE_TURNSTILE_SECRET_KEY=0x4AAAAAA...your-turnstile-secret
+SESSION_SECRET=super-secret-random-32-byte-string-for-session-cookies
+
+# Communications & Email
+RESEND_API_KEY=re_your_resend_api_key_here
+SUPPORT_NOTIFICATION_EMAIL=export@wranglersurgical.com

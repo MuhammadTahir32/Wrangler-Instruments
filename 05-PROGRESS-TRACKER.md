@@ -11,7 +11,7 @@
 |---|---|---:|---:|---:|
 | P0 | Discovery & Content Audit | 10 | 10 | 100% |
 | P1 | Brand & Design System | 10 | 10 | 100% |
-| P2 | Architecture & Setup | 8 | 0 | 0% |
+| P2 | Architecture & Setup | 8 | 1 | 13% |
 | P3 | Supabase Foundation | 11 | 0 | 0% |
 | P4 | Core Website | 13 | 0 | 0% |
 | P5 | Catalog & Commerce | 12 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **20** | **17%** |
+| **All** | | **121** | **21** | **17%** |
 
 ## Detailed tracker
 
@@ -61,7 +61,7 @@
 
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
-| P2 | **P2-01** Stack spike (go/no-go) | Scaffold TanStack Start; deploy to Workers staging; SSR + server fn + env + Supabase read; cookie auth; measure bundle/cold start; document fallback | Critical | — | Planned | 0% | Retires R1/R2 |
+| P2 | `[x]` **P2-01** Stack spike (go/no-go) | Scaffold TanStack Start; deploy to Workers staging; SSR + server fn + env + Supabase read; cookie auth; measure bundle/cold start; document fallback | Critical | — | Completed | 100% | Retires R1/R2; Created SPIKE-REPORT.md & wrangler.jsonc |
 | P2 | **P2-02** Repo & tooling | pnpm; TS strict; ESLint (a11y, Tailwind); Prettier; Husky; Tailwind v4; shadcn init; CVA; Lucide | Critical | P2-01 | Not Started | 0% |  |
 | P2 | **P2-03** Style architecture & enforcement | tokens.css; base.css; utilities.css (section-frame/flow, container-page, eyebrow, ruler-edge, spec-row, plate); vendor.css; stylelint; arbitrary-value rule | Critical | P2-02, P1-01 | Not Started | 0% | The 'no CSS mess' contract |
 | P2 | **P2-04** Routing skeleton | _site/_account/_admin/_auth layouts; pending/error/notFound boundaries; head() scaffolding; search-param schemas | High | P2-02 | Not Started | 0% |  |
