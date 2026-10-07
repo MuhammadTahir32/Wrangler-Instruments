@@ -689,6 +689,47 @@ export interface CustomAccessTokenClaims {
   is_staff: boolean;
 }
 
+/**
+ * Public High-Performance Views
+ */
+export interface CatalogProductView {
+  id: string;
+  sku: string;
+  slug: string;
+  name: string;
+  status: ProductStatus;
+  description: string | null;
+  clinical_grade: ClinicalGrade;
+  reusable_or_single: ReusableOrSingle;
+  mdr_class: MedicalDeviceClass;
+  material_grade: string;
+  finish_type: string;
+  category_id: string;
+  category_name: string;
+  category_slug: string;
+  specialty_name: string;
+  primary_image_url: string | null;
+  active_variants_count: number;
+  min_price_pkr: number | null;
+  min_price_usd: number | null;
+}
+
+export interface QuoteMagicStatusView {
+  quote_number: string;
+  magic_token_hash: string;
+  status: QuoteStatus;
+  target_currency: string;
+  incoterm: IncotermType;
+  destination_country: string;
+  estimated_subtotal: number | null;
+  freight_insurance_cost: number;
+  estimated_total: number | null;
+  valid_until: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+
 
 
 
