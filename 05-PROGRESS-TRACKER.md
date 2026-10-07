@@ -9,7 +9,7 @@
 
 | Phase | Name | Tasks | Completed | Avg. completion % |
 |---|---|---:|---:|---:|
-| P0 | Discovery & Content Audit | 10 | 1 | 20% |
+| P0 | Discovery & Content Audit | 10 | 2 | 25% |
 | P1 | Brand & Design System | 10 | 0 | 0% |
 | P2 | Architecture & Setup | 8 | 0 | 0% |
 | P3 | Supabase Foundation | 11 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **1** | **2%** |
+| **All** | | **121** | **2** | **2%** |
 
 ## Detailed tracker
 
@@ -31,10 +31,10 @@
 
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
-| P0 | **P0-00** Analyze source material | Slice & review all 21 site screenshots; compare 2 admin samples; read download.md; sample brand colors; light market research | Critical | — | Completed | 100% | Findings in PRD §2–3, §11.1 |
-| P0 | **P0-00b** Draft planning documents | PRD; Brand Theme; Implementation Plan; Roadmap; Tracker | Critical | P0-00 | Review | 95% | Awaiting your review/sign-off |
-| P0 | **P0-01** PRD sign-off & open questions | Review PRD; answer Q1–Q9 (pricing visibility, COD scope, entity naming, export, appointments, email, roles, analytics, content owner); record decisions | Critical | P0-00b | Planned | 0% | Defaults in PRD §18.2 apply if unanswered |
-| P0 | **P0-02** Asset inventory | Logo (SVG); certificate PDFs + numbers/validity; factory/QA photos; brand copy; catalog PDFs | Critical | P0-01 | Planned | 0% |  |
+| P0 | `[x]` **P0-00** Analyze source material | Slice & review all 21 site screenshots; compare 2 admin samples; read download.md; sample brand colors; light market research | Critical | — | Completed | 100% | Findings in PRD §2–3, §11.1 |
+| P0 | `[x]` **P0-00b** Draft planning documents | PRD; Brand Theme; Implementation Plan; Roadmap; Tracker | Critical | P0-00 | Completed | 100% | Base documents created |
+| P0 | `[~]` **P0-01** PRD sign-off & open questions | Review PRD; answer Q1–Q9 (pricing visibility, COD scope, entity naming, export, appointments, email, roles, analytics, content owner); record decisions | Critical | P0-00b | In Progress | 50% | Clarifying Q1–Q9 with user |
+| P0 | `[ ]` **P0-02** Asset inventory | Logo (SVG); certificate PDFs + numbers/validity; factory/QA photos; brand copy; catalog PDFs | Critical | P0-01 | Planned | 0% |  |
 | P0 | **P0-03** Obtain product export | WooCommerce CSV/DB export; original image files; attribute/tag lists; confirm product count (758 seen) | Critical | P0-01 | Planned | 0% | Fallback: scrape |
 | P0 | **P0-04** Competitor audit | Select 5–8 named competitors (Sialkot + EU/UK/US); audit nav, PDP data, quote flow, trust, performance; summarize patterns | Medium | P0-01 | Planned | 0% | Current research is light (PRD §3) |
 | P0 | **P0-05** Crawl & redirect inventory | Crawl live site; export URLs + titles + metadata; map old→new URLs (incl. 6 Sustainability subpages, /mdr) | High | P0-01 | Planned | 0% |  |
