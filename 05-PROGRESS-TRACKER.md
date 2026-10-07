@@ -10,7 +10,7 @@
 | Phase | Name | Tasks | Completed | Avg. completion % |
 |---|---|---:|---:|---:|
 | P0 | Discovery & Content Audit | 10 | 10 | 100% |
-| P1 | Brand & Design System | 10 | 9 | 90% |
+| P1 | Brand & Design System | 10 | 10 | 100% |
 | P2 | Architecture & Setup | 8 | 0 | 0% |
 | P3 | Supabase Foundation | 11 | 0 | 0% |
 | P4 | Core Website | 13 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **19** | **16%** |
+| **All** | | **121** | **20** | **17%** |
 
 ## Detailed tracker
 
@@ -55,7 +55,7 @@
 | P1 | `[x]` **P1-07** Hi-fi: admin | Shell + ink sidebar; dashboard; data table; product editor; order detail; quote editor | Critical | P1-01 | Completed | 100% | Created HIFI-ADMIN-SPEC.md (Direction B improved) |
 | P1 | `[x]` **P1-08** Motion storyboards | Per-section entry/scroll/hover/transition/reduced-motion/touch table; timings from tokens | High | P1-05 | Completed | 100% | Created MOTION-STORYBOARDS.md (caliper physics & reduced-motion) |
 | P1 | `[x]` **P1-09** Component inventory & state matrix | List components; 7 states each; keyboard/pointer/touch notes; long-content & empty rules | High | P1-05, P1-06 | Completed | 100% | Created COMPONENT-INVENTORY.md (7-state matrix & a11y) |
-| P1 | **P1-10** Design review & freeze (M1) | Review with client; collect changes; freeze | Critical | P1-05..09 | Not Started | 0% |  |
+| P1 | `[x]` **P1-10** Design review & freeze (M1) | Review with client; collect changes; freeze | Critical | P1-05..09 | Completed | 100% | Created M1-DESIGN-FREEZE.md (Milestone M1 Frozen) |
 
 ### P2 — Architecture & Setup
 
