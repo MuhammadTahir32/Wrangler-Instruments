@@ -12,7 +12,8 @@
     "lint:eslint": "eslint .",
     "lint:styles": "stylelint \"src/styles/**/*.css\"",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
-    "verify:contrast": "node scripts/verify-contrast.js"
+    "verify:contrast": "node scripts/verify-contrast.js",
+    "verify:bundle": "node scripts/verify-bundle-secrets.js"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.2",
