@@ -483,5 +483,161 @@ export interface QuoteWithDetails extends Quote {
   attachments: QuoteAttachment[];
 }
 
+/**
+ * Editorial Content & Marketing
+ */
+export type ArticleCategory =
+  | "clinical_guides"
+  | "regulatory_compliance"
+  | "materials_science"
+  | "company_news";
+
+export interface Article {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  body_markdown: string;
+  cover_image_url: string | null;
+  author_name: string;
+  category: ArticleCategory;
+  reading_time_minutes: number;
+  is_published: boolean;
+  published_at: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Page {
+  id: string;
+  slug: string;
+  title: string;
+  body_markdown: string;
+  meta_title: string | null;
+  meta_description: string | null;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SiteBlock {
+  id: string;
+  key: string;
+  name: string;
+  content: Record<string, unknown>;
+  is_active: boolean;
+  updated_at: string;
+}
+
+export interface Promotion {
+  id: string;
+  code: string;
+  name: string;
+  discount_type: "percentage" | "fixed_pkr";
+  discount_value: number;
+  min_order_amount_pkr: number;
+  max_discount_pkr: number | null;
+  valid_from: string;
+  valid_until: string;
+  usage_limit: number | null;
+  times_used: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Location {
+  id: string;
+  name: string;
+  address_line1: string;
+  address_line2: string | null;
+  city: string;
+  state_province: string | null;
+  country_code: string;
+  latitude: number | null;
+  longitude: number | null;
+  phone: string | null;
+  email: string | null;
+  is_factory: boolean;
+  is_headquarters: boolean;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface StoreSetting {
+  key: string;
+  value: Record<string, unknown>;
+  description: string | null;
+  updated_at: string;
+}
+
+/**
+ * Inquiries & Contact Leads
+ */
+export type InquiryType =
+  | "general"
+  | "private_label_oem"
+  | "distributor_application"
+  | "hospital_tender"
+  | "r_and_d_custom";
+
+export type InquiryStatus = "new" | "contacted" | "resolved" | "spam";
+
+export interface Inquiry {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  company_name: string | null;
+  country_code: string;
+  inquiry_type: InquiryType;
+  message: string;
+  attachment_url: string | null;
+  turnstile_verified: boolean;
+  status: InquiryStatus;
+  assigned_staff_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * System Queue & Security Audit
+ */
+export type EmailStatus = "pending" | "processing" | "sent" | "failed";
+
+export interface EmailOutboxItem {
+  id: string;
+  recipient_email: string;
+  recipient_name: string | null;
+  subject: string;
+  template_name: string;
+  template_data: Record<string, unknown>;
+  status: EmailStatus;
+  attempts: number;
+  max_attempts: number;
+  last_error: string | null;
+  sent_at: string | null;
+  idempotency_key: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actor_id: string | null;
+  actor_email: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  old_data: Record<string, unknown> | null;
+  new_data: Record<string, unknown> | null;
+  ip_address: string | null;
+  user_agent: string | null;
+  created_at: string;
+}
+
+
 
 
