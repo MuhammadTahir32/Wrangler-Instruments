@@ -2,13 +2,14 @@ import { createRouter } from "@tanstack/react-router";
 import { rootRoute } from "./routes/__root";
 import { siteRoute } from "./routes/_site";
 import { homeRoute } from "./routes/_site/index";
+import { aboutRoute } from "./routes/_site/about";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
 
 // Construct the Route Tree
 const routeTree = rootRoute.addChildren([
-  siteRoute.addChildren([homeRoute]),
+  siteRoute.addChildren([homeRoute, aboutRoute]),
   adminRoute,
   accountRoute,
   authRoute,
