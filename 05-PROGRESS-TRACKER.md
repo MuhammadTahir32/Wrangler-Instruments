@@ -9,7 +9,7 @@
 
 | Phase | Name | Tasks | Completed | Avg. completion % |
 |---|---|---:|---:|---:|
-| P0 | Discovery & Content Audit | 10 | 8 | 80% |
+| P0 | Discovery & Content Audit | 10 | 9 | 90% |
 | P1 | Brand & Design System | 10 | 0 | 0% |
 | P2 | Architecture & Setup | 8 | 0 | 0% |
 | P3 | Supabase Foundation | 11 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **8** | **7%** |
+| **All** | | **121** | **9** | **7%** |
 
 ## Detailed tracker
 
@@ -39,8 +39,8 @@
 | P0 | `[x]` **P0-04** Competitor audit | Select 5–8 named competitors (Sialkot + EU/UK/US); audit nav, PDP data, quote flow, trust, performance; summarize patterns | Medium | P0-01 | Completed | 100% | Created COMPETITOR-AUDIT.md benchmark |
 | P0 | `[x]` **P0-05** Crawl & redirect inventory | Crawl live site; export URLs + titles + metadata; map old→new URLs (incl. 6 Sustainability subpages, /mdr) | High | P0-01 | Completed | 100% | Created redirects manifest & SEO map |
 | P0 | `[x]` **P0-06** Taxonomy cleanup | Resolve 28-category overlaps (Knives & Scalpel / Knives & Blades / Scalpel); group by specialty; define facet value lists (11 facets); client approval | High | P0-03 | Completed | 100% | Created taxonomy.json & TAXONOMY-AND-FACETS.md |
-| P0 | `[ ]` **P0-07** Regulatory claims review | List all certification/FDA/CE/UKCA/MDR claims; verify wording vs documents; decide approved phrasing | High | P0-02 | Planned | 0% | Risk R6 |
-| P0 | **P0-08** Photography spec & shoot list | Define specimen-photo standard; shortlist ~30 hero/category SKUs; schedule shoot or sourcing | Medium | P0-02 | Planned | 0% | Risk R4 |
+| P0 | `[x]` **P0-07** Regulatory claims review | List all certification/FDA/CE/UKCA/MDR claims; verify wording vs documents; decide approved phrasing | High | P0-02 | Completed | 100% | Created REGULATORY-CLAIMS.md matrix |
+| P0 | `[ ]` **P0-08** Photography spec & shoot list | Define specimen-photo standard; shortlist ~30 hero/category SKUs; schedule shoot or sourcing | Medium | P0-02 | Planned | 0% | Risk R4 |
 
 ### P1 — Brand & Design System
 
