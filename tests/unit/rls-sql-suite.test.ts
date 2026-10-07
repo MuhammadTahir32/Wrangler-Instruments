@@ -1,0 +1,133 @@
+import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+
+describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
+  const testsDir = path.resolve(process.cwd(), "supabase/tests");
+  const testFiles = fs.readdirSync(testsDir).filter((file) => file.endsWith(".sql"));
+
+  it("discovers all 5 mandatory pgTAP test suites", () => {
+    const expectedSuites = [
+      "00_rls_smoke.sql",
+      "01_anon_limits.sql",
+      "02_cross_customer_isolation.sql",
+      "03_role_limits.sql",
+      "04_business_invariants.sql",
+    ];
+
+    expect(testFiles).toEqual(expect.arrayContaining(expectedSuites));
+    expect(testFiles.length).toBeGreaterThanOrEqual(5);
+  });
+
+  testFiles.forEach((file) => {
+    describe(`pgTAP Suite: ${file}`, () => {
+      const filePath = path.join(testsDir, file);
+      const content = fs.readFileSync(filePath, "utf-8");
+
+      it("enforces transactional safety with BEGIN and ROLLBACK", () => {
+        expect(content).toMatch(/^\s*BEGIN;/m);
+        expect(content).toMatch(/ROLLBACK;\s*$/m);
+      });
+
+      it("loads pgtap extension and declares test plan and finish", () => {
+        expect(content).toContain("CREATE EXTENSION IF NOT EXISTS pgtap;");
+        expect(content).toMatch(/SELECT plan\(\d+\);/);
+        expect(content).toContain("SELECT * FROM finish();");
+      });
+    });
+  });
+
+  describe("01_anon_limits.sql coverage", () => {
+    const content = fs.readFileSync(path.join(testsDir, "01_anon_limits.sql"), "utf-8");
+
+    it("verifies public read permissions on active catalog", () => {
+      expect(content).toContain("SET LOCAL ROLE anon;");
+      expect(content).toContain("products WHERE status = 'active'");
+      expect(content).toContain("categories WHERE is_active = true");
+    });
+
+    it("verifies anonymous cannot insert directly into orders or quotes", () => {
+      expect(content).toContain("INSERT INTO public.orders");
+      expect(content).toContain("INSERT INTO public.quotes");
+      expect(content).toContain("'42501'"); // insufficient_privilege
+    });
+
+    it("verifies zero anonymous access to internal inventory and settings", () => {
+      expect(content).toContain("SELECT * FROM public.inventory_levels");
+      expect(content).toContain("SELECT * FROM public.inventory_movements");
+      expect(content).toContain("SELECT * FROM public.store_settings");
+    });
+  });
+
+  describe("02_cross_customer_isolation.sql coverage", () => {
+    const content = fs.readFileSync(path.join(testsDir, "02_cross_customer_isolation.sql"), "utf-8");
+
+    it("verifies customer cannot see other customers' profiles or addresses", () => {
+      expect(content).toContain("public.profiles WHERE id = ''22222222-2222-2222-2222-222222222222''");
+      expect(content).toContain("public.addresses WHERE customer_id = ''22222222-2222-2222-2222-222222222222''");
+    });
+
+    it("verifies customer cannot see other customers' orders or quotes", () => {
+      expect(content).toContain("public.orders WHERE id = ''eb000000-0000-0000-0000-000000000002''");
+      expect(content).toContain("public.quotes WHERE id = ''qb000000-0000-0000-0000-000000000002''");
+    });
+
+    it("verifies internal notes on quotes are hidden from customers", () => {
+      expect(content).toContain("is_internal_note = true");
+    });
+
+    it("verifies customer cannot update other customers' profiles", () => {
+      expect(content).toContain("UPDATE public.profiles SET full_name = 'Attacker'");
+    });
+  });
+
+  describe("03_role_limits.sql coverage", () => {
+    const content = fs.readFileSync(path.join(testsDir, "03_role_limits.sql"), "utf-8");
+
+    it("verifies sales role boundary (cannot edit settings or catalog)", () => {
+      expect(content).toContain("public.has_permission('orders.read', '33333333-3333-3333-3333-333333333333'::UUID)");
+      expect(content).toContain("public.has_permission('settings.write', '33333333-3333-3333-3333-333333333333'::UUID)");
+    });
+
+    it("verifies catalog manager boundary (cannot view orders or quotes)", () => {
+      expect(content).toContain("public.has_permission('catalog.write', '44444444-4444-4444-4444-444444444444'::UUID)");
+      expect(content).toContain("public.has_permission('orders.read', '44444444-4444-4444-4444-444444444444'::UUID)");
+      expect(content).toContain("public.has_permission('quotes.read', '44444444-4444-4444-4444-444444444444'::UUID)");
+    });
+
+    it("verifies viewer boundary (read-only, write rejected)", () => {
+      expect(content).toContain("public.has_permission('catalog.read', '55555555-5555-5555-5555-555555555555'::UUID)");
+      expect(content).toContain("public.has_permission('catalog.write', '55555555-5555-5555-5555-555555555555'::UUID)");
+      expect(content).toContain("public.has_permission('orders.write', '55555555-5555-5555-5555-555555555555'::UUID)");
+    });
+
+    it("verifies owner wildcard grants all permissions", () => {
+      expect(content).toContain("public.has_permission('any_custom_permission.manage', '66666666-6666-6666-6666-666666666666'::UUID)");
+    });
+  });
+
+  describe("04_business_invariants.sql coverage", () => {
+    const content = fs.readFileSync(path.join(testsDir, "04_business_invariants.sql"), "utf-8");
+
+    it("verifies inventory non-negative and allocated within on-hand constraints", () => {
+      expect(content).toContain("allocated_quantity greater than on_hand_quantity");
+      expect(content).toContain("on_hand_quantity cannot be negative");
+      expect(content).toContain("allocated_quantity cannot be negative");
+      expect(content).toContain("'23514'"); // check_violation
+    });
+
+    it("verifies order financial totals and item quantity constraints", () => {
+      expect(content).toContain("Order total_amount cannot be negative");
+      expect(content).toContain("Order subtotal_amount cannot be negative");
+      expect(content).toContain("Order item quantity must be greater than zero");
+      expect(content).toContain("Order item unit_price cannot be negative");
+    });
+
+    it("verifies idempotency key and token hash uniqueness constraints", () => {
+      expect(content).toContain("Duplicate order idempotency_key");
+      expect(content).toContain("Duplicate email outbox idempotency_key");
+      expect(content).toContain("Duplicate quote magic_token_hash");
+      expect(content).toContain("'23505'"); // unique_violation
+    });
+  });
+});
