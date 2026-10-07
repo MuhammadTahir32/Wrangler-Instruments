@@ -1,0 +1,129 @@
+@theme {
+  /* ==========================================================================
+     COLOR TOKENS — Sialkot Steel, Industrial Ink, Petrol Teal, Tungsten Gold
+     ========================================================================== */
+  --color-ink-950: #0a1214;
+  --color-ink-900: #111b1e;
+  --color-ink-800: #1a262a;
+  --color-ink-700: #27363b;
+
+  --color-steel-50: #f5f7f7;
+  --color-steel-100: #e9edee;
+  --color-steel-200: #d6dddf;
+  --color-steel-300: #b7c2c5;
+  --color-steel-400: #8f9fa3;
+  --color-steel-500: #6c7d82;
+  --color-steel-600: #5a696e;
+  --color-steel-700: #4a585d;
+  --color-steel-800: #364347;
+
+  --color-petrol-900: #04272d;
+  --color-petrol-800: #063943;
+  --color-petrol-700: #084e5b;
+  --color-petrol-600: #0b6272;
+  --color-petrol-500: #12798a;
+  --color-petrol-400: #3597a6;
+  --color-petrol-300: #72b8c2;
+  --color-petrol-200: #a7d4db;
+  --color-petrol-100: #d4ebee;
+  --color-petrol-50: #edf6f8;
+
+  --color-tungsten-700: #7f5f0f;
+  --color-tungsten-600: #a57b18;
+  --color-tungsten-500: #b88a24;
+  --color-tungsten-400: #d2a93a;
+  --color-tungsten-300: #e0bf62;
+  --color-tungsten-200: #edd594;
+  --color-tungsten-100: #f6eac9;
+  --color-tungsten-50: #faf5e6;
+
+  /* Semantic Status Tokens */
+  --color-success-solid: #17704a;
+  --color-success-tint: #e3f3ea;
+  --color-warning-solid: #945a06;
+  --color-warning-tint: #fbf1dc;
+  --color-error-solid: #b3261e;
+  --color-error-tint: #fceae8;
+  --color-info-solid: #1b6ba8;
+  --color-info-tint: #e4f0f9;
+
+  /* Typography Families */
+  --font-heading: "Inter Tight", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter Tight", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Radii Tokens (Max 12px) */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+
+  /* Caliper Motion Durations */
+  --duration-fast: 150ms;
+  --duration-instant: 300ms;
+  --duration-slow: 700ms;
+  --duration-story: 1100ms;
+
+  /* Motion Easings */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* ==========================================================================
+   SEMANTIC THEME SCOPES
+   ========================================================================== */
+:root, [data-theme="site"] {
+  --canvas: var(--color-steel-50);
+  --surface: #ffffff;
+  --surface-sunken: var(--color-steel-100);
+  --surface-inverse: var(--color-ink-950);
+  --surface-brand: var(--color-petrol-700);
+
+  --text-primary: var(--color-ink-900);
+  --text-muted: var(--color-steel-600);
+  --text-inverse: var(--color-steel-50);
+
+  --border-subtle: var(--color-steel-100);
+  --border-default: var(--color-steel-200);
+  --border-strong: var(--color-steel-300);
+
+  --primary: var(--color-petrol-600);
+  --primary-hover: var(--color-petrol-700);
+  --primary-active: var(--color-petrol-800);
+  --on-primary: #ffffff;
+
+  --accent: var(--color-tungsten-400);
+  --accent-text: var(--color-tungsten-700);
+  --focus: var(--color-petrol-500);
+
+  --section-h: 96svh;
+  --page-max-w: 1440px;
+}
+
+[data-theme="admin"] {
+  --canvas: var(--color-steel-50);
+  --surface: #ffffff;
+  --surface-sunken: var(--color-steel-100);
+  --surface-inverse: var(--color-ink-950);
+
+  --sidebar: var(--color-ink-950);
+  --sidebar-text: var(--color-steel-300);
+  --sidebar-active: var(--color-petrol-800);
+
+  --text-primary: var(--color-ink-900);
+  --text-muted: var(--color-steel-600);
+  --border-default: var(--color-steel-200);
+
+  --primary: var(--color-petrol-600);
+  --focus: var(--color-petrol-500);
+}
+
+.on-dark {
+  --text-primary: var(--color-steel-50);
+  --text-muted: var(--color-steel-300);
+  --border-default: var(--color-ink-700);
+  --primary: var(--color-steel-50);
+  --on-primary: var(--color-ink-950);
+  --focus: var(--color-petrol-300);
+}

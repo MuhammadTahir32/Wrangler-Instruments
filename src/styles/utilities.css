@@ -1,0 +1,90 @@
+/* ==========================================================================
+   LAYOUT & PATTERN UTILITIES — Wrangler Surgical Instruments
+   ========================================================================== */
+
+@utility section-frame {
+  height: var(--section-h);
+  min-height: 48rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+
+  @media (max-width: 1023px) {
+    height: auto;
+    min-height: 100svh;
+  }
+}
+
+@utility section-flow {
+  height: auto;
+  position: relative;
+  padding-top: clamp(4rem, 8vw, 8rem);
+  padding-bottom: clamp(4rem, 8vw, 8rem);
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: var(--page-max-w);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1rem, 4vw, 3rem);
+  padding-right: clamp(1rem, 4vw, 3rem);
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+@utility ruler-edge {
+  position: relative;
+  border-left: 1px solid var(--border-default);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 6px;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--border-strong) 0,
+      var(--border-strong) 1px,
+      transparent 1px,
+      transparent 8px
+    );
+  }
+}
+
+@utility spec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.875rem;
+}
+
+@utility plate {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background-color: var(--color-steel-100);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  transition: border-color var(--duration-fast) var(--ease-out-expo),
+              box-shadow var(--duration-fast) var(--ease-out-expo);
+
+  &:hover {
+    border-color: var(--text-primary);
+  }
+}

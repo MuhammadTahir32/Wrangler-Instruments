@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:eslint": "eslint .",
+    "lint:styles": "stylelint \"src/styles/**/*.css\"",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
     "verify:contrast": "node scripts/verify-contrast.js"
   },
@@ -53,6 +54,8 @@
     "oxlint": "^1.87.0",
     "prettier": "^3.4.2",
     "prettier-plugin-tailwindcss": "^0.6.10",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.20.0",

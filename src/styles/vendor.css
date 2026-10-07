@@ -1,0 +1,40 @@
+/* ==========================================================================
+   VENDOR OVERRIDES — Lenis Smooth Scroll & Radix / Vaul Primitives
+   ========================================================================== */
+
+/* Lenis Recommended Integration Overrides */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* Radix UI & Vaul Dialog / Drawer Scrim Resets */
+[data-radix-portal] {
+  position: relative;
+  z-index: 50;
+}
+
+[data-vaul-drawer] {
+  touch-action: none;
+}
+
+[data-vaul-overlay] {
+  background-color: rgba(10, 18, 20, 0.6);
+  backdrop-filter: blur(4px);
+}

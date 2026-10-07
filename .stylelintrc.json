@@ -1,0 +1,22 @@
+{
+  "extends": "stylelint-config-standard",
+  "rules": {
+    "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": ["theme", "utility", "import"]
+      }
+    ],
+    "import-notation": "string",
+    "custom-property-empty-line-before": null,
+    "color-hex-length": null,
+    "value-keyword-case": null,
+    "media-feature-range-notation": "prefix",
+    "color-function-alias-notation": null,
+    "no-descending-specificity": null,
+    "color-function-notation": null,
+    "alpha-value-notation": null,
+    "nesting-selector-no-missing-scoping-root": null,
+    "no-invalid-position-declaration": null
+  }
+}

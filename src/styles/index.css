@@ -1,0 +1,11 @@
+/* ==========================================================================
+   MAIN STYLE ENTRY — Wrangler Surgical Instruments
+   ========================================================================== */
+
+@import "tailwindcss";
+@import "./fonts.css";
+@import "./typography.css";
+@import "./tokens.css";
+@import "./base.css";
+@import "./utilities.css";
+@import "./vendor.css";
