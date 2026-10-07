@@ -14,6 +14,14 @@ import { privacyRoute } from "./routes/_site/privacy";
 import { shippingReturnsRoute, shippingRedirectRoute } from "./routes/_site/shipping-returns";
 import { cookiesRoute } from "./routes/_site/cookies";
 import { privateLabelRoute, solutionsPrivateLabelRoute } from "./routes/_site/private-label";
+import { resourcesRoute } from "./routes/_site/resources";
+import {
+  resourceArticleRoute,
+  sustainabilityElectrosurgeryRedirectRoute,
+  sustainabilityTypesInstrumentsRedirectRoute,
+  sustainabilityCareSterilizationRedirectRoute,
+  resourcesCareGuideAliasRedirectRoute,
+} from "./routes/_site/resources-article";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
@@ -39,6 +47,12 @@ const routeTree = rootRoute.addChildren([
     cookiesRoute,
     privateLabelRoute,
     solutionsPrivateLabelRoute,
+    resourcesRoute,
+    resourceArticleRoute,
+    sustainabilityElectrosurgeryRedirectRoute,
+    sustainabilityTypesInstrumentsRedirectRoute,
+    sustainabilityCareSterilizationRedirectRoute,
+    resourcesCareGuideAliasRedirectRoute,
   ]),
   adminRoute,
   accountRoute,
