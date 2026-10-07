@@ -638,6 +638,58 @@ export interface AuditLogEntry {
   created_at: string;
 }
 
+/**
+ * Role-Based Access Control (RBAC) & Staff
+ */
+export type AppRole =
+  | "owner"
+  | "admin"
+  | "sales"
+  | "catalog_manager"
+  | "content_editor"
+  | "viewer"
+  | "customer";
+
+export interface Role {
+  id: string;
+  name: AppRole;
+  description: string;
+  is_system_role: boolean;
+  created_at: string;
+}
+
+export interface RolePermission {
+  id: string;
+  role_id: string;
+  permission: string;
+  created_at: string;
+}
+
+export interface StaffMember {
+  id: string;
+  role_id: string;
+  email: string;
+  full_name: string;
+  is_active: boolean;
+  mfa_enforced: boolean;
+  invited_by: string | null;
+  last_login_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StaffMemberWithRole extends StaffMember {
+  role: Role;
+  permissions: string[];
+}
+
+export interface CustomAccessTokenClaims {
+  app_role: AppRole;
+  permissions: string[];
+  is_staff: boolean;
+}
+
+
 
 
 
