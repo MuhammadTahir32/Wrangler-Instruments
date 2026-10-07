@@ -10,7 +10,7 @@
 | Phase | Name | Tasks | Completed | Avg. completion % |
 |---|---|---:|---:|---:|
 | P0 | Discovery & Content Audit | 10 | 10 | 100% |
-| P1 | Brand & Design System | 10 | 0 | 0% |
+| P1 | Brand & Design System | 10 | 1 | 10% |
 | P2 | Architecture & Setup | 8 | 0 | 0% |
 | P3 | Supabase Foundation | 11 | 0 | 0% |
 | P4 | Core Website | 13 | 0 | 0% |
@@ -22,14 +22,14 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **10** | **8%** |
+| **All** | | **121** | **11** | **9%** |
 
 ## Detailed tracker
 
 
 ### P0 — Discovery & Content Audit
 
-| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completed % | Notes |
 |---|---|---|---|---|---|---:|---|
 | P0 | `[x]` **P0-00** Analyze source material | Slice & review all 21 site screenshots; compare 2 admin samples; read download.md; sample brand colors; light market research | Critical | — | Completed | 100% | Findings in PRD §2–3, §11.1 |
 | P0 | `[x]` **P0-00b** Draft planning documents | PRD; Brand Theme; Implementation Plan; Roadmap; Tracker | Critical | P0-00 | Completed | 100% | Base documents created |
@@ -46,8 +46,8 @@
 
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
-| P1 | **P1-01** Finalize brand theme & logo usage | Confirm palette; logo SVG one-color versions; clear-space rules; sign-off | High | P0-02 | Not Started | 0% |  |
-| P1 | **P1-02** Typography setup | Self-host Inter Tight + JetBrains Mono; subset; fluid type scale; admin scale | High | P1-01 | Not Started | 0% |  |
+| P1 | `[x]` **P1-01** Finalize brand theme & logo usage | Confirm palette; logo SVG one-color versions; clear-space rules; sign-off | High | P0-02 | Completed | 100% | Finalized in 02-BRAND-THEME.md §3.1 |
+| P1 | `[ ]` **P1-02** Typography setup | Self-host Inter Tight + JetBrains Mono; subset; fluid type scale; admin scale | High | P1-01 | Not Started | 0% |  |
 | P1 | **P1-03** Token contrast automation | Script computes WCAG ratios for all token pairs; fail below AA; re-verify success-tint pair | High | P1-01 | Not Started | 0% |  |
 | P1 | **P1-04** Wireframes | Home (8 frames @96svh); Listing; PDP; Quote; Checkout; mobile variants | High | P0-01 | Not Started | 0% |  |
 | P1 | **P1-05** Hi-fi: Home | 8 sections desktop + mobile; hero plate & callouts; range index; pinned story; evidence; lanes; map; resources; quote band | Critical | P1-04, P1-01 | Not Started | 0% |  |
@@ -217,7 +217,7 @@
 
 | Date | Item | Owner | Status | Resolution |
 |---|---|---|---|---|
-| | | | | |
+| 2026-10-07 | Catalog Scope: 28 Categories × 5 Distinct SKUs (140 total) | Client / Dev | Resolved | Fixed catalog at 28 exact legacy categories with 5 distinct products each (140 unique instruments), architected to scale seamlessly to 1,000+ SKUs in future phases. |
 
 ## Change log
 

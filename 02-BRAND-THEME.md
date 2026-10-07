@@ -41,6 +41,30 @@ Single source of truth for color, type, spacing, shape, components, imagery and 
 
 ---
 
+## 3.1 Official Logo Identity & Usage Specifications
+
+The brand identity uses the official Wrangler Surgical logo verified from the live site: the teal cardiogram pulse "W" circle emblem with bold italic *"rangler Instruments"* lettering.
+
+### Logo Variants & Asset Mapping
+| Variant | Asset Path | Dimensions | Target Background | Description |
+|---|---|---|---|---|
+| **Primary Logo** | `public/brand/wrangler-logo.png` | 250 × 80 px | Light surfaces (`#F5F7F7`, `#FFFFFF`) | Heritage Teal `#04788D` mark and typography for navbar, invoices, contact forms |
+| **Dark / Reverse Logo** | `public/brand/wrangler-logo-white.png` | 250 × 80 px | Dark surfaces (`#0A1214`, `#111B1E`) | Heritage Teal `#04788D` emblem with crisp pure white `#FFFFFF` typography for Hero and Admin sidebar |
+| **Square Symbol / Favicon** | `public/brand/wrangler-symbol.png` | 64 × 64 px | Any container (1:1 aspect) | Isolated circular pulse "W" emblem for favicon, app icon, compact mobile bars |
+
+### Usage & Clear-Space Rules
+1. **Clear Space**: The minimum clear space surrounding the logo must be equal to half the height of the pulse emblem (`X = 0.5 × H`). No text, graphics, or borders may intrude into this zone.
+2. **Minimum Sizing**:
+   - Desktop Full Logo: Minimum width `160 px` (height `51 px`).
+   - Mobile Full Logo: Minimum width `120 px` (height `38 px`).
+   - Symbol Mark: Minimum `24 × 24 px` (favicon: `16 × 16 px`).
+3. **Prohibited Treatments**:
+   - Do not distort, stretch, or alter the aspect ratio of the logo.
+   - Do not apply drop shadows, glows, or bevels to the logo files.
+   - Do not place the primary teal-text logo over dark or busy photographic backgrounds without using `wrangler-logo-white.png`.
+
+---
+
 ## 4. Color
 
 ### 4.1 Core palettes

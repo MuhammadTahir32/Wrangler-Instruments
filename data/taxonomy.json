@@ -1,149 +1,65 @@
 {
   "version": "1.0",
-  "specialties": [
-    {
-      "id": "cutting-dissecting",
-      "name": "Cutting & Dissecting",
-      "description": "Instruments designed for incising tissue, bone excision, and suture cutting",
-      "categories": [
-        {
-          "slug": "scissors-shears",
-          "name": "Scissors & Shears",
-          "aliases": ["Scissors", "Shears"]
-        },
-        {
-          "slug": "scalpels-blades",
-          "name": "Scalpels, Knives & Blades",
-          "aliases": ["Knives & Scalpel", "Knives & Blades", "Scalpel"]
-        },
-        {
-          "slug": "chisels-osteotomes",
-          "name": "Chisels & Osteotomes",
-          "aliases": ["Chisel & Osteotome", "Chisels", "Osteotomes"]
-        },
-        {
-          "slug": "rongeurs",
-          "name": "Rongeurs & Bone Cutters",
-          "aliases": ["Rongeurs", "Rongeurs · Chisel & Osteotome"]
-        },
-        {
-          "slug": "cutters-pliers",
-          "name": "Cutters & Pliers",
-          "aliases": ["Cutters", "Pliers"]
-        },
-        {
-          "slug": "raspatory-curettes",
-          "name": "Raspatories & Bone Files",
-          "aliases": ["Raspatory"]
-        },
-        {
-          "slug": "punches-snares",
-          "name": "Punches & Snares",
-          "aliases": ["Punches & Snare"]
-        }
-      ]
-    },
-    {
-      "id": "grasping-clamping",
-      "name": "Holding & Clamping",
-      "description": "Instruments for tissue manipulation, hemostasis, and needle guidance",
-      "categories": [
-        {
-          "slug": "forceps",
-          "name": "Forceps (Tissue, Dressing & Hemostatic)",
-          "aliases": ["Forceps", "Hemostatic Forceps"]
-        },
-        {
-          "slug": "needle-holders",
-          "name": "Needle Holders (TC & Standard)",
-          "aliases": ["Needle Holders"]
-        },
-        {
-          "slug": "clamps",
-          "name": "Surgical Clamps & Occlusion",
-          "aliases": ["Clamps"]
-        },
-        {
-          "slug": "hooks",
-          "name": "Surgical Hooks & Tenaculums",
-          "aliases": ["Hooks"]
-        },
-        {
-          "slug": "extractors",
-          "name": "Extractors & Foreign Body Removal",
-          "aliases": ["Extractors"]
-        }
-      ]
-    },
-    {
-      "id": "exposure-access",
-      "name": "Exposure & Access",
-      "description": "Instruments for site exposure, wound retraction, and tissue separation",
-      "categories": [
-        {
-          "slug": "retractors",
-          "name": "Retractors (Handheld & Self-Retaining)",
-          "aliases": ["Retractors"]
-        },
-        {
-          "slug": "elevators",
-          "name": "Periosteal Elevators & Dissectors",
-          "aliases": ["Elevators"]
-        },
-        {
-          "slug": "dilators",
-          "name": "Dilators & Sounds",
-          "aliases": ["Dilators"]
-        },
-        {
-          "slug": "suction-tubes",
-          "name": "Suction Tubes & Cannulas",
-          "aliases": ["Suction Tubes", "Suction Tubes · Clamps"]
-        },
-        {
-          "slug": "specula-mirrors",
-          "name": "Mirrors & Specula",
-          "aliases": ["Mirrors"]
-        },
-        {
-          "slug": "access-accessories",
-          "name": "Lid Plates & Tongue Depressors",
-          "aliases": ["Lid Plate", "Tongue Depressor"]
-        }
-      ]
-    },
-    {
-      "id": "diagnostic-measuring",
-      "name": "Probing & Measuring",
-      "description": "Instruments for exploratory canal probing, clinical measurement, and biopsy",
-      "categories": [
-        {
-          "slug": "probes-directors",
-          "name": "Probes & Directors",
-          "aliases": ["Probes"]
-        },
-        {
-          "slug": "calipers-gauges",
-          "name": "Calipers, Gauges & Pelvimeters",
-          "aliases": ["Sounds · Calipers", "Calipers"]
-        },
-        {
-          "slug": "biopsy-instruments",
-          "name": "Biopsy Punches & Curettes",
-          "aliases": ["Biopsy Instruments", "Curettes"]
-        },
-        {
-          "slug": "mallets-hammers",
-          "name": "Mallets & Percussion",
-          "aliases": ["Hammers & Mallets"]
-        },
-        {
-          "slug": "accessories",
-          "name": "Sterilization Trays & Accessories",
-          "aliases": ["Instrument Accessories"]
-        }
-      ]
-    }
+  "category_count": 28,
+  "categories_exact_legacy_order": [
+    "Biopsy Instruments",
+    "Curettes",
+    "Extractors",
+    "Instrument Accessories",
+    "Needle Holders",
+    "Retractors",
+    "Sounds",
+    "Calipers",
+    "Cutters & Pliers",
+    "Forceps",
+    "Knives & Scalpel",
+    "Knives & Blades",
+    "Probes",
+    "Rongeurs",
+    "Chisel & Osteotome",
+    "Dilators",
+    "Hammers & Mallets",
+    "Lid Plate",
+    "Punches & Snare",
+    "Scalpel",
+    "Suction Tubes",
+    "Clamps",
+    "Elevators",
+    "Hooks",
+    "Mirrors",
+    "Raspatory",
+    "Scissors & Shears",
+    "Tongue Depressor"
+  ],
+  "categories": [
+    { "id": 1, "slug": "biopsy-instruments", "name": "Biopsy Instruments", "column": 1 },
+    { "id": 2, "slug": "curettes", "name": "Curettes", "column": 1 },
+    { "id": 3, "slug": "extractors", "name": "Extractors", "column": 1 },
+    { "id": 4, "slug": "instrument-accessories", "name": "Instrument Accessories", "column": 1 },
+    { "id": 5, "slug": "needle-holders", "name": "Needle Holders", "column": 1 },
+    { "id": 6, "slug": "retractors", "name": "Retractors", "column": 1 },
+    { "id": 7, "slug": "sounds", "name": "Sounds", "column": 1 },
+    { "id": 8, "slug": "calipers", "name": "Calipers", "column": 2 },
+    { "id": 9, "slug": "cutters-pliers", "name": "Cutters & Pliers", "column": 2 },
+    { "id": 10, "slug": "forceps", "name": "Forceps", "column": 2 },
+    { "id": 11, "slug": "knives-scalpel", "name": "Knives & Scalpel", "column": 2 },
+    { "id": 12, "slug": "knives-blades", "name": "Knives & Blades", "column": 2 },
+    { "id": 13, "slug": "probes", "name": "Probes", "column": 2 },
+    { "id": 14, "slug": "rongeurs", "name": "Rongeurs", "column": 2 },
+    { "id": 15, "slug": "chisel-osteotome", "name": "Chisel & Osteotome", "column": 3 },
+    { "id": 16, "slug": "dilators", "name": "Dilators", "column": 3 },
+    { "id": 17, "slug": "hammers-mallets", "name": "Hammers & Mallets", "column": 3 },
+    { "id": 18, "slug": "lid-plate", "name": "Lid Plate", "column": 3 },
+    { "id": 19, "slug": "punches-snare", "name": "Punches & Snare", "column": 3 },
+    { "id": 20, "slug": "scalpel", "name": "Scalpel", "column": 3 },
+    { "id": 21, "slug": "suction-tubes", "name": "Suction Tubes", "column": 3 },
+    { "id": 22, "slug": "clamps", "name": "Clamps", "column": 4 },
+    { "id": 23, "slug": "elevators", "name": "Elevators", "column": 4 },
+    { "id": 24, "slug": "hooks", "name": "Hooks", "column": 4 },
+    { "id": 25, "slug": "mirrors", "name": "Mirrors", "column": 4 },
+    { "id": 26, "slug": "raspatory", "name": "Raspatory", "column": 4 },
+    { "id": 27, "slug": "scissors-shears", "name": "Scissors & Shears", "column": 4 },
+    { "id": 28, "slug": "tongue-depressor", "name": "Tongue Depressor", "column": 4 }
   ],
   "facet_dictionaries": {
     "grade": [
