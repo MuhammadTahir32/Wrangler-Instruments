@@ -3,13 +3,21 @@ import { rootRoute } from "./routes/__root";
 import { siteRoute } from "./routes/_site";
 import { homeRoute } from "./routes/_site/index";
 import { aboutRoute } from "./routes/_site/about";
+import { solutionsRoute } from "./routes/_site/solutions";
+import { singleUseRoute, mdrRedirectRoute } from "./routes/_site/solutions-single-use";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
 
 // Construct the Route Tree
 const routeTree = rootRoute.addChildren([
-  siteRoute.addChildren([homeRoute, aboutRoute]),
+  siteRoute.addChildren([
+    homeRoute,
+    aboutRoute,
+    solutionsRoute,
+    singleUseRoute,
+    mdrRedirectRoute,
+  ]),
   adminRoute,
   accountRoute,
   authRoute,
