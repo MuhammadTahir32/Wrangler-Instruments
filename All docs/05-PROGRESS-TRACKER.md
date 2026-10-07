@@ -13,7 +13,7 @@
 | P1 | Brand & Design System | 10 | 10 | 100% |
 | P2 | Architecture & Setup | 8 | 8 | 100% |
 | P3 | Supabase Foundation | 11 | 11 | 100% |
-| P4 | Core Website | 13 | 7 | 54% |
+| P4 | Core Website | 13 | 8 | 62% |
 | P5 | Catalog & Commerce | 12 | 0 | 0% |
 | P6 | Admin Panel | 17 | 0 | 0% |
 | P7 | Data Migration | 6 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **46** | **38%** |
+| **All** | | **121** | **47** | **39%** |
 
 ## Detailed tracker
 
@@ -97,7 +97,7 @@
 | P4 | `[x]` **P4-05** About + milestone ruler | Mission; timeline 2007–2021 (scroll-driven); values; locations | High | P4-02 | Completed | 100% | Created MilestoneRuler, CompanyValues, OperatingLocations, _site/about route, registered in router, verified with 4 tests in AboutPage.test.tsx |
 | P4 | `[x]` **P4-06** Solutions & Single-Use/MDR | Solutions overview; merged single-use + MDR page; lanes comparison; CTA | High | P4-02 | Completed | 100% | Created SolutionsOverview, SolutionsLanesComparison, SingleUseMdrSection, routes /solutions & /solutions/single-use + 301 /mdr redirect, verified with 5 tests in SolutionsPage.test.tsx |
 | P4 | `[x]` **P4-07** Quality & Certifications | QA process page; certificate wall from DB; validity states; documents | High | P4-02, P3-05 | Completed | 100% | Created QaProcessProtocol (6 gates), CertificateWall (verifiable records + filters), ControlledDocumentsHub, routes /quality & /certifications, verified with 5 tests in QualityPage.test.tsx |
-| P4 | **P4-08** R&D & Contact | R&D page; contact form (type, country, file); Turnstile; server fn; outbox email | High | P4-02, P3-05 | Not Started | 0% |  |
+| P4 | `[x]` **P4-08** R&D & Contact | R&D page; contact form (type, country, file); Turnstile; server fn; outbox email | High | P4-02, P3-05 | Completed | 100% | Created submitInquiry server fn (Zod, Turnstile, email_outbox), ContactForm, RdCapabilities, routes /contact and /quality/research-development + /rd redirect, verified with 6 tests in ContactRdPage.test.tsx |
 | P4 | **P4-09** Legal pages | Terms; Privacy; Shipping/Returns (COD policy); Cookies | Medium | P4-01 | Not Started | 0% | Copy needs client/legal |
 | P4 | **P4-10** Responsive pass | Verify all pages at 360/768/1024/1280/1920; fix frame behavior on short viewports | High | P4-03..09 | Not Started | 0% |  |
 | P4 | **P4-11** Private label & OEM page | Process; capabilities; MOQ guidance; artwork upload; quote CTA | Medium | P4-02 | Not Started | 0% | NOW |

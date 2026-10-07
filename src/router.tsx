@@ -7,6 +7,8 @@ import { solutionsRoute } from "./routes/_site/solutions";
 import { singleUseRoute, mdrRedirectRoute } from "./routes/_site/solutions-single-use";
 import { qualityRoute } from "./routes/_site/quality";
 import { certificationsRoute, qualityCertificationsRoute } from "./routes/_site/quality-certifications";
+import { contactRoute } from "./routes/_site/contact";
+import { rdRoute, rdLegacyRedirectRoute } from "./routes/_site/quality-rd";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
@@ -22,6 +24,9 @@ const routeTree = rootRoute.addChildren([
     qualityRoute,
     certificationsRoute,
     qualityCertificationsRoute,
+    contactRoute,
+    rdRoute,
+    rdLegacyRedirectRoute,
   ]),
   adminRoute,
   accountRoute,
