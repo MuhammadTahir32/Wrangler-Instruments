@@ -12,7 +12,7 @@
 | P0 | Discovery & Content Audit | 10 | 10 | 100% |
 | P1 | Brand & Design System | 10 | 10 | 100% |
 | P2 | Architecture & Setup | 8 | 8 | 100% |
-| P3 | Supabase Foundation | 11 | 10 | 91% |
+| P3 | Supabase Foundation | 11 | 11 | 100% |
 | P4 | Core Website | 13 | 0 | 0% |
 | P5 | Catalog & Commerce | 12 | 0 | 0% |
 | P6 | Admin Panel | 17 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **38** | **31%** |
+| **All** | | **121** | **39** | **32%** |
 
 ## Detailed tracker
 
@@ -84,7 +84,7 @@
 | P3 | `[x]` **P3-08** Storage buckets & policies | product-media; documents; quote-attachments; signed upload/download flows; MIME/size rules | High | P3-06 | Completed | 100% | Created 20261007000008_storage_buckets.sql + src/lib/storage.ts + vitest suite |
 | P3 | `[x]` **P3-09** RLS / SQL test suite | pgTAP: anon limits; cross-customer isolation; role limits; stock non-negative; transitions; idempotency | Critical | P3-07, P3-10 | Completed | 100% | Release gate; created 5 pgTAP suites (00-04) + rls-sql-suite.test.ts (71/71 passing) |
 | P3 | `[x]` **P3-10** SQL business functions | catalog_search + facet counts; place_cod_order; submit_quote; transition_order/quote; adjust_stock; number sequences | Critical | P3-02..04 | Completed | 100% | Created 20261007000009_business_functions.sql + database.ts + vitest suite (83/83 passing) |
-| P3 | **P3-11** Seed data | Categories; facets; ~40 sample products; certificates; zones; settings; test staff | Medium | P3-07 | Not Started | 0% |  |
+| P3 | `[x]` **P3-11** Seed data | 28 categories; facets; 140 distinct products (28 cats × 5 SKUs); variants; inventory; certificates; zones; settings | Medium | P3-07 | Completed | 100% | Created 20261007000010_seed_data.sql + seed.sql + seed-data.test.ts (88/88 passing) |
 
 ### P4 — Core Website
 
