@@ -13,7 +13,7 @@
 | P1 | Brand & Design System | 10 | 10 | 100% |
 | P2 | Architecture & Setup | 8 | 8 | 100% |
 | P3 | Supabase Foundation | 11 | 11 | 100% |
-| P4 | Core Website | 13 | 0 | 0% |
+| P4 | Core Website | 13 | 1 | 8% |
 | P5 | Catalog & Commerce | 12 | 0 | 0% |
 | P6 | Admin Panel | 17 | 0 | 0% |
 | P7 | Data Migration | 6 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **39** | **32%** |
+| **All** | | **121** | **40** | **33%** |
 
 ## Detailed tracker
 
@@ -90,7 +90,7 @@
 
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
-| P4 | **P4-01** App shell | Navbar (transparent→solid); mega-menu (grouped); mobile sheet; basket icon; search trigger; footer; skip link | Critical | P2-04, P1-05 | Not Started | 0% |  |
+| P4 | `[x]` **P4-01** App shell | Navbar (transparent→solid); mega-menu (grouped); mobile sheet; basket icon; search trigger; footer; skip link | Critical | P2-04, P1-05 | Completed | 100% | Created SkipLink, Navbar, MegaMenu, MobileNavSheet, Footer, integrated in _site layout, verified with 9 component tests in AppShell.test.tsx |
 | P4 | **P4-02** Section & pattern primitives | SectionFrame; RulerEdge; Plate; DimensionCallout; Eyebrow; PageHeader; CertTag | Critical | P2-03 | Not Started | 0% |  |
 | P4 | **P4-03** Home — static build | Sections 1–8 at 96svh frames; responsive; real data hooks (certs, locations) | Critical | P4-02, P3-05 | Not Started | 0% |  |
 | P4 | **P4-04** Home — hero sequence & reveals | Headline mask reveal; plate settle; ruler draw; pointer tilt; scroll drift; reveal primitives on other sections | High | P4-03, P2-07 | Not Started | 0% | Hero motion is MVP |
