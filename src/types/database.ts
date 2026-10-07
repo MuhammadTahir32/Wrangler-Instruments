@@ -384,4 +384,104 @@ export interface CodCollection {
   updated_at: string;
 }
 
+/**
+ * B2B Export RFQ & Quotation Pipeline
+ */
+export type QuoteStatus =
+  | "submitted"
+  | "under_review"
+  | "pricing_proposed"
+  | "negotiation"
+  | "accepted"
+  | "rejected"
+  | "expired"
+  | "converted_to_order";
+
+export type IncotermType = "EXW" | "FOB" | "CIF" | "DAP" | "DDP";
+
+export interface Quote {
+  id: string;
+  quote_number: string;
+  customer_id: string;
+  profile_id: string | null;
+  status: QuoteStatus;
+  target_currency: string;
+  incoterm: IncotermType;
+  destination_country: string;
+  destination_port_city: string | null;
+  estimated_subtotal: number | null;
+  freight_insurance_cost: number;
+  estimated_total: number | null;
+  quoted_validity_days: number;
+  valid_until: string | null;
+  magic_token_hash: string;
+  sla_first_response_due_at: string;
+  first_responded_at: string | null;
+  assigned_staff_id: string | null;
+  custom_packaging_required: boolean;
+  private_label_marking_required: boolean;
+  special_instructions: string | null;
+  internal_notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface QuoteItem {
+  id: string;
+  quote_id: string;
+  product_id: string | null;
+  variant_id: string | null;
+  sku: string;
+  product_name: string;
+  variant_name: string;
+  requested_quantity: number;
+  target_unit_price: number | null;
+  quoted_unit_price: number | null;
+  line_notes: string | null;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface QuoteMessage {
+  id: string;
+  quote_id: string;
+  sender_type: "customer" | "staff" | "system";
+  sender_id: string | null;
+  sender_name: string;
+  message_body: string;
+  is_internal_note: boolean;
+  created_at: string;
+}
+
+export interface QuoteAttachment {
+  id: string;
+  quote_id: string;
+  message_id: string | null;
+  file_name: string;
+  file_url: string;
+  file_size_bytes: number;
+  mime_type: string;
+  uploaded_by: "customer" | "staff";
+  created_at: string;
+}
+
+export interface QuoteStatusHistory {
+  id: string;
+  quote_id: string;
+  from_status: QuoteStatus | null;
+  to_status: QuoteStatus;
+  actor_id: string | null;
+  actor_type: "staff" | "customer" | "system";
+  comment: string | null;
+  created_at: string;
+}
+
+export interface QuoteWithDetails extends Quote {
+  customer?: Customer;
+  items: QuoteItem[];
+  messages: QuoteMessage[];
+  attachments: QuoteAttachment[];
+}
+
+
 
