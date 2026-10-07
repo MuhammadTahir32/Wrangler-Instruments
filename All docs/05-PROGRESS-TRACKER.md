@@ -12,7 +12,7 @@
 | P0 | Discovery & Content Audit | 10 | 10 | 100% |
 | P1 | Brand & Design System | 10 | 10 | 100% |
 | P2 | Architecture & Setup | 8 | 8 | 100% |
-| P3 | Supabase Foundation | 11 | 7 | 64% |
+| P3 | Supabase Foundation | 11 | 8 | 73% |
 | P4 | Core Website | 13 | 0 | 0% |
 | P5 | Catalog & Commerce | 12 | 0 | 0% |
 | P6 | Admin Panel | 17 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **35** | **29%** |
+| **All** | | **121** | **36** | **30%** |
 
 ## Detailed tracker
 
@@ -81,7 +81,7 @@
 | P3 | `[x]` **P3-05** Migrations: content & system | articles; pages; site_blocks; promotions; locations; store_settings; inquiries; email_outbox; audit_log + triggers | High | P3-01 | Completed | 100% | Created 20261007000005_content_and_system.sql + database.ts + vitest suite |
 | P3 | `[x]` **P3-06** Auth, roles, permissions | roles; role_permissions; staff_members; custom_access_token_hook; owner bootstrap; MFA policy | Critical | P3-03 | Completed | 100% | Created 20261007000006_auth_roles_permissions.sql + database.ts + vitest suite |
 | P3 | `[x]` **P3-07** RLS policies & views | Default deny; public views; customer-own policies; staff policies per module; no anon inserts | Critical | P3-02..06 | Completed | 100% | Created 20261007000007_rls_policies_and_views.sql + database.ts + vitest suite |
-| P3 | **P3-08** Storage buckets & policies | product-media; documents; quote-attachments; signed upload/download flows; MIME/size rules | High | P3-06 | Not Started | 0% |  |
+| P3 | `[x]` **P3-08** Storage buckets & policies | product-media; documents; quote-attachments; signed upload/download flows; MIME/size rules | High | P3-06 | Completed | 100% | Created 20261007000008_storage_buckets.sql + src/lib/storage.ts + vitest suite |
 | P3 | **P3-09** RLS / SQL test suite | pgTAP: anon limits; cross-customer isolation; role limits; stock non-negative; transitions; idempotency | Critical | P3-07, P3-10 | Not Started | 0% | Release gate |
 | P3 | **P3-10** SQL business functions | catalog_search + facet counts; place_cod_order; submit_quote; transition_order/quote; adjust_stock; number sequences | Critical | P3-02..04 | Not Started | 0% |  |
 | P3 | **P3-11** Seed data | Categories; facets; ~40 sample products; certificates; zones; settings; test staff | Medium | P3-07 | Not Started | 0% |  |
