@@ -22,6 +22,18 @@ import {
   sustainabilityCareSterilizationRedirectRoute,
   resourcesCareGuideAliasRedirectRoute,
 } from "./routes/_site/resources-article";
+import {
+  sustainabilityRoute,
+  legacySustainabilityRedirectRoute,
+} from "./routes/_site/sustainability";
+import {
+  ethicalManufacturingRoute,
+  legacyEthicalManufacturingRedirectRoute,
+  childLabourPolicyRoute,
+  legacyChildLabourRedirectRoute,
+  breastCancerAwarenessRoute,
+  legacyBreastCancerRedirectRoute,
+} from "./routes/_site/responsibility";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
@@ -53,6 +65,14 @@ const routeTree = rootRoute.addChildren([
     sustainabilityTypesInstrumentsRedirectRoute,
     sustainabilityCareSterilizationRedirectRoute,
     resourcesCareGuideAliasRedirectRoute,
+    sustainabilityRoute,
+    legacySustainabilityRedirectRoute,
+    ethicalManufacturingRoute,
+    legacyEthicalManufacturingRedirectRoute,
+    childLabourPolicyRoute,
+    legacyChildLabourRedirectRoute,
+    breastCancerAwarenessRoute,
+    legacyBreastCancerRedirectRoute,
   ]),
   adminRoute,
   accountRoute,

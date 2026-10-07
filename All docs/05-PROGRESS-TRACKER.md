@@ -13,7 +13,7 @@
 | P1 | Brand & Design System | 10 | 10 | 100% |
 | P2 | Architecture & Setup | 8 | 8 | 100% |
 | P3 | Supabase Foundation | 11 | 11 | 100% |
-| P4 | Core Website | 13 | 12 | 92% |
+| P4 | Core Website | 13 | 13 | 100% |
 | P5 | Catalog & Commerce | 12 | 0 | 0% |
 | P6 | Admin Panel | 17 | 0 | 0% |
 | P7 | Data Migration | 6 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **51** | **42%** |
+| **All** | | **121** | **52** | **43%** |
 
 ## Detailed tracker
 
@@ -100,8 +100,9 @@
 | P4 | `[x]` **P4-08** R&D & Contact | R&D page; contact form (type, country, file); Turnstile; server fn; outbox email | High | P4-02, P3-05 | Completed | 100% | Created submitInquiry server fn (Zod, Turnstile, email_outbox), ContactForm, RdCapabilities, routes /contact and /quality/research-development + /rd redirect, verified with 6 tests in ContactRdPage.test.tsx |
 | P4 | `[x]` **P4-09** Legal pages | Terms; Privacy; Shipping/Returns (COD policy); Cookies | Medium | P4-01 | Completed | 100% | Created LegalDocumentLayout with interactive clause TOC, switcher tabs, routes /terms, /privacy, /shipping-returns (+ /shipping redirect), /cookies, and verified 8 component tests in LegalPages.test.tsx |
 | P4 | `[x]` **P4-10** Responsive pass | Verify all pages at 360/768/1024/1280/1920; fix frame behavior on short viewports | High | P4-03..09 | Completed | 100% | Verified responsive behavior across 360/768/1024/1280/1920px viewports; implemented short viewport safeguards (<48rem height) in utilities.css to eliminate clipping; enlarged mobile touch targets to >=44px; verified 9 tests in ResponsiveViewport.test.tsx |
+| P4 | `[x]` **P4-11** Private label & OEM page | Process; capabilities; MOQ guidance; artwork upload; quote CTA | Medium | P4-02 | Completed | 100% | Built 5-stage OEM pipeline, capabilities matrix, MOQ table, artwork intake form, routes /private-label & /solutions/private-label, verified with 6 tests in PrivateLabelPage.test.tsx |
 | P4 | `[x]` **P4-12** Resources hub & articles | Hub; article template (TOC, progress, related products); migrate 3 guides | Medium | P4-02, P3-05 | Completed | 100% | Built /resources hub with category filtering and search, /resources/$slug editorial layout with reading progress bar, sticky TOC, clinical spec tables, related instruments rail, 3 migrated clinical guides, and 301 legacy redirects; verified with 8 tests in ResourcesPage.test.tsx |
-| P4 | **P4-13** Sustainability & CSR pages | Hub; ethical manufacturing; child-labour policy; awareness campaign | Medium | P4-12 | Not Started | 0% | NOW |
+| P4 | `[x]` **P4-13** Sustainability & CSR pages | Hub; ethical manufacturing; child-labour policy; awareness campaign | Medium | P4-12 | Completed | 100% | Built /company/sustainability hub, 4 environmental engineering pillars, ethical manufacturing section, zero-tolerance child labour policy, health screening campaign, standalone CSR routes, and 301 legacy redirects; verified with 9 tests in SustainabilityPage.test.tsx |
 
 ### P5 — Catalog & Commerce
 
@@ -227,3 +228,4 @@
 | 2026-10-07 | Completed P4-10: Responsive Pass & short viewport safeguards across 360/768/1024/1280/1920px viewports with 9 verified tests | Antigravity |
 | 2026-10-07 | Completed P4-11: Private Label & OEM contract manufacturing page (/private-label) with 6 verified unit/component tests | Antigravity |
 | 2026-10-07 | Completed P4-12: Resources Hub & Clinical Articles (/resources, /resources/$slug) with reading progress, sticky TOC, related instruments rail, 3 migrated guides, and 8 verified tests | Antigravity |
+| 2026-10-07 | Completed P4-13: Sustainability & CSR hub (/company/sustainability, /company/responsibility/*) with 9 verified tests. Phase 4 (Core Website) is now 100% COMPLETE | Antigravity |
