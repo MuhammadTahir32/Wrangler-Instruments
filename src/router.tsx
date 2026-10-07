@@ -9,6 +9,10 @@ import { qualityRoute } from "./routes/_site/quality";
 import { certificationsRoute, qualityCertificationsRoute } from "./routes/_site/quality-certifications";
 import { contactRoute } from "./routes/_site/contact";
 import { rdRoute, rdLegacyRedirectRoute } from "./routes/_site/quality-rd";
+import { termsRoute } from "./routes/_site/terms";
+import { privacyRoute } from "./routes/_site/privacy";
+import { shippingReturnsRoute, shippingRedirectRoute } from "./routes/_site/shipping-returns";
+import { cookiesRoute } from "./routes/_site/cookies";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
@@ -27,6 +31,11 @@ const routeTree = rootRoute.addChildren([
     contactRoute,
     rdRoute,
     rdLegacyRedirectRoute,
+    termsRoute,
+    privacyRoute,
+    shippingReturnsRoute,
+    shippingRedirectRoute,
+    cookiesRoute,
   ]),
   adminRoute,
   accountRoute,

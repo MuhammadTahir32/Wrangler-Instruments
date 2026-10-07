@@ -1,11 +1,12 @@
 import React from "react";
+import type {
+  Microscope} from "lucide-react";
 import {
   CheckCircle2,
   FileCheck,
   Flame,
   FlaskConical,
   Hammer,
-  Microscope,
   Scale,
   ShieldCheck,
 } from "lucide-react";
