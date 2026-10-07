@@ -13,7 +13,7 @@
 | P1 | Brand & Design System | 10 | 10 | 100% |
 | P2 | Architecture & Setup | 8 | 8 | 100% |
 | P3 | Supabase Foundation | 11 | 11 | 100% |
-| P4 | Core Website | 13 | 2 | 15% |
+| P4 | Core Website | 13 | 3 | 23% |
 | P5 | Catalog & Commerce | 12 | 0 | 0% |
 | P6 | Admin Panel | 17 | 0 | 0% |
 | P7 | Data Migration | 6 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **41** | **34%** |
+| **All** | | **121** | **42** | **35%** |
 
 ## Detailed tracker
 
@@ -92,7 +92,7 @@
 |---|---|---|---|---|---|---:|---|
 | P4 | `[x]` **P4-01** App shell | Navbar (transparent→solid); mega-menu (grouped); mobile sheet; basket icon; search trigger; footer; skip link | Critical | P2-04, P1-05 | Completed | 100% | Created SkipLink, Navbar, MegaMenu, MobileNavSheet, Footer, integrated in _site layout, verified with 9 component tests in AppShell.test.tsx |
 | P4 | `[x]` **P4-02** Section & pattern primitives | SectionFrame; RulerEdge; Plate; DimensionCallout; Eyebrow; PageHeader; CertTag | Critical | P2-03 | Completed | 100% | Built 7 Calibrated primitives with 7-state matrix support and 12 component tests in Primitives.test.tsx |
-| P4 | **P4-03** Home — static build | Sections 1–8 at 96svh frames; responsive; real data hooks (certs, locations) | Critical | P4-02, P3-05 | Not Started | 0% |  |
+| P4 | `[x]` **P4-03** Home — static build | Sections 1–8 at 96svh frames; responsive; real data hooks (certs, locations) | Critical | P4-02, P3-05 | Completed | 100% | Built all 8 calibrated homepage frames with real clinical taxonomy, metallurgy steps, certs, and 8 tests in HomePage.test.tsx |
 | P4 | **P4-04** Home — hero sequence & reveals | Headline mask reveal; plate settle; ruler draw; pointer tilt; scroll drift; reveal primitives on other sections | High | P4-03, P2-07 | Not Started | 0% | Hero motion is MVP |
 | P4 | **P4-05** About + milestone ruler | Mission; timeline 2007–2021 (scroll-driven); values; locations | High | P4-02 | Not Started | 0% |  |
 | P4 | **P4-06** Solutions & Single-Use/MDR | Solutions overview; merged single-use + MDR page; lanes comparison; CTA | High | P4-02 | Not Started | 0% |  |
