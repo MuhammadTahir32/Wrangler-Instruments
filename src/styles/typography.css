@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Wrangler Surgical Instruments — Fluid Typography System
+   Scales & utility classes matching 02-BRAND-THEME.md
+   ========================================================================== */
+
+:root {
+  --font-sans: 'Inter Tight', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Fluid display sizes */
+.type-display-xl {
+  font-family: var(--font-sans);
+  font-size: clamp(3rem, 1rem + 7vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+
+.type-display-lg {
+  font-family: var(--font-sans);
+  font-size: clamp(2.5rem, 1rem + 5vw, 5rem);
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+
+.type-h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+
+.type-h2 {
+  font-family: var(--font-sans);
+  font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.type-h3 {
+  font-family: var(--font-sans);
+  font-size: 1.375rem; /* 22px */
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+.type-lead {
+  font-family: var(--font-sans);
+  font-size: 1.25rem; /* 20px */
+  line-height: 1.5;
+  letter-spacing: 0;
+  font-weight: 300;
+}
+
+.type-body {
+  font-family: var(--font-sans);
+  font-size: 1rem; /* 16px */
+  line-height: 1.6;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.type-small {
+  font-family: var(--font-sans);
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.5;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+/* Eyebrow & technical mono labels */
+.type-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.type-spec {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Admin high-density typography */
+.type-admin-base {
+  font-family: var(--font-sans);
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.45;
+  font-weight: 400;
+}
+
+.type-admin-kpi {
+  font-family: var(--font-sans);
+  font-size: 1.75rem; /* 28px */
+  line-height: 1.1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

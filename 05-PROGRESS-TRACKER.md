@@ -10,7 +10,7 @@
 | Phase | Name | Tasks | Completed | Avg. completion % |
 |---|---|---:|---:|---:|
 | P0 | Discovery & Content Audit | 10 | 10 | 100% |
-| P1 | Brand & Design System | 10 | 1 | 10% |
+| P1 | Brand & Design System | 10 | 2 | 20% |
 | P2 | Architecture & Setup | 8 | 0 | 0% |
 | P3 | Supabase Foundation | 11 | 0 | 0% |
 | P4 | Core Website | 13 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **11** | **9%** |
+| **All** | | **121** | **12** | **10%** |
 
 ## Detailed tracker
 
@@ -47,8 +47,8 @@
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
 | P1 | `[x]` **P1-01** Finalize brand theme & logo usage | Confirm palette; logo SVG one-color versions; clear-space rules; sign-off | High | P0-02 | Completed | 100% | Finalized in 02-BRAND-THEME.md §3.1 |
-| P1 | `[ ]` **P1-02** Typography setup | Self-host Inter Tight + JetBrains Mono; subset; fluid type scale; admin scale | High | P1-01 | Not Started | 0% |  |
-| P1 | **P1-03** Token contrast automation | Script computes WCAG ratios for all token pairs; fail below AA; re-verify success-tint pair | High | P1-01 | Not Started | 0% |  |
+| P1 | `[x]` **P1-02** Typography setup | Self-host Inter Tight + JetBrains Mono; subset; fluid type scale; admin scale | High | P1-01 | Completed | 100% | Created fonts.css, typography.css & TYPOGRAPHY-SYSTEM.md |
+| P1 | `[ ]` **P1-03** Token contrast automation | Script computes WCAG ratios for all token pairs; fail below AA; re-verify success-tint pair | High | P1-01 | Not Started | 0% |  |
 | P1 | **P1-04** Wireframes | Home (8 frames @96svh); Listing; PDP; Quote; Checkout; mobile variants | High | P0-01 | Not Started | 0% |  |
 | P1 | **P1-05** Hi-fi: Home | 8 sections desktop + mobile; hero plate & callouts; range index; pinned story; evidence; lanes; map; resources; quote band | Critical | P1-04, P1-01 | Not Started | 0% |  |
 | P1 | **P1-06** Hi-fi: catalog & commerce | Listing (grid/table/facets/mobile sheet); PDP; Quote builder; COD checkout; confirmations; empty/error states | Critical | P1-04 | Not Started | 0% |  |
