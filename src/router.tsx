@@ -34,6 +34,18 @@ import {
   breastCancerAwarenessRoute,
   legacyBreastCancerRedirectRoute,
 } from "./routes/_site/responsibility";
+import {
+  domesticCodRoute,
+  ordersDomesticCodRedirectRoute,
+  codRedirectRoute,
+  solutionsDomesticCodRedirectRoute,
+} from "./routes/_site/domestic-cod";
+import {
+  exportLogisticsRoute,
+  solutionsExportLogisticsRedirectRoute,
+  solutionsContractForgingRedirectRoute,
+  oemExportLogisticsRedirectRoute,
+} from "./routes/_site/export-logistics";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
@@ -73,6 +85,14 @@ const routeTree = rootRoute.addChildren([
     legacyChildLabourRedirectRoute,
     breastCancerAwarenessRoute,
     legacyBreastCancerRedirectRoute,
+    domesticCodRoute,
+    ordersDomesticCodRedirectRoute,
+    codRedirectRoute,
+    solutionsDomesticCodRedirectRoute,
+    exportLogisticsRoute,
+    solutionsExportLogisticsRedirectRoute,
+    solutionsContractForgingRedirectRoute,
+    oemExportLogisticsRedirectRoute,
   ]),
   adminRoute,
   accountRoute,

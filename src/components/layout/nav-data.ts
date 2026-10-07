@@ -133,11 +133,11 @@ export const FOOTER_SECTIONS = [
   {
     title: "OEM & Export Logistics",
     links: [
-      { label: "Private Label Manufacturing", href: "/solutions/private-label" },
-      { label: "Contract Forging & Tooling", href: "/solutions/contract-forging" },
-      { label: "Global Export Corridors", href: "/about#export-map" },
+      { label: "Private Label Manufacturing", href: "/private-label" },
+      { label: "Contract Forging & Tooling", href: "/export-logistics" },
+      { label: "Global Export Corridors", href: "/export-logistics" },
       { label: "Hospital & Distributor Wholesale", href: "/contact?type=wholesale" },
-      { label: "Pakistani Domestic COD Orders", href: "/products" },
+      { label: "Pakistani Domestic COD Orders", href: "/domestic-cod" },
     ],
   },
   {
