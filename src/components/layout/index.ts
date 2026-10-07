@@ -12,4 +12,7 @@ export { Footer } from "./Footer";
 export { SkipLink } from "./SkipLink";
 export type { SkipLinkProps } from "./SkipLink";
 
+export { SearchCommandModal } from "./SearchCommandModal";
+export type { SearchCommandModalProps } from "./SearchCommandModal";
+
 export * from "./nav-data";

@@ -46,6 +46,11 @@ import {
   solutionsContractForgingRedirectRoute,
   oemExportLogisticsRedirectRoute,
 } from "./routes/_site/export-logistics";
+import {
+  quoteRoute,
+  rfqRedirectRoute,
+  requestQuoteRedirectRoute,
+} from "./routes/_site/quote";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
@@ -93,6 +98,9 @@ const routeTree = rootRoute.addChildren([
     solutionsExportLogisticsRedirectRoute,
     solutionsContractForgingRedirectRoute,
     oemExportLogisticsRedirectRoute,
+    quoteRoute,
+    rfqRedirectRoute,
+    requestQuoteRedirectRoute,
   ]),
   adminRoute,
   accountRoute,

@@ -8,6 +8,7 @@ import {
 import { PRIMARY_NAV_LINKS } from "./nav-data";
 import { MegaMenu } from "./MegaMenu";
 import { MobileNavSheet } from "./MobileNavSheet";
+import { SearchCommandModal } from "./SearchCommandModal";
 
 export interface NavbarProps {
   basketCount?: number;
@@ -26,6 +27,7 @@ export function Navbar({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = (): void => {
@@ -40,12 +42,30 @@ export function Navbar({
     };
   }, []);
 
+  // Global ⌘K / Ctrl+K keyboard shortcut listener
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent): void => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (onOpenSearch) {
+          onOpenSearch();
+        } else {
+          setIsSearchOpen((prev) => !prev);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onOpenSearch]);
+
   const handleSearchClick = (): void => {
     if (onOpenSearch) {
       onOpenSearch();
     } else {
-      // Fallback navigation to search or command palette
-      window.location.href = "/products";
+      setIsSearchOpen(true);
     }
   };
 
@@ -53,10 +73,10 @@ export function Navbar({
     <>
       <header
         role="banner"
-        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
+        className={`sticky top-0 z-40 w-full transition-all duration-300 bg-[var(--color-ink-950)]/95 backdrop-blur-md border-b border-[var(--color-ink-800)] ${
           isScrolled || isMegaMenuOpen
-            ? "bg-[var(--color-ink-950)]/95 backdrop-blur-md border-b border-[var(--color-ink-800)] shadow-lg py-3.5"
-            : "bg-transparent border-b border-transparent py-4 sm:py-5"
+            ? "shadow-lg py-3"
+            : "shadow-sm py-3.5 sm:py-4"
         }`}
       >
         <div className="container-page flex items-center justify-between gap-4">
@@ -183,6 +203,12 @@ export function Navbar({
         isOpen={isMobileNavOpen}
         onClose={() => setIsMobileNavOpen(false)}
         onOpenSearch={handleSearchClick}
+      />
+
+      {/* Calibrated Command Palette / Catalog Search Modal */}
+      <SearchCommandModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
       />
     </>
   );

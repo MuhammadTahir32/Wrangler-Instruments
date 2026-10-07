@@ -81,15 +81,17 @@ describe("App Shell Suite (P4-01)", () => {
       render(<Navbar />);
       const header = screen.getByRole("banner");
 
-      // Initially transparent background
-      expect(header.className).toContain("bg-transparent");
+      // Persistent solid backdrop-blur header
+      expect(header.className).toContain("bg-[var(--color-ink-950)]/95");
+      expect(header.className).toContain("shadow-sm");
 
       // Scroll past 40px
       Object.defineProperty(window, "scrollY", { value: 100, writable: true });
       fireEvent.scroll(window);
 
-      // Now solid backdrop-blur header
-      expect(header.className).toContain("bg-[var(--color-ink-950)]/95");
+      // Now compact elevated header
+      expect(header.className).toContain("shadow-lg");
+      expect(header.className).toContain("py-3");
     });
   });
 
