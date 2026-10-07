@@ -13,6 +13,7 @@ import { termsRoute } from "./routes/_site/terms";
 import { privacyRoute } from "./routes/_site/privacy";
 import { shippingReturnsRoute, shippingRedirectRoute } from "./routes/_site/shipping-returns";
 import { cookiesRoute } from "./routes/_site/cookies";
+import { privateLabelRoute, solutionsPrivateLabelRoute } from "./routes/_site/private-label";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
@@ -36,6 +37,8 @@ const routeTree = rootRoute.addChildren([
     shippingReturnsRoute,
     shippingRedirectRoute,
     cookiesRoute,
+    privateLabelRoute,
+    solutionsPrivateLabelRoute,
   ]),
   adminRoute,
   accountRoute,
