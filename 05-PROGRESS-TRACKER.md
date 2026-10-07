@@ -9,7 +9,7 @@
 
 | Phase | Name | Tasks | Completed | Avg. completion % |
 |---|---|---:|---:|---:|
-| P0 | Discovery & Content Audit | 10 | 5 | 50% |
+| P0 | Discovery & Content Audit | 10 | 6 | 60% |
 | P1 | Brand & Design System | 10 | 0 | 0% |
 | P2 | Architecture & Setup | 8 | 0 | 0% |
 | P3 | Supabase Foundation | 11 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **5** | **4%** |
+| **All** | | **121** | **6** | **5%** |
 
 ## Detailed tracker
 
@@ -36,9 +36,9 @@
 | P0 | `[x]` **P0-01** PRD sign-off & open questions | Review PRD; answer Q1–Q9 (pricing visibility, COD scope, entity naming, export, appointments, email, roles, analytics, content owner); record decisions | Critical | P0-00b | Completed | 100% | Defaults approved |
 | P0 | `[x]` **P0-02** Asset inventory | Logo (SVG); certificate PDFs + numbers/validity; factory/QA photos; brand copy; catalog PDFs | Critical | P0-01 | Completed | 100% | Created ASSET-INVENTORY.md + official brand marks |
 | P0 | `[x]` **P0-03** Obtain product export | WooCommerce CSV/DB export; original image files; attribute/tag lists; confirm product count (758 seen) | Critical | P0-01 | Completed | 100% | Created catalog schema, sample dataset & CSV template |
-| P0 | `[ ]` **P0-04** Competitor audit | Select 5–8 named competitors (Sialkot + EU/UK/US); audit nav, PDP data, quote flow, trust, performance; summarize patterns | Medium | P0-01 | Planned | 0% | Current research is light (PRD §3) |
-| P0 | **P0-05** Crawl & redirect inventory | Crawl live site; export URLs + titles + metadata; map old→new URLs (incl. 6 Sustainability subpages, /mdr) | High | P0-01 | Planned | 0% |  |
-| P0 | **P0-06** Taxonomy cleanup | Resolve 28-category overlaps (Knives & Scalpel / Knives & Blades / Scalpel); group by specialty; define facet value lists (11 facets); client approval | High | P0-03 | Planned | 0% | Needs client product knowledge |
+| P0 | `[x]` **P0-04** Competitor audit | Select 5–8 named competitors (Sialkot + EU/UK/US); audit nav, PDP data, quote flow, trust, performance; summarize patterns | Medium | P0-01 | Completed | 100% | Created COMPETITOR-AUDIT.md benchmark |
+| P0 | `[ ]` **P0-05** Crawl & redirect inventory | Crawl live site; export URLs + titles + metadata; map old→new URLs (incl. 6 Sustainability subpages, /mdr) | High | P0-01 | Planned | 0% |  |
+| P0 | `[ ]` **P0-06** Taxonomy cleanup | Resolve 28-category overlaps (Knives & Scalpel / Knives & Blades / Scalpel); group by specialty; define facet value lists (11 facets); client approval | High | P0-03 | Planned | 0% | Needs client product knowledge |
 | P0 | **P0-07** Regulatory claims review | List all certification/FDA/CE/UKCA/MDR claims; verify wording vs documents; decide approved phrasing | High | P0-02 | Planned | 0% | Risk R6 |
 | P0 | **P0-08** Photography spec & shoot list | Define specimen-photo standard; shortlist ~30 hero/category SKUs; schedule shoot or sourcing | Medium | P0-02 | Planned | 0% | Risk R4 |
 
