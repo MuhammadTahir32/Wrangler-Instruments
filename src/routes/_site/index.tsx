@@ -26,7 +26,7 @@ export const homeRoute = createRoute({
   component: HomePage,
 });
 
-function HomePage(): React.JSX.Element {
+export function HomePage(): React.JSX.Element {
   return (
     <div className="flex flex-col">
       {/* Frame 01: Hero Viewport */}

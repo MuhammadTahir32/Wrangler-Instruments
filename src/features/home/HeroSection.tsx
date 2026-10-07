@@ -98,7 +98,7 @@ export function HeroSection(): React.JSX.Element {
 
           {/* Technical Metallurgy Spec Row */}
           <Reveal variant="fade" delay={0.45}>
-            <div className="pt-6 border-t border-[var(--color-ink-800)] grid grid-cols-3 gap-4 text-xs font-mono">
+            <div className="pt-6 border-t border-[var(--color-ink-800)] grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-[11px] sm:text-xs font-mono">
               <div>
                 <div className="text-[var(--color-tungsten-400)] font-semibold">ALLOY GRADE</div>
                 <div className="text-white mt-0.5">German AISI 420</div>

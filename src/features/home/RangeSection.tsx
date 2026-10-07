@@ -65,7 +65,7 @@ export function RangeSection(): React.JSX.Element {
           </Reveal>
 
           {/* 2-Column Responsive Category Matrix */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 max-h-[28rem] overflow-y-auto pr-2 border-y border-[var(--border-default)] py-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 max-h-[18rem] sm:max-h-[22rem] lg:max-h-[26rem] overflow-y-auto pr-2 border-y border-[var(--border-default)] py-3">
             {ALL_28_CATEGORIES.map((cat) => {
               const isSelected = activeCategory.slug === cat.slug;
               return (

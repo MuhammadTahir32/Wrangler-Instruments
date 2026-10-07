@@ -137,7 +137,7 @@ export function Navbar({
             <a
               href="/quote"
               aria-label={`View RFQ dossier with ${basketCount} items`}
-              className="relative p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] text-[var(--color-steel-200)] hover:text-white transition-colors flex items-center gap-2 focus-visible"
+              className="relative min-h-[44px] min-w-[44px] p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] text-[var(--color-steel-200)] hover:text-white transition-colors flex items-center justify-center gap-2 focus-visible"
             >
               <FileSpreadsheet className="w-4 h-4 text-[var(--color-tungsten-400)]" />
               <span className="hidden sm:inline font-mono text-xs uppercase tracking-wider">
@@ -159,12 +159,12 @@ export function Navbar({
               Request Quote
             </a>
 
-            {/* Mobile Hamburger Trigger */}
+            {/* Mobile Hamburger Trigger (>= 44px touch target) */}
             <button
               type="button"
               onClick={() => setIsMobileNavOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-sm text-[var(--color-steel-200)] hover:text-white hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] transition-colors focus-visible"
+              className="lg:hidden min-h-[44px] min-w-[44px] p-2 rounded-sm text-[var(--color-steel-200)] hover:text-white hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] transition-colors flex items-center justify-center focus-visible"
             >
               <Menu className="w-5 h-5" />
             </button>
