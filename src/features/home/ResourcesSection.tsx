@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowRight, BookOpen, Clock } from "lucide-react";
 import { Eyebrow, SectionFrame } from "@/components/patterns";
+import { Reveal } from "@/components/motion/Reveal";
 
 const ARTICLES = [
   {
@@ -43,9 +44,11 @@ export function ResourcesSection(): React.JSX.Element {
       surface="light"
       indexNumber="07 / 08"
       eyebrow={
-        <Eyebrow index="07" variant="petrol">
-          TECHNICAL DOSSIERS & CLINICAL GUIDES
-        </Eyebrow>
+        <Reveal variant="fade" delay={0.05}>
+          <Eyebrow index="07" variant="petrol">
+            TECHNICAL DOSSIERS & CLINICAL GUIDES
+          </Eyebrow>
+        </Reveal>
       }
       peek={
         <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
@@ -61,55 +64,58 @@ export function ResourcesSection(): React.JSX.Element {
       }
     >
       <div className="space-y-8">
-        <div className="max-w-2xl space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
-            Sterilization & Metallurgy Knowledge Base.
-          </h2>
-          <p className="text-base text-[var(--text-muted)] font-light leading-relaxed">
-            Written by surgical metallurgists and CSSD compliance specialists to help clinical facilities extend instrument lifecycle longevity.
-          </p>
-        </div>
+        <Reveal variant="up" delay={0.1}>
+          <div className="max-w-2xl space-y-2">
+            <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
+              Sterilization & Metallurgy Knowledge Base.
+            </h2>
+            <p className="text-base text-[var(--text-muted)] font-light leading-relaxed">
+              Written by surgical metallurgists and CSSD compliance specialists to help clinical facilities extend instrument lifecycle longevity.
+            </p>
+          </div>
+        </Reveal>
 
         {/* 3-Card Editorial Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {ARTICLES.map((article) => (
-            <a
-              key={article.slug}
-              href={`/resources/${article.slug}`}
-              className="group p-6 bg-[var(--surface)] border border-[var(--border-default)] hover:border-[var(--color-petrol-500)] rounded-none shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 focus-visible"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-[10px] font-mono">
-                  <span className="text-[var(--color-tungsten-700)] font-semibold">
-                    {article.tag}
-                  </span>
-                  <span className="text-[var(--text-muted)] flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    <span>{article.readTime}</span>
-                  </span>
+          {ARTICLES.map((article, idx) => (
+            <Reveal key={article.slug} variant="up" delay={0.15 + idx * 0.1}>
+              <a
+                href={`/resources/${article.slug}`}
+                className="group p-6 bg-[var(--surface)] border border-[var(--border-default)] hover:border-[var(--color-petrol-500)] rounded-none shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 focus-visible h-full"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-[10px] font-mono">
+                    <span className="text-[var(--color-tungsten-700)] font-semibold">
+                      {article.tag}
+                    </span>
+                    <span className="text-[var(--text-muted)] flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      <span>{article.readTime}</span>
+                    </span>
+                  </div>
+
+                  <div className="font-mono text-[11px] text-[var(--color-steel-500)]">
+                    {article.code}
+                  </div>
+
+                  <h3 className="text-base sm:text-lg font-bold font-heading text-[var(--text-primary)] group-hover:text-[var(--color-petrol-700)] transition-colors leading-snug">
+                    {article.title}
+                  </h3>
+
+                  <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-3">
+                    {article.excerpt}
+                  </p>
                 </div>
 
-                <div className="font-mono text-[11px] text-[var(--color-steel-500)]">
-                  {article.code}
+                <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs font-mono text-[var(--color-petrol-600)] group-hover:text-[var(--color-petrol-700)]">
+                  <span className="font-semibold flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Read Technical Dossier</span>
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                 </div>
-
-                <h3 className="text-base sm:text-lg font-bold font-heading text-[var(--text-primary)] group-hover:text-[var(--color-petrol-700)] transition-colors leading-snug">
-                  {article.title}
-                </h3>
-
-                <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-3">
-                  {article.excerpt}
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs font-mono text-[var(--color-petrol-600)] group-hover:text-[var(--color-petrol-700)]">
-                <span className="font-semibold flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>Read Technical Dossier</span>
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-              </div>
-            </a>
+              </a>
+            </Reveal>
           ))}
         </div>
       </div>

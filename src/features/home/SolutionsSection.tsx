@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ArrowRight, Check, Sparkles, Zap } from "lucide-react";
 import { Eyebrow, Plate, SectionFrame } from "@/components/patterns";
+import { Reveal } from "@/components/motion/Reveal";
 
 const SOLUTIONS_DATA = [
   {
@@ -64,9 +65,11 @@ export function SolutionsSection(): React.JSX.Element {
       surface="light"
       indexNumber="05 / 08"
       eyebrow={
-        <Eyebrow index="05" variant="petrol">
-          CLINICAL PROCUREMENT LANES
-        </Eyebrow>
+        <Reveal variant="fade" delay={0.05}>
+          <Eyebrow index="05" variant="petrol">
+            CLINICAL PROCUREMENT LANES
+          </Eyebrow>
+        </Reveal>
       }
       peek={
         <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
@@ -82,14 +85,16 @@ export function SolutionsSection(): React.JSX.Element {
       }
     >
       <div className="space-y-8">
-        <div className="max-w-2xl space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
-            Engineered for Every Clinical Theatre.
-          </h2>
-          <p className="text-base text-[var(--text-muted)] font-light leading-relaxed">
-            Whether your facility requires sterile disposable kits to bypass central decontamination or heavy-duty reusable sets for trauma theaters.
-          </p>
-        </div>
+        <Reveal variant="up" delay={0.1}>
+          <div className="max-w-2xl space-y-2">
+            <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
+              Engineered for Every Clinical Theatre.
+            </h2>
+            <p className="text-base text-[var(--text-muted)] font-light leading-relaxed">
+              Whether your facility requires sterile disposable kits to bypass central decontamination or heavy-duty reusable sets for trauma theaters.
+            </p>
+          </div>
+        </Reveal>
 
         {/* Tab Controls */}
         <div className="flex flex-wrap gap-2 border-b border-[var(--border-default)] pb-4">

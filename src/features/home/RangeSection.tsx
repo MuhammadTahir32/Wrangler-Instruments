@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ArrowRight, ChevronRight, Layers, Sparkles } from "lucide-react";
 import { Eyebrow, Plate, SectionFrame } from "@/components/patterns";
+import { Reveal } from "@/components/motion/Reveal";
 import { CLINICAL_SPECIALTY_COLUMNS } from "@/components/layout/nav-data";
 
 // Flatten all 28 categories with their zero-padded numbering
@@ -51,15 +52,17 @@ export function RangeSection(): React.JSX.Element {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Left Column: Typographic Index List (Occupies 7 columns) */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="space-y-2">
-            <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
-              The 28 Clinical Categories.
-            </h2>
-            <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-xl">
-              From delicate ophthalmic micro-calipers to heavy orthopedic bone rongeurs,
-              every instrument is engineered to exacting tolerances.
-            </p>
-          </div>
+          <Reveal variant="up" delay={0.1}>
+            <div className="space-y-2">
+              <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
+                The 28 Clinical Categories.
+              </h2>
+              <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-xl">
+                From delicate ophthalmic micro-calipers to heavy orthopedic bone rongeurs,
+                every instrument is engineered to exacting tolerances.
+              </p>
+            </div>
+          </Reveal>
 
           {/* 2-Column Responsive Category Matrix */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 max-h-[28rem] overflow-y-auto pr-2 border-y border-[var(--border-default)] py-3">

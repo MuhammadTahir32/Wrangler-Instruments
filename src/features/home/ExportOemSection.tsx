@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowRight, Box, Globe, PackageCheck, QrCode, Truck } from "lucide-react";
 import { Eyebrow, SectionFrame } from "@/components/patterns";
+import { Reveal } from "@/components/motion/Reveal";
 
 const EXPORT_CORRIDORS = [
   { region: "United Kingdom & NHS Trusts", hub: "London Heathrow (LHR)", leadTime: "3–5 Days Air Freight", spec: "UKCA Compliant" },
@@ -27,9 +28,11 @@ export function ExportOemSection(): React.JSX.Element {
       surface="dark"
       indexNumber="06 / 08"
       eyebrow={
-        <Eyebrow index="06" variant="tungsten">
-          GLOBAL SUPPLY CORRIDORS & OEM CAPABILITY
-        </Eyebrow>
+        <Reveal variant="fade" delay={0.05}>
+          <Eyebrow index="06" variant="tungsten">
+            GLOBAL SUPPLY CORRIDORS & OEM CAPABILITY
+          </Eyebrow>
+        </Reveal>
       }
       peek={
         <div className="flex items-center justify-between text-xs font-mono text-[var(--color-steel-400)]">
@@ -47,14 +50,16 @@ export function ExportOemSection(): React.JSX.Element {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left Column: Sialkot Origin & Global Corridors (6 cols) */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="space-y-2">
-            <h2 className="text-3xl sm:text-4xl font-bold font-heading text-white tracking-tight">
-              From Sialkot to 42 Healthcare Markets.
-            </h2>
-            <p className="text-base text-[var(--color-steel-300)] font-light leading-relaxed">
-              Sialkot produces over 70% of the world's hand-held surgical instruments. We operate direct bonded export channels connecting our forge to major clinical hubs.
-            </p>
-          </div>
+          <Reveal variant="up" delay={0.1}>
+            <div className="space-y-2">
+              <h2 className="text-3xl sm:text-4xl font-bold font-heading text-white tracking-tight">
+                From Sialkot to 42 Healthcare Markets.
+              </h2>
+              <p className="text-base text-[var(--color-steel-300)] font-light leading-relaxed">
+                Sialkot produces over 70% of the world's hand-held surgical instruments. We operate direct bonded export channels connecting our forge to major clinical hubs.
+              </p>
+            </div>
+          </Reveal>
 
           {/* Export Flight Corridors */}
           <div className="space-y-2.5">

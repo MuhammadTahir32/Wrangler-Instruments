@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowRight, Flame, Hammer, Microscope, ShieldCheck } from "lucide-react";
 import { Eyebrow, RulerEdge, SectionFrame } from "@/components/patterns";
+import { Reveal } from "@/components/motion/Reveal";
 
 const CRAFT_STEPS = [
   {
@@ -48,9 +49,11 @@ export function CraftSection(): React.JSX.Element {
       surface="dark"
       indexNumber="03 / 08"
       eyebrow={
-        <Eyebrow index="03" variant="tungsten">
-          MANUFACTURING METALLURGY · SIALKOT, PAKISTAN
-        </Eyebrow>
+        <Reveal variant="fade" delay={0.05}>
+          <Eyebrow index="03" variant="tungsten">
+            MANUFACTURING METALLURGY · SIALKOT, PAKISTAN
+          </Eyebrow>
+        </Reveal>
       }
       peek={
         <div className="flex items-center justify-between text-xs font-mono text-[var(--color-steel-400)]">
@@ -66,51 +69,52 @@ export function CraftSection(): React.JSX.Element {
       }
     >
       <div className="space-y-10">
-        <div className="max-w-2xl space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-bold font-heading text-white tracking-tight">
-            Triple-Forged Martensitic Craft.
-          </h2>
-          <p className="text-base text-[var(--color-steel-300)] font-light leading-relaxed">
-            Surgical instruments cannot flex or lose blade alignment during surgery. Our four-stage manufacturing protocol guarantees lifetime integrity.
-          </p>
-        </div>
+        <Reveal variant="up" delay={0.1}>
+          <div className="max-w-2xl space-y-2">
+            <h2 className="text-3xl sm:text-4xl font-bold font-heading text-white tracking-tight">
+              Triple-Forged Martensitic Craft.
+            </h2>
+            <p className="text-base text-[var(--color-steel-300)] font-light leading-relaxed">
+              Surgical instruments cannot flex or lose blade alignment during surgery. Our four-stage manufacturing protocol guarantees lifetime integrity.
+            </p>
+          </div>
+        </Reveal>
 
         {/* 4-Step Metallurgy Process Grid */}
         <RulerEdge side="left" className="pl-6 border-l border-[var(--color-ink-800)]">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {CRAFT_STEPS.map((step) => {
+            {CRAFT_STEPS.map((step, idx) => {
               const Icon = step.icon;
               return (
-                <div
-                  key={step.step}
-                  className="p-5 rounded-sm bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-tungsten-400)]/60 transition-colors flex flex-col justify-between space-y-4"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-[var(--color-tungsten-400)]">
-                        STEP {step.step}
-                      </span>
-                      <Icon className="w-5 h-5 text-[var(--color-steel-400)]" />
+                <Reveal key={step.step} variant="up" delay={0.15 + idx * 0.1}>
+                  <div className="p-5 rounded-sm bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-tungsten-400)]/60 transition-colors flex flex-col justify-between space-y-4 h-full">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs font-bold text-[var(--color-tungsten-400)]">
+                          STEP {step.step}
+                        </span>
+                        <Icon className="w-5 h-5 text-[var(--color-steel-400)]" />
+                      </div>
+
+                      <h3 className="text-base font-bold text-white font-heading">
+                        {step.title}
+                      </h3>
+
+                      <div className="text-[11px] font-mono text-[var(--color-petrol-400)] bg-[var(--color-ink-950)] px-2 py-1 rounded">
+                        {step.spec}
+                      </div>
+
+                      <p className="text-xs text-[var(--color-steel-300)] leading-relaxed">
+                        {step.description}
+                      </p>
                     </div>
 
-                    <h3 className="text-base font-bold text-white font-heading">
-                      {step.title}
-                    </h3>
-
-                    <div className="text-[11px] font-mono text-[var(--color-petrol-400)] bg-[var(--color-ink-950)] px-2 py-1 rounded">
-                      {step.spec}
+                    <div className="pt-2 border-t border-[var(--color-ink-800)] text-[10px] font-mono text-[var(--color-steel-500)] flex items-center justify-between">
+                      <span>STAGE #{step.step}</span>
+                      <span>PASS QA ✓</span>
                     </div>
-
-                    <p className="text-xs text-[var(--color-steel-300)] leading-relaxed">
-                      {step.description}
-                    </p>
                   </div>
-
-                  <div className="pt-2 border-t border-[var(--color-ink-800)] text-[10px] font-mono text-[var(--color-steel-500)] flex items-center justify-between">
-                    <span>STAGE #{step.step}</span>
-                    <span>PASS QA ✓</span>
-                  </div>
-                </div>
+                </Reveal>
               );
             })}
           </div>

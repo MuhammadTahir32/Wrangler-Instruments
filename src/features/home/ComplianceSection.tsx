@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { CertTag, Eyebrow, SectionFrame } from "@/components/patterns";
+import { Reveal } from "@/components/motion/Reveal";
 
 const VERIFIABLE_CERTIFICATES = [
   {
@@ -64,9 +65,11 @@ export function ComplianceSection(): React.JSX.Element {
       surface="sunken"
       indexNumber="04 / 08"
       eyebrow={
-        <Eyebrow index="04" variant="petrol">
-          VERIFIABLE REGULATORY REGISTRATIONS
-        </Eyebrow>
+        <Reveal variant="fade" delay={0.05}>
+          <Eyebrow index="04" variant="petrol">
+            VERIFIABLE REGULATORY REGISTRATIONS
+          </Eyebrow>
+        </Reveal>
       }
       peek={
         <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
@@ -85,27 +88,30 @@ export function ComplianceSection(): React.JSX.Element {
       }
     >
       <div className="space-y-8">
-        <div className="max-w-2xl space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
-            Audited Quality, Documented by Law.
-          </h2>
-          <p className="text-base text-[var(--text-muted)] font-light leading-relaxed">
-            Healthcare procurement mandates concrete verification. Our surgical manufacturing facility in Sialkot operates under strict third-party audited quality control systems.
-          </p>
-        </div>
+        <Reveal variant="up" delay={0.1}>
+          <div className="max-w-2xl space-y-2">
+            <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
+              Audited Quality, Documented by Law.
+            </h2>
+            <p className="text-base text-[var(--text-muted)] font-light leading-relaxed">
+              Healthcare procurement mandates concrete verification. Our surgical manufacturing facility in Sialkot operates under strict third-party audited quality control systems.
+            </p>
+          </div>
+        </Reveal>
 
         {/* 3x2 Grid of Regulatory Badge Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {VERIFIABLE_CERTIFICATES.map((cert) => (
-            <CertTag
-              key={cert.certificateNumber}
-              name={cert.name}
-              authority={cert.authority}
-              certificateNumber={cert.certificateNumber}
-              validUntil={cert.validUntil}
-              status={cert.status}
-              documentUrl={cert.documentUrl}
-            />
+          {VERIFIABLE_CERTIFICATES.map((cert, idx) => (
+            <Reveal key={cert.certificateNumber} variant="up" delay={0.15 + (idx % 3) * 0.08}>
+              <CertTag
+                name={cert.name}
+                authority={cert.authority}
+                certificateNumber={cert.certificateNumber}
+                validUntil={cert.validUntil}
+                status={cert.status}
+                documentUrl={cert.documentUrl}
+              />
+            </Reveal>
           ))}
         </div>
       </div>
