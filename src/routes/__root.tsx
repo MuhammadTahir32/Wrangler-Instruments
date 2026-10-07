@@ -1,5 +1,5 @@
 import React from "react";
-import { createRootRoute, Outlet, ScrollRestoration } from "@tanstack/react-router";
+import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { ErrorComponent } from "@/components/patterns/ErrorComponent";
 import { NotFoundComponent } from "@/components/patterns/NotFoundComponent";
 import { PendingComponent } from "@/components/patterns/PendingComponent";
@@ -23,13 +23,5 @@ export const rootRoute = createRootRoute({
 });
 
 function RootComponent(): React.JSX.Element {
-  return (
-    <html lang="en">
-      <head />
-      <body>
-        <Outlet />
-        <ScrollRestoration />
-      </body>
-    </html>
-  );
+  return <Outlet />;
 }
