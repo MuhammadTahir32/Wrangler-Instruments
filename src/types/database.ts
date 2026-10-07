@@ -121,3 +121,89 @@ export interface ProductWithDetails extends Product {
   images: ProductImage[];
   documents: ProductDocument[];
 }
+
+/**
+ * Procurement Facet Taxonomy
+ */
+export interface FacetType {
+  id: string;
+  slug: string;
+  name: string;
+  filter_type: "multi-select" | "single-select" | "boolean" | "range";
+  sort_order: number;
+  is_searchable: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FacetValue {
+  id: string;
+  facet_type_id: string;
+  slug: string;
+  value: string;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface ProductFacetValue {
+  product_id: string;
+  facet_value_id: string;
+  created_at: string;
+}
+
+/**
+ * Regulatory Certificates (ISO 13485, CE MDR, UKCA, FDA)
+ */
+export interface Certificate {
+  id: string;
+  slug: string;
+  name: string;
+  issuing_body: string;
+  certificate_number: string;
+  valid_from: string;
+  valid_until: string;
+  document_url: string | null;
+  scope_description: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProductCertificate {
+  product_id: string;
+  certificate_id: string;
+  created_at: string;
+}
+
+/**
+ * Multi-Location Inventory & Movement Ledger
+ */
+export interface InventoryLevel {
+  id: string;
+  variant_id: string;
+  location_code: string;
+  on_hand_quantity: number;
+  allocated_quantity: number;
+  reorder_threshold: number;
+  updated_at: string;
+}
+
+export type InventoryMovementReason =
+  | "batch_receipt"
+  | "order_reservation"
+  | "dispatch"
+  | "audit_correction"
+  | "return_restock";
+
+export interface InventoryMovement {
+  id: string;
+  variant_id: string;
+  location_code: string;
+  delta: number;
+  reason: InventoryMovementReason;
+  reference_id: string | null;
+  actor_id: string | null;
+  notes: string | null;
+  created_at: string;
+}
+

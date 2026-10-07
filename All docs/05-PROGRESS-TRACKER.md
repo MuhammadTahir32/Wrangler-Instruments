@@ -12,7 +12,7 @@
 | P0 | Discovery & Content Audit | 10 | 10 | 100% |
 | P1 | Brand & Design System | 10 | 10 | 100% |
 | P2 | Architecture & Setup | 8 | 8 | 100% |
-| P3 | Supabase Foundation | 11 | 1 | 9% |
+| P3 | Supabase Foundation | 11 | 2 | 18% |
 | P4 | Core Website | 13 | 0 | 0% |
 | P5 | Catalog & Commerce | 12 | 0 | 0% |
 | P6 | Admin Panel | 17 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **29** | **24%** |
+| **All** | | **121** | **30** | **25%** |
 
 ## Detailed tracker
 
@@ -75,7 +75,7 @@
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
 | P3 | `[x]` **P3-01** Migrations: core catalog | categories; products; variants; images; documents; extensions/enums/helpers | Critical | P2-05 | Completed | 100% | Created 20261007000001_core_catalog.sql + src/types/database.ts + unit tests |
-| P3 | **P3-02** Migrations: facets, stock | facet_types/values/product_facet_values; certificates; inventory_levels/movements | Critical | P3-01 | Not Started | 0% |  |
+| P3 | `[x]` **P3-02** Migrations: facets, stock | facet_types/values/product_facet_values; certificates; inventory_levels/movements | Critical | P3-01 | Completed | 100% | Created 20261007000002_facets_and_stock.sql + database.ts + vitest suite |
 | P3 | **P3-03** Migrations: people & orders | profiles; customers; addresses; orders; items; status history; payments; cod_collections; delivery_zones | Critical | P3-01 | Not Started | 0% |  |
 | P3 | **P3-04** Migrations: quotes | quotes; items; messages; attachments; status history | Critical | P3-01 | Not Started | 0% |  |
 | P3 | **P3-05** Migrations: content & system | articles; pages; site_blocks; promotions; locations; store_settings; inquiries; email_outbox; audit_log + triggers | High | P3-01 | Not Started | 0% |  |
