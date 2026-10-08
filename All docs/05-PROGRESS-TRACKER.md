@@ -14,7 +14,7 @@
 | P2 | Architecture & Setup | 8 | 8 | 100% |
 | P3 | Supabase Foundation | 11 | 11 | 100% |
 | P4 | Core Website | 13 | 13 | 100% |
-| P5 | Catalog & Commerce | 12 | 8 | 67% |
+| P5 | Catalog & Commerce | 12 | 9 | 75% |
 | P6 | Admin Panel | 17 | 0 | 0% |
 | P7 | Data Migration | 6 | 0 | 0% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **60** | **50%** |
+| **All** | | **121** | **61** | **50.4%** |
 
 ## Detailed tracker
 
@@ -116,7 +116,7 @@
 | P5 | `[x]` **P5-06** Product detail page | Gallery + zoom; spec table; variants; docs; cert chips; sticky mobile bar; JSON-LD | Critical | P5-01 | Completed | 100% | Created ProductDetailPage layout (50/50 dual column), ProductGallery (4:5 specimen plate, DIN ruler overlay, 2.5x optical loupe magnifier, 4-angle thumbnail switcher, fullscreen inspection dialog, graceful blueprint plate fallback), ProductDossier (breadcrumbs, trust badges, variant selector updating ?v=, wholesale RFQ box with MOQ stepper & CTA, domestic Pakistan COD banner), ProductSpecTabs (metallurgical specs matrix, verified audit certificates with downloadable PDFs, IFU sterilization guide), StickyMobileActionBar (<768px fixed bottom dock), /products/$slug route with Schema.org JSON-LD (Product + MedicalDevice), and 301 legacy redirect from /product/$slug; verified with 15 component tests in ProductDetailPage.test.tsx (285/285 overall tests passing) |
 | P5 | `[x]` **P5-07** Basket (shared) | Persisted store; MOQ/pack rules; lane eligibility per line; drawer + page | Critical | P5-06 | Completed | 100% | Built client-persisted store (wrangler_basket), MOQ/pack rules, dual-lane eligibility (COD vs RFQ vs Mixed), BasketProvider with useBasket hook, slide-over BasketDrawer, dedicated /basket review page + 301 /cart redirect, wired dynamic Navbar badge and catalog add-to-cart actions; verified with 29 unit & component tests in basket-store.test.ts and BasketSystem.test.tsx (315/315 overall passing tests) |
 | P5 | `[x]` **P5-08** Quote builder & status | Form sections; attachments; autosave; submit_quote; confirmation; magic-link status + thread | Critical | P5-07, P3-08 | Completed | 100% | Multi-section guided RFQ dossier form, CAD/PDF blueprint upload dropzone, sessionStorage draft autosave/restore, B2B basket pre-population, quote-client calling submit_quote RPC with local persistence fallback, post-submit magic link, /quote/status/$id portal with 4-step lifecycle stepper, specifications table, factory conversation thread, and PDF/WhatsApp escalation; verified with 17 unit & component tests in QuotePage.test.tsx and quotes.test.ts (322/322 overall tests passing) |
-| P5 | **P5-09** COD checkout | Server eligibility gate; PK validation; zone fee; place_cod_order; idempotency; confirmation; tracking link; Turnstile | Critical | P5-07, P3-10 | Not Started | 0% |  |
+| P5 | `[x]` **P5-09** COD checkout | Server eligibility gate; PK validation; zone fee; place_cod_order; idempotency; confirmation; tracking link; Turnstile | Critical | P5-07, P3-10 | Completed | 100% | Built domestic Cash on Delivery checkout (/checkout), 4 domestic logistics zones with threshold-based courier fee calculation, Pakistani phone validator (+92 / 03xx), min PKR 1,000 / max PKR 50,000 risk controls, single-page 3-block guided checkout, placeCodOrder Supabase RPC integration with local persistence fallback, /order/confirmation/$number screen with 4-step courier timeline & receipt, and verified with 15 unit/component tests (337/337 overall passing) |
 | P5 | **P5-10** Transactional emails | Templates; outbox processor (cron); retries; staff alerts; SPF/DKIM test | High | P5-08, P5-09 | Not Started | 0% |  |
 | P5 | **P5-11** Accounts | Auth pages; /account (orders, quotes, addresses); basket sync; reorder from quote | Medium | P3-06, P5-07 | Not Started | 0% | NOW |
 | P5 | **P5-12** Requested-together & related | Related by ca
@@ -231,3 +231,5 @@ tegory/facets; co-quoted products query | Low | P5-06 | Not Started | 0% | NOW |
 | 2026-10-07 | Completed P4-12: Resources Hub & Clinical Articles (/resources, /resources/$slug) with reading progress, sticky TOC, related instruments rail, 3 migrated guides, and 8 verified tests | Antigravity |
 | 2026-10-07 | Completed P4-13: Sustainability & CSR hub (/company/sustainability, /company/responsibility/*) with 9 verified tests. Phase 4 (Core Website) is now 100% COMPLETE | Antigravity |
 | 2026-10-09 | Completed P5-07: Basket (shared persisted store, MOQ/pack rules, dual-lane eligibility, slide-over drawer, dedicated /basket page, dynamic Navbar counter) with 29 verified unit & component tests. | Antigravity |
+| 2026-10-09 | Completed P5-08: Quote builder & status (/quote, /quote/status/$id, 3-step RFQ dossier, file attachments, factory communication thread) with 17 verified tests. | Antigravity |
+| 2026-10-09 | Completed P5-09: COD checkout (domestic eligibility gate, Pakistani phone validation, 4 courier zones, single-page 3-block checkout, atomic place_cod_order RPC, confirmation & tracking screen) with 15 verified tests. | Antigravity |

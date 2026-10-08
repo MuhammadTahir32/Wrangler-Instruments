@@ -326,7 +326,7 @@ export function BasketDrawer(): React.JSX.Element | null {
                 {/* 2. Domestic COD Checkout (When COD items exist) */}
                 {summary.hasCodItems && (
                   <Link
-                    to="/domestic-cod"
+                    to="/checkout"
                     onClick={closeDrawer}
                     className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xs text-xs font-mono font-medium bg-[var(--color-tungsten-500)] text-white hover:bg-[var(--color-tungsten-700)] transition-colors shadow-2xs"
                   >

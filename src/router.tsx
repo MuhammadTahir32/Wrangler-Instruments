@@ -70,6 +70,12 @@ import {
   basketRoute,
   cartRedirectRoute,
 } from "./routes/_site/basket";
+import {
+  checkoutRoute,
+  cartCheckoutRedirectRoute,
+  orderConfirmationRoute,
+  orderStatusRoute,
+} from "./routes/_site/checkout";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
@@ -131,6 +137,10 @@ const routeTree = rootRoute.addChildren([
     productLegacyRedirectRoute,
     basketRoute,
     cartRedirectRoute,
+    checkoutRoute,
+    cartCheckoutRedirectRoute,
+    orderConfirmationRoute,
+    orderStatusRoute,
   ]),
   adminRoute,
   accountRoute,

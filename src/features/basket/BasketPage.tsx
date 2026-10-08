@@ -369,7 +369,7 @@ export function BasketPage(): React.JSX.Element {
                   {/* Secondary CTA: Domestic COD Checkout (When COD items exist) */}
                   {summary.hasCodItems && (
                     <Link
-                      to="/domestic-cod"
+                      to="/checkout"
                       className="w-full flex items-center justify-center gap-1.5 py-3 px-4 rounded-xs text-xs font-mono font-medium bg-[var(--color-tungsten-500)] text-white hover:bg-[var(--color-tungsten-700)] transition-colors shadow-2xs"
                     >
                       <Truck className="w-3.5 h-3.5" />
