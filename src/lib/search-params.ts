@@ -15,6 +15,8 @@ export const catalogSearchSchema = z.object({
   tip: z.string().optional().catch(undefined),
   regulatory: z.string().optional().catch(undefined),
   channel: z.enum(["all", "rfq", "cod"]).optional().catch(undefined),
+  length_min: z.coerce.number().int().min(50).max(500).optional().catch(undefined),
+  length_max: z.coerce.number().int().min(50).max(500).optional().catch(undefined),
   sort: z
     .enum([
       "relevance",
@@ -71,6 +73,8 @@ export function buildCatalogSearchUrl(
   if (params.profile) searchParams.set("profile", params.profile);
   if (params.tip) searchParams.set("tip", params.tip);
   if (params.regulatory) searchParams.set("regulatory", params.regulatory);
+  if (params.length_min) searchParams.set("length_min", params.length_min.toString());
+  if (params.length_max) searchParams.set("length_max", params.length_max.toString());
   if (params.channel && params.channel !== "all") {
     searchParams.set("channel", params.channel);
   }

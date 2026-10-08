@@ -89,6 +89,11 @@ function normalizeCatalogItem(item: RawCatalogItem): CatalogProductView {
     active_variants_count: 1,
     min_price_pkr: item.cod_eligible ? item.price_pkr : null,
     min_price_usd: item.price_pkr ? Math.round(item.price_pkr / 278) : 8.5,
+    length_mm: item.length_mm,
+    family: item.family,
+    curvature: item.style,
+    tip_config: item.tip_type || item.tip_style,
+    regulatory_marks: item.certifications,
   };
 }
 
@@ -126,6 +131,11 @@ function createSyntheticCategoryItem(
     active_variants_count: 2,
     min_price_pkr: index % 2 === 0 ? 1850 + index * 300 : null,
     min_price_usd: 12 + index * 4,
+    length_mm: lengthMm,
+    family: cat.name.split(" ")[0] || "Standard",
+    curvature: index % 2 === 0 ? "Straight" : "Curved",
+    tip_config: index % 2 === 0 ? "Atraumatic Serrated" : "Delicate Precision",
+    regulatory_marks: ["ISO 13485:2016", "CE Mark (EU MDR)", "UKCA"],
   };
 }
 
@@ -160,7 +170,12 @@ export function searchCatalogLocally(params: CatalogSearch): CatalogSearchResult
   const gradeFilter = params.grade?.toLowerCase();
   const materialFilter = params.material?.toLowerCase();
   const sterilityFilter = params.sterility?.toLowerCase();
+  const profileFilter = params.profile?.toLowerCase();
+  const tipFilter = params.tip?.toLowerCase();
+  const regulatoryFilter = params.regulatory?.toLowerCase();
   const channelFilter = params.channel;
+  const lengthMin = params.length_min;
+  const lengthMax = params.length_max;
 
   // 1. Filter items
   const filtered = allItems.filter((item) => {
@@ -183,7 +198,7 @@ export function searchCatalogLocally(params: CatalogSearch): CatalogSearchResult
       return false;
     }
 
-    if (familyFilter && !item.name.toLowerCase().includes(familyFilter)) {
+    if (familyFilter && (!item.family || !item.family.toLowerCase().includes(familyFilter))) {
       return false;
     }
 
@@ -199,12 +214,32 @@ export function searchCatalogLocally(params: CatalogSearch): CatalogSearchResult
       return false;
     }
 
+    if (profileFilter && (!item.curvature || !item.curvature.toLowerCase().includes(profileFilter))) {
+      return false;
+    }
+
+    if (tipFilter && (!item.tip_config || !item.tip_config.toLowerCase().includes(tipFilter))) {
+      return false;
+    }
+
+    if (regulatoryFilter && (!item.regulatory_marks || !item.regulatory_marks.some((r) => r.toLowerCase().includes(regulatoryFilter)))) {
+      return false;
+    }
+
+    if (lengthMin && (item.length_mm ?? 140) < lengthMin) {
+      return false;
+    }
+
+    if (lengthMax && (item.length_mm ?? 140) > lengthMax) {
+      return false;
+    }
+
     if (channelFilter === "cod" && item.min_price_pkr == null) {
       return false;
     }
 
     if (channelFilter === "rfq" && item.min_price_pkr != null) {
-      // wholesale RFQ oriented
+      return false;
     }
 
     return true;
@@ -217,12 +252,14 @@ export function searchCatalogLocally(params: CatalogSearch): CatalogSearchResult
         return a.sku.localeCompare(b.sku);
       case "sku_desc":
         return b.sku.localeCompare(a.sku);
+      case "length_asc":
+        return (a.length_mm ?? 140) - (b.length_mm ?? 140);
+      case "length_desc":
+        return (b.length_mm ?? 140) - (a.length_mm ?? 140);
       case "price_asc":
         return (a.min_price_pkr ?? 999999) - (b.min_price_pkr ?? 999999);
       case "price_desc":
         return (b.min_price_pkr ?? 0) - (a.min_price_pkr ?? 0);
-      case "length_asc":
-      case "length_desc":
       case "newest":
       case "popular":
       case "relevance":
@@ -239,18 +276,57 @@ export function searchCatalogLocally(params: CatalogSearch): CatalogSearchResult
   const offset = (page - 1) * perPage;
   const paginatedItems = sorted.slice(offset, offset + perPage);
 
-  // 4. Compute disjunctive facet counts
+  // 4. Compute disjunctive facet counts for all 11 facets
   const categoryCounts: Record<string, number> = {};
   const clinicalGradeCounts: Record<string, number> = {};
   const sterilityCounts: Record<string, number> = {};
   const specialtyCounts: Record<string, number> = {};
+  const familyCounts: Record<string, number> = {};
+  const profileCounts: Record<string, number> = {};
+  const tipCounts: Record<string, number> = {};
+  const materialCounts: Record<string, number> = {};
+  const regulatoryCounts: Record<string, number> = {};
+  const channelCounts: Record<string, number> = {
+    cod: 0,
+    rfq: 0,
+  };
 
   allItems.forEach((it) => {
+    // 1. Category
     categoryCounts[it.category_slug] = (categoryCounts[it.category_slug] ?? 0) + 1;
+    // 2. Clinical Grade
     clinicalGradeCounts[it.clinical_grade] = (clinicalGradeCounts[it.clinical_grade] ?? 0) + 1;
+    // 3. Sterility
     sterilityCounts[it.reusable_or_single] = (sterilityCounts[it.reusable_or_single] ?? 0) + 1;
+    // 4. Specialty
     const spec = it.specialty_name || "General Surgery";
     specialtyCounts[spec] = (specialtyCounts[spec] ?? 0) + 1;
+    // 5. Family
+    if (it.family) {
+      familyCounts[it.family] = (familyCounts[it.family] ?? 0) + 1;
+    }
+    // 6. Profile / Curvature
+    if (it.curvature) {
+      profileCounts[it.curvature] = (profileCounts[it.curvature] ?? 0) + 1;
+    }
+    // 7. Tip Config
+    if (it.tip_config) {
+      tipCounts[it.tip_config] = (tipCounts[it.tip_config] ?? 0) + 1;
+    }
+    // 8. Material
+    materialCounts[it.material_grade] = (materialCounts[it.material_grade] ?? 0) + 1;
+    // 9. Regulatory
+    if (it.regulatory_marks) {
+      it.regulatory_marks.forEach((reg) => {
+        regulatoryCounts[reg] = (regulatoryCounts[reg] ?? 0) + 1;
+      });
+    }
+    // 10. Channel
+    if (it.min_price_pkr != null) {
+      channelCounts.cod = (channelCounts.cod ?? 0) + 1;
+    } else {
+      channelCounts.rfq = (channelCounts.rfq ?? 0) + 1;
+    }
   });
 
   const facetCounts: Record<string, Record<string, number>> = {
@@ -258,6 +334,12 @@ export function searchCatalogLocally(params: CatalogSearch): CatalogSearchResult
     clinical_grade: clinicalGradeCounts,
     reusable_or_single: sterilityCounts,
     specialty: specialtyCounts,
+    family: familyCounts,
+    profile: profileCounts,
+    tip: tipCounts,
+    material: materialCounts,
+    regulatory: regulatoryCounts,
+    channel: channelCounts,
   };
 
   return {

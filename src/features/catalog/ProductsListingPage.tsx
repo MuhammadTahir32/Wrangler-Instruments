@@ -17,6 +17,9 @@ import {
   buildPaginationUrls,
   DEFAULT_CATALOG_SEARCH,
 } from "@/lib/search-params";
+import { FacetRail } from "./FacetRail";
+import { FilterChips } from "./FilterChips";
+import { MobileFilterDrawer } from "./MobileFilterDrawer";
 
 export interface ProductsListingPageProps {
   search: CatalogSearch;
@@ -225,8 +228,23 @@ export function ProductsListingPage({
 
       {/* 3. Main Catalog Items Viewport */}
       <main className="container-page pt-6 sm:pt-8">
-        {/* Results Counter / Filter status */}
-        <div className="mb-4 flex items-center justify-between text-xs font-mono text-[var(--color-steel-600)]">
+        <div className="flex flex-col lg:flex-row items-start gap-8">
+          {/* Desktop Left Sticky Facet Rail (280px) */}
+          <div className="hidden lg:block w-[280px] shrink-0 sticky top-[calc(var(--header-h,4.5rem)+3.5rem)] self-start max-h-[calc(100vh-9rem)] overflow-y-auto pr-1">
+            <FacetRail
+              search={search}
+              facetCounts={data.facet_counts}
+              totalCount={total_count}
+            />
+          </div>
+
+          {/* Right Content Area: Chips + Items + Pagination */}
+          <div className="flex-1 min-w-0 w-full">
+            {/* Active Filter Chips */}
+            <FilterChips search={search} totalCount={total_count} />
+
+            {/* Results Counter / Filter status */}
+            <div className="mb-4 flex items-center justify-between text-xs font-mono text-[var(--color-steel-600)]">
           <div>
             Showing{" "}
             <span className="font-semibold text-[var(--color-ink-950)]">
@@ -509,6 +527,15 @@ export function ProductsListingPage({
             </div>
           </nav>
         )}
+          </div>
+        </div>
+
+        {/* Mobile Filter Drawer (Bottom Sheet) */}
+        <MobileFilterDrawer
+          search={search}
+          facetCounts={data.facet_counts}
+          totalCount={total_count}
+        />
       </main>
     </div>
   );

@@ -712,6 +712,11 @@ export interface CatalogProductView {
   active_variants_count: number;
   min_price_pkr: number | null;
   min_price_usd: number | null;
+  length_mm?: number;
+  family?: string;
+  curvature?: string;
+  tip_config?: string;
+  regulatory_marks?: string[];
 }
 
 export interface QuoteMagicStatusView {
