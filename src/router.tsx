@@ -51,6 +51,13 @@ import {
   rfqRedirectRoute,
   requestQuoteRedirectRoute,
 } from "./routes/_site/quote";
+import {
+  productsRoute,
+  catalogRedirectRoute,
+  categoriesRedirectRoute,
+  legacyProductCategoryRedirectRoute,
+  legacyCategoryRoute,
+} from "./routes/_site/products";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
@@ -101,6 +108,11 @@ const routeTree = rootRoute.addChildren([
     quoteRoute,
     rfqRedirectRoute,
     requestQuoteRedirectRoute,
+    productsRoute,
+    catalogRedirectRoute,
+    categoriesRedirectRoute,
+    legacyProductCategoryRedirectRoute,
+    legacyCategoryRoute,
   ]),
   adminRoute,
   accountRoute,

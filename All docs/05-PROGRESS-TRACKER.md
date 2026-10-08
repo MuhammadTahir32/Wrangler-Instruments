@@ -14,7 +14,7 @@
 | P2 | Architecture & Setup | 8 | 8 | 100% |
 | P3 | Supabase Foundation | 11 | 11 | 100% |
 | P4 | Core Website | 13 | 13 | 100% |
-| P5 | Catalog & Commerce | 12 | 0 | 0% |
+| P5 | Catalog & Commerce | 12 | 1 | 8% |
 | P6 | Admin Panel | 17 | 0 | 0% |
 | P7 | Data Migration | 6 | 0 | 0% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **52** | **43%** |
+| **All** | | **121** | **53** | **44%** |
 
 ## Detailed tracker
 
@@ -108,7 +108,7 @@
 
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
-| P5 | **P5-01** Listing route & URL state | Search-param schema; loader → catalog_search; pagination URLs; canonical rules | Critical | P3-10, P4-01 | Not Started | 0% |  |
+| P5 | `[x]` **P5-01** Listing route & URL state | Search-param schema; loader → catalog_search; pagination URLs; canonical rules | Critical | P3-10, P4-01 | Completed | 100% | Created /products listing route, Zod catalogSearchSchema with rich facets/sort, buildCatalogSearchUrl, buildPaginationUrls, buildCanonicalListingUrl, searchCatalog loader with Supabase RPC and fallback engine, Visual Plate Grid & Procurement Table modes, and verified with 21 unit/component tests (221/221 overall passing) |
 | P5 | **P5-02** Facet rail, chips, counts | 11 facets with counts; applied chips; clear-all; mobile bottom sheet; a11y | Critical | P5-01 | Not Started | 0% |  |
 | P5 | **P5-03** Grid & table views | Plate cards; table view with qty + add; density; skeletons; empty/error | Critical | P5-01 | Not Started | 0% |  |
 | P5 | **P5-04** Category pages | Intro copy (collapsible); sibling categories; SEO head; breadcrumbs | High | P5-01 | Not Started | 0% |  |
