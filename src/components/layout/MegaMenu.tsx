@@ -8,13 +8,20 @@ import {
 export interface MegaMenuProps {
   isOpen: boolean;
   onClose: () => void;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
 }
 
 /**
  * MegaMenu — 28 Surgical Categories across 4 Clinical Specialty Columns + Featured Innovations
  * Implements accessible keyboard traps, Escape dismissal, and Calibrated hairline taxonomy grids.
  */
-export function MegaMenu({ isOpen, onClose }: MegaMenuProps): React.JSX.Element | null {
+export function MegaMenu({
+  isOpen,
+  onClose,
+  onMouseEnter,
+  onMouseLeave,
+}: MegaMenuProps): React.JSX.Element | null {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,15 +45,17 @@ export function MegaMenu({ isOpen, onClose }: MegaMenuProps): React.JSX.Element 
     <div
       role="region"
       aria-label="Surgical Product Catalog Mega Menu"
-      className="fixed inset-x-0 top-[var(--header-h,4.5rem)] z-40 bg-[var(--color-ink-950)] text-[var(--color-steel-100)] border-b border-[var(--color-ink-800)] shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      className="fixed inset-x-0 top-[var(--header-h,4.5rem)] z-40 bg-[var(--color-ink-950)] text-[var(--color-steel-100)] border-b border-[var(--color-ink-800)] shadow-2xl animate-in fade-in slide-in-from-top-1 duration-150 before:content-[''] before:absolute before:-top-4 before:inset-x-0 before:h-4 before:pointer-events-auto"
       ref={containerRef}
     >
       {/* Top Calibrated Ticker Bar */}
       <div className="border-b border-[var(--color-ink-800)] bg-[var(--color-ink-900)]/60 px-6 py-2.5">
         <div className="container-page flex items-center justify-between text-xs font-mono text-[var(--color-steel-400)]">
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 text-[var(--color-tungsten-400)] font-semibold">
-              <Layers className="w-3.5 h-3.5" />
+            <span className="flex items-center gap-1.5 text-[var(--color-petrol-400)] font-semibold">
+              <Layers className="w-3.5 h-3.5 text-[var(--color-petrol-400)]" />
               MASTER CLINICAL CATALOG INDEX
             </span>
             <span className="hidden md:inline">· 28 Verified Surgical Specialties</span>

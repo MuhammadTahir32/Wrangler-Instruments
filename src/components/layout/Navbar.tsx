@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
   FileSpreadsheet,
@@ -61,6 +61,42 @@ export function Navbar({
     };
   }, [onOpenSearch]);
 
+  const megaMenuCloseTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleOpenMegaMenu = (): void => {
+    if (megaMenuCloseTimerRef.current) {
+      clearTimeout(megaMenuCloseTimerRef.current);
+      megaMenuCloseTimerRef.current = null;
+    }
+    setIsMegaMenuOpen(true);
+  };
+
+  const handleCloseMegaMenuWithDelay = (): void => {
+    if (megaMenuCloseTimerRef.current) {
+      clearTimeout(megaMenuCloseTimerRef.current);
+    }
+    megaMenuCloseTimerRef.current = setTimeout(() => {
+      setIsMegaMenuOpen(false);
+    }, 200);
+  };
+
+  const handleImmediateCloseMegaMenu = (): void => {
+    if (megaMenuCloseTimerRef.current) {
+      clearTimeout(megaMenuCloseTimerRef.current);
+      megaMenuCloseTimerRef.current = null;
+    }
+    setIsMegaMenuOpen(false);
+  };
+
+  // Cleanup hover timer on unmount
+  useEffect(() => {
+    return () => {
+      if (megaMenuCloseTimerRef.current) {
+        clearTimeout(megaMenuCloseTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleSearchClick = (): void => {
     if (onOpenSearch) {
       onOpenSearch();
@@ -108,16 +144,20 @@ export function Navbar({
                       aria-expanded={isMegaMenuOpen}
                       aria-haspopup="true"
                       onClick={() => setIsMegaMenuOpen((prev) => !prev)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase transition-colors focus-visible ${
+                      onMouseEnter={handleOpenMegaMenu}
+                      onMouseLeave={handleCloseMegaMenuWithDelay}
+                      className={`group inline-flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase transition-colors focus-visible ${
                         isMegaMenuOpen
-                          ? "text-[var(--color-tungsten-400)] bg-[var(--color-ink-900)]"
-                          : "text-[var(--color-steel-200)] hover:text-white hover:bg-[var(--color-ink-900)]/60"
+                          ? "text-[var(--color-petrol-300)] bg-[var(--color-ink-900)] border border-[var(--color-petrol-700)]/60 shadow-sm"
+                          : "text-[var(--color-steel-200)] hover:text-[var(--color-petrol-300)] hover:bg-[var(--color-ink-900)]/80"
                       }`}
                     >
                       <span>{link.label}</span>
                       <ChevronDown
                         className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                          isMegaMenuOpen ? "rotate-180 text-[var(--color-tungsten-400)]" : "text-[var(--color-steel-400)]"
+                          isMegaMenuOpen
+                            ? "rotate-180 text-[var(--color-petrol-400)]"
+                            : "text-[var(--color-steel-400)] group-hover:text-[var(--color-petrol-400)]"
                         }`}
                       />
                     </button>
@@ -128,6 +168,7 @@ export function Navbar({
                   <a
                     key={link.label}
                     href={link.href}
+                    onMouseEnter={handleImmediateCloseMegaMenu}
                     className="px-3 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase text-[var(--color-steel-200)] hover:text-white hover:bg-[var(--color-ink-900)]/60 transition-colors focus-visible"
                   >
                     {link.label}
@@ -195,7 +236,9 @@ export function Navbar({
       {/* Desktop Mega-Menu Overlay */}
       <MegaMenu
         isOpen={isMegaMenuOpen}
-        onClose={() => setIsMegaMenuOpen(false)}
+        onClose={handleImmediateCloseMegaMenu}
+        onMouseEnter={handleOpenMegaMenu}
+        onMouseLeave={handleCloseMegaMenuWithDelay}
       />
 
       {/* Mobile Navigation Drawer */}

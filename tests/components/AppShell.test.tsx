@@ -61,9 +61,30 @@ describe("App Shell Suite (P4-01)", () => {
       expect(
         screen.getByRole("region", { name: /Surgical Product Catalog Mega Menu/i })
       ).toBeInTheDocument();
+      // Should use brand Petrol colors when open
+      expect(productsBtn.className).toContain("text-[var(--color-petrol-300)]");
 
       // Click to close
       fireEvent.click(productsBtn);
+      expect(productsBtn).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("opens MegaMenu on mouseEnter on Products tab and closes on mouseEnter on another nav link", () => {
+      render(<Navbar />);
+
+      const productsBtn = screen.getByRole("button", { name: /Products/i });
+      expect(productsBtn).toHaveAttribute("aria-expanded", "false");
+
+      // Hover on Products
+      fireEvent.mouseEnter(productsBtn);
+      expect(productsBtn).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByRole("region", { name: /Surgical Product Catalog Mega Menu/i })
+      ).toBeInTheDocument();
+
+      // Hover on another nav link closes MegaMenu immediately
+      const solutionsLink = screen.getByRole("link", { name: /Solutions/i });
+      fireEvent.mouseEnter(solutionsLink);
       expect(productsBtn).toHaveAttribute("aria-expanded", "false");
     });
 
