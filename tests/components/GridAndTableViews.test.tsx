@@ -126,9 +126,9 @@ describe("Grid & Table Views Component Suite (P5-03)", () => {
       expect(screen.getByText("WR-101-120")).toBeInTheDocument();
       expect(screen.getByText("WR-204-145")).toBeInTheDocument();
 
-      // Calibrated DIN dimension rulers
-      expect(screen.getByText(/120 mm \(4.7 in\)/i)).toBeInTheDocument();
-      expect(screen.getByText(/145 mm \(5.7 in\)/i)).toBeInTheDocument();
+      // Calibrated DIN dimension rulers (clean single line)
+      expect(screen.getByText("120 mm")).toBeInTheDocument();
+      expect(screen.getByText("145 mm")).toBeInTheDocument();
 
       // Clinical grade badge
       expect(screen.getAllByText("Val OR Grade")).toHaveLength(2);
@@ -137,53 +137,28 @@ describe("Grid & Table Views Component Suite (P5-03)", () => {
       expect(screen.getAllByText("MDR Class Ir")).toHaveLength(2);
     });
 
-    it("increments and decrements quantity and triggers onAddToCart", () => {
+    it("triggers onAddToCart and shows confirmation when Add to Quote Dossier is clicked", () => {
       const handleAddToCart = vi.fn();
       render(<ProductGrid items={mockItems} onAddToCart={handleAddToCart} />);
 
-      // COD item starts at qty 1
-      const addCodBtn = screen.getByRole("button", { name: /Add Adson Tissue Forceps 120mm \(1x2 Teeth\) to order/i });
-      expect(addCodBtn).toHaveTextContent("Add (1)");
+      const addBtn = screen.getByRole("button", {
+        name: /Add Adson Tissue Forceps 120mm \(1x2 Teeth\) to quote dossier/i,
+      });
+      expect(addBtn).toHaveTextContent("Add to Quote Dossier");
 
-      // Increment qty
-      const incBtns = screen.getAllByRole("button", { name: /Increase quantity/i });
-      fireEvent.click(incBtns[0]);
-      expect(addCodBtn).toHaveTextContent("Add (2)");
-
-      // Decrement qty
-      const decBtns = screen.getAllByRole("button", { name: /Decrease quantity/i });
-      fireEvent.click(decBtns[0]);
-      expect(addCodBtn).toHaveTextContent("Add (1)");
-
-      // Cannot decrement below 1 for COD
-      fireEvent.click(decBtns[0]);
-      expect(addCodBtn).toHaveTextContent("Add (1)");
-
-      // Click Add
-      fireEvent.click(addCodBtn);
+      fireEvent.click(addBtn);
       expect(handleAddToCart).toHaveBeenCalledWith(mockItems[0], 1);
+      expect(addBtn).toHaveTextContent("Added to Dossier");
     });
 
-    it("honors wholesale export MOQ minimum of 10 for export items", () => {
-      const handleAddToCart = vi.fn();
-      render(<ProductGrid items={mockItems} onAddToCart={handleAddToCart} />);
+    it("gracefully falls back to Calibrated Specimen Plate graphic when image fails to load", () => {
+      render(<ProductGrid items={mockItems} />);
 
-      // Export item starts at qty 10
-      const addExportBtn = screen.getByRole("button", { name: /Add Metzenbaum Dissecting Scissors 145mm Curved to quote dossier/i });
-      expect(addExportBtn).toHaveTextContent("+ RFQ (10)");
+      const img = screen.getByAltText("Adson Tissue Forceps 120mm (1x2 Teeth)");
+      fireEvent.error(img);
 
-      // Attempt to decrement below 10
-      const decBtns = screen.getAllByRole("button", { name: /Decrease quantity/i });
-      fireEvent.click(decBtns[1]); // Decrement second item
-      expect(addExportBtn).toHaveTextContent("+ RFQ (10)");
-
-      // Increment to 11
-      const incBtns = screen.getAllByRole("button", { name: /Increase quantity/i });
-      fireEvent.click(incBtns[1]);
-      expect(addExportBtn).toHaveTextContent("+ RFQ (11)");
-
-      fireEvent.click(addExportBtn);
-      expect(handleAddToCart).toHaveBeenCalledWith(mockItems[1], 11);
+      expect(screen.getByText("[ Calibrated Specimen Plate ]")).toBeInTheDocument();
+      expect(screen.getByText("DIN EN ISO 7153-1")).toBeInTheDocument();
     });
   });
 
