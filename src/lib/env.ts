@@ -18,7 +18,7 @@ const publicEnvSchema = z.object({
     .url("PUBLIC_SITE_URL must be a valid URL")
     .default("http://localhost:3000"),
   PUBLIC_ENVIRONMENT: z
-    .enum(["development", "staging", "production"])
+    .enum(["development", "staging", "production", "test"])
     .default("development"),
 });
 
