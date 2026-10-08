@@ -4,6 +4,7 @@ export interface SeoMetadataOptions {
   canonical?: string;
   noIndex?: boolean;
   ogImage?: string;
+  scripts?: Array<{ type?: string; children?: string }>;
 }
 
 /**
@@ -16,6 +17,7 @@ export function buildSeoMeta({
   canonical,
   noIndex = false,
   ogImage = "/brand/wrangler-logo.png",
+  scripts = [],
 }: SeoMetadataOptions) {
   const fullTitle = `${title} | Wrangler Surgical Instruments`;
 
@@ -40,5 +42,5 @@ export function buildSeoMeta({
 
   const links = canonical ? [{ rel: "canonical", href: canonical }] : [];
 
-  return { meta, links };
+  return { meta, links, scripts };
 }

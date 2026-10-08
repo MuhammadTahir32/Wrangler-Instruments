@@ -392,3 +392,226 @@ export function getAllTaxonomyCategories(): TaxonomyCategory[] {
 export function getCategoryBySlug(slug: string): TaxonomyCategory | undefined {
   return taxonomyCategories.find((c) => c.slug.toLowerCase() === slug.toLowerCase());
 }
+
+export interface ProductImageAngle {
+  url: string;
+  alt_text: string;
+  angle_label: string;
+}
+
+export interface ProductVariantItem {
+  id: string;
+  sku: string;
+  name: string;
+  size_label: string;
+  length_mm: number;
+  length_inch: number;
+  tip_style: string;
+  price_pkr: number | null;
+  price_usd: number | null;
+  is_cod_eligible: boolean;
+  is_quote_only: boolean;
+  moq: number;
+  pack_size: number;
+  stock_status: "in_stock" | "made_to_order" | "low_stock";
+}
+
+export interface ProductDocumentItem {
+  id: string;
+  title: string;
+  document_type: "ce_declaration" | "iso_certificate" | "mill_test" | "ifu_guide";
+  file_url: string;
+  file_size_formatted: string;
+  issuer: string;
+}
+
+export interface ProductDetailView extends CatalogProductView {
+  long_description: string;
+  images_gallery: ProductImageAngle[];
+  variants: ProductVariantItem[];
+  documents: ProductDocumentItem[];
+  hardness_hrc: string;
+  autoclave_cycles: string;
+  tolerance_mm: string;
+  country_of_origin: string;
+  joint_mechanism: string;
+  ifu_summary: {
+    ultrasonic_ph: string;
+    lubrication: string;
+    autoclave_temp: string;
+    inspection: string;
+  };
+}
+
+/**
+ * Retrieves full technical product detail by slug or SKU
+ */
+export async function getProductBySlug(slugOrSku: string): Promise<ProductDetailView | null> {
+  const clean = slugOrSku.trim().toLowerCase();
+  const rawItem = sampleCatalog.find(
+    (item) => item.slug.toLowerCase() === clean || item.sku.toLowerCase() === clean
+  );
+
+  if (!rawItem) {
+    return null;
+  }
+
+  const baseView = normalizeCatalogItem(rawItem);
+
+  // 1. Curated 4-angle gallery
+  const primaryImg = rawItem.images[0] || `/products/${rawItem.sku.toLowerCase()}.webp`;
+  const tipImg = rawItem.images[1] || `/products/${rawItem.sku.toLowerCase()}-tip.webp`;
+  const profileImg = `/products/${rawItem.sku.toLowerCase()}-profile.webp`;
+  const handleImg = `/products/${rawItem.sku.toLowerCase()}-handle.webp`;
+
+  const images_gallery: ProductImageAngle[] = [
+    {
+      url: primaryImg,
+      alt_text: `${rawItem.name} — Full Dorsal Calibrated Specimen View`,
+      angle_label: "Dorsal Specimen",
+    },
+    {
+      url: tipImg,
+      alt_text: `${rawItem.name} — Macro Working End & Jaw Precision (10x)`,
+      angle_label: "Macro Tip (10x)",
+    },
+    {
+      url: profileImg,
+      alt_text: `${rawItem.name} — Profile Curvature & Box Joint Alignment`,
+      angle_label: "Profile Hinge",
+    },
+    {
+      url: handleImg,
+      alt_text: `${rawItem.name} — Ergonomic Handle & Ratchet Detent`,
+      angle_label: "Handle & Grip",
+    },
+  ];
+
+  // 2. Multi-size variants
+  const baseLength = rawItem.length_mm;
+  const isQuoteOnly = rawItem.price_mode === "quote_only";
+
+  const variants: ProductVariantItem[] = [
+    {
+      id: `var-${rawItem.sku}-1`,
+      sku: rawItem.sku,
+      name: `${rawItem.name} (${baseLength}mm)`,
+      size_label: `${baseLength} mm / ${(baseLength / 25.4).toFixed(2)} in`,
+      length_mm: baseLength,
+      length_inch: Number((baseLength / 25.4).toFixed(2)),
+      tip_style: rawItem.tip_style,
+      price_pkr: rawItem.price_pkr,
+      price_usd: rawItem.price_pkr ? Math.round(rawItem.price_pkr / 170) : null,
+      is_cod_eligible: rawItem.cod_eligible,
+      is_quote_only: isQuoteOnly,
+      moq: rawItem.moq,
+      pack_size: rawItem.pack_size,
+      stock_status: rawItem.cod_eligible ? "in_stock" : "made_to_order",
+    },
+  ];
+
+  // Add standard extended variant sizes (e.g. +25mm, +50mm)
+  if (baseLength <= 180) {
+    const extendedLength = baseLength + 30;
+    const extSku = `${rawItem.sku.split("-").slice(0, 2).join("-")}-${extendedLength}`;
+    variants.push({
+      id: `var-${extSku}-2`,
+      sku: extSku,
+      name: `${rawItem.name.replace(/\d+mm/, `${extendedLength}mm`)}`,
+      size_label: `${extendedLength} mm / ${(extendedLength / 25.4).toFixed(2)} in`,
+      length_mm: extendedLength,
+      length_inch: Number((extendedLength / 25.4).toFixed(2)),
+      tip_style: rawItem.tip_style,
+      price_pkr: rawItem.price_pkr ? Math.round(rawItem.price_pkr * 1.25) : null,
+      price_usd: rawItem.price_pkr ? Math.round((rawItem.price_pkr * 1.25) / 170) : null,
+      is_cod_eligible: rawItem.cod_eligible,
+      is_quote_only: isQuoteOnly,
+      moq: rawItem.moq,
+      pack_size: rawItem.pack_size,
+      stock_status: "made_to_order",
+    });
+  }
+
+  // 3. Verified Audit Documentation
+  const documents: ProductDocumentItem[] = [
+    {
+      id: `doc-${rawItem.sku}-mdr`,
+      title: "EC Certificate EU MDR 2017/745 (TÜV SÜD Validated)",
+      document_type: "ce_declaration",
+      file_url: `/documents/certificates/EU-MDR-2017-745-TUV-${rawItem.sku}.pdf`,
+      file_size_formatted: "1.4 MB PDF",
+      issuer: "TÜV SÜD Product Service GmbH (Notified Body 0123)",
+    },
+    {
+      id: `doc-${rawItem.sku}-iso`,
+      title: "ISO 13485:2016 Medical Devices Quality Management Certificate",
+      document_type: "iso_certificate",
+      file_url: `/documents/certificates/ISO-13485-2016-Wrangler.pdf`,
+      file_size_formatted: "840 KB PDF",
+      issuer: "BSI Group Assurance (FM 712349)",
+    },
+    {
+      id: `doc-${rawItem.sku}-mtc`,
+      title: "Mill Test Certificate (MTC) — Chemical Composition ASTM A967",
+      document_type: "mill_test",
+      file_url: `/documents/materials/MTC-ASTM-A967-AISI420-${rawItem.sku}.pdf`,
+      file_size_formatted: "520 KB PDF",
+      issuer: "Sialkot Metallurgical Laboratory Inspection",
+    },
+    {
+      id: `doc-${rawItem.sku}-ifu`,
+      title: "Instructions for Use (IFU) — Clinical Decontamination & Reprocessing",
+      document_type: "ifu_guide",
+      file_url: `/documents/ifu/IFU-Surgical-Instruments-Reprocessing.pdf`,
+      file_size_formatted: "2.1 MB PDF",
+      issuer: "Wrangler Clinical Engineering Department",
+    },
+  ];
+
+  return {
+    ...baseView,
+    long_description: `${rawItem.name} is manufactured to rigorous German metallurgical standards DIN EN ISO 7153-1, specifically engineered for precision operative performance in ${rawItem.application}. Each specimen undergoes controlled drop-forging, precision computer-guided machining, hand-aligned working tips, and ASTM A967 validated chemical passivation to guarantee maximum corrosion immunity in autoclave sterilization cycles.`,
+    images_gallery,
+    variants,
+    documents,
+    hardness_hrc: rawItem.grade.toLowerCase().includes("triple") ? "HRC 50 – 54" : "HRC 48 – 52",
+    autoclave_cycles: "Min. 500 Autoclave Reprocessing Cycles at 134°C (273°F)",
+    tolerance_mm: "± 0.5 mm",
+    country_of_origin: "Sialkot, Punjab, Pakistan · ISO 13485:2016 Certified Facility",
+    joint_mechanism: rawItem.category_slug.includes("scissors")
+      ? "Precision Milled Screw Hinge with Anti-Fatigue Tension"
+      : rawItem.category_slug.includes("needle")
+      ? "Serrated Box Joint with Hardened Ratchet Locks"
+      : "Solid Forged Spring Action Resilient Leaf Mechanism",
+    ifu_summary: {
+      ultrasonic_ph: "pH 7.0–8.5 neutral enzymatic detergent at 40°C for 5 minutes",
+      lubrication: "Medical-grade physiological silicone oil applied to hinges & locks before autoclaving",
+      autoclave_temp: "Pre-vacuum steam sterilization at 134°C (273°F) for 5 to 18 minutes; 20 min vacuum dry",
+      inspection: "Inspect under 2.5x magnification for micro-burrs, serration meshing, and spring tension",
+    },
+  };
+}
+
+/**
+ * Retrieves related products in the same category or family
+ */
+export async function getRelatedProducts(
+  productId: string,
+  categorySlug: string,
+  limit = 4
+): Promise<CatalogProductView[]> {
+  const items = sampleCatalog
+    .filter((item) => item.category_slug === categorySlug && item.sku !== productId)
+    .slice(0, limit)
+    .map(normalizeCatalogItem);
+
+  if (items.length < limit) {
+    const additional = sampleCatalog
+      .filter((item) => item.sku !== productId && !items.some((it) => it.sku === item.sku))
+      .slice(0, limit - items.length)
+      .map(normalizeCatalogItem);
+    return [...items, ...additional];
+  }
+
+  return items;
+}

@@ -9,3 +9,8 @@ export * from "./ProcurementTable";
 export * from "./CatalogSkeletons";
 export * from "./CatalogError";
 export * from "./SearchPage";
+export * from "./product-detail/ProductDetailPage";
+export * from "./product-detail/ProductGallery";
+export * from "./product-detail/ProductDossier";
+export * from "./product-detail/ProductSpecTabs";
+export * from "./product-detail/StickyMobileActionBar";
