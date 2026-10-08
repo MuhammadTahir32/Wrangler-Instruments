@@ -404,6 +404,17 @@ describe("Product Detail Page (PDP) Suite (P5-06)", () => {
       expect(product?.documents.length).toBe(4);
     });
 
+    it("loads synthetic category items (e.g. rongeurs-instrument-3) via getProductBySlug", async () => {
+      const product = await getProductBySlug("rongeurs-instrument-3");
+      expect(product).not.toBeNull();
+      expect(product?.name).toContain("Rongeurs Calibrated Specimen Model 3");
+      expect(product?.category_slug).toBe("rongeurs");
+      expect(product?.images_gallery.length).toBe(4);
+      expect(product?.variants.length).toBeGreaterThan(0);
+      expect(product?.documents.length).toBe(4);
+      expect(product?.joint_mechanism).toContain("Double-Action Compound Leverage");
+    });
+
     it("returns null for non-existent product slug", async () => {
       const product = await getProductBySlug("non-existent-product-sku-404");
       expect(product).toBeNull();

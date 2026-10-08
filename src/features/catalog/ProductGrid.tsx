@@ -40,7 +40,11 @@ export function ProductGrid({
             className="group flex flex-col rounded-sm border border-[var(--color-steel-200)] bg-white overflow-hidden hover:border-[var(--color-petrol-600)] hover:shadow-md transition-all duration-200"
           >
             {/* 1. Specimen Card Image Stage (4:5 Aspect Ratio) */}
-            <div className="relative aspect-[4/5] bg-[var(--color-steel-50)] border-b border-[var(--color-steel-100)] flex items-center justify-center p-6 overflow-hidden">
+            <Link
+              to="/products/$slug"
+              params={{ slug: item.slug }}
+              className="relative aspect-[4/5] bg-[var(--color-steel-50)] border-b border-[var(--color-steel-100)] flex items-center justify-center p-6 overflow-hidden block group/stage cursor-pointer"
+            >
               {/* Top Left: Grade Badge */}
               <div className="absolute top-3 left-3 flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-white/90 border border-[var(--color-steel-200)] text-[var(--color-petrol-700)] shadow-2xs">
                 <ShieldCheck className="w-3 h-3 text-[var(--color-petrol-600)]" />
@@ -82,20 +86,32 @@ export function ProductGrid({
                 <span>├── Calibrated DIN ──┤</span>
                 <span>{lengthMm} mm</span>
               </div>
-            </div>
+            </Link>
 
             {/* 2. Metadata Block */}
             <div className="p-4 flex flex-col flex-1 justify-between space-y-3">
               <div>
                 <div className="flex items-center justify-between text-[11px] font-mono text-[var(--color-petrol-700)] mb-1">
-                  <span className="font-semibold">{item.sku}</span>
+                  <Link
+                    to="/products/$slug"
+                    params={{ slug: item.slug }}
+                    className="font-semibold hover:underline"
+                  >
+                    {item.sku}
+                  </Link>
                   <span className="text-[var(--color-steel-500)] text-[10px] uppercase">
                     {item.category_name}
                   </span>
                 </div>
 
                 <h2 className="font-semibold text-sm text-[var(--color-ink-950)] line-clamp-2 group-hover:text-[var(--color-petrol-700)] transition-colors">
-                  {item.name}
+                  <Link
+                    to="/products/$slug"
+                    params={{ slug: item.slug }}
+                    className="hover:underline"
+                  >
+                    {item.name}
+                  </Link>
                 </h2>
 
                 <p className="text-[11px] text-[var(--color-steel-500)] line-clamp-2 mt-1">

@@ -119,7 +119,8 @@
 | P5 | **P5-09** COD checkout | Server eligibility gate; PK validation; zone fee; place_cod_order; idempotency; confirmation; tracking link; Turnstile | Critical | P5-07, P3-10 | Not Started | 0% |  |
 | P5 | **P5-10** Transactional emails | Templates; outbox processor (cron); retries; staff alerts; SPF/DKIM test | High | P5-08, P5-09 | Not Started | 0% |  |
 | P5 | **P5-11** Accounts | Auth pages; /account (orders, quotes, addresses); basket sync; reorder from quote | Medium | P3-06, P5-07 | Not Started | 0% | NOW |
-| P5 | **P5-12** Requested-together & related | Related by category/facets; co-quoted products query | Low | P5-06 | Not Started | 0% | NOW |
+| P5 | **P5-12** Requested-together & related | Related by ca
+tegory/facets; co-quoted products query | Low | P5-06 | Not Started | 0% | NOW |
 
 ### P6 — Admin Panel
 

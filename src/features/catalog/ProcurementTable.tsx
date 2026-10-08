@@ -11,7 +11,6 @@ import {
   X,
 } from "lucide-react";
 import type { CatalogProductView } from "@/types/database";
-import { DEFAULT_CATALOG_SEARCH } from "@/lib/search-params";
 
 export interface ProcurementTableProps {
   items: CatalogProductView[];
@@ -262,9 +261,13 @@ export function ProcurementTable({
 
                   {/* SKU & Calibrated Length */}
                   <td className={`${rowPadding} font-mono`}>
-                    <div className="font-semibold text-[var(--color-petrol-700)]">
+                    <Link
+                      to="/products/$slug"
+                      params={{ slug: item.slug }}
+                      className="font-semibold text-[var(--color-petrol-700)] hover:underline block"
+                    >
                       {item.sku}
-                    </div>
+                    </Link>
                     <div className="text-[10px] text-[var(--color-steel-500)] mt-0.5">
                       {lengthMm} mm
                     </div>
@@ -273,8 +276,8 @@ export function ProcurementTable({
                   {/* Instrument Name & Description */}
                   <td className={rowPadding}>
                     <Link
-                      to="/products"
-                      search={{ ...DEFAULT_CATALOG_SEARCH, q: item.sku }}
+                      to="/products/$slug"
+                      params={{ slug: item.slug }}
                       className="font-semibold text-[var(--color-ink-950)] hover:text-[var(--color-petrol-700)] transition-colors line-clamp-1"
                     >
                       {item.name}

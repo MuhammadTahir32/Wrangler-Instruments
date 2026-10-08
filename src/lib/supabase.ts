@@ -30,3 +30,16 @@ export function getBrowserSupabase(): SupabaseClient {
 }
 
 export const supabase = getBrowserSupabase();
+
+/**
+ * Checks whether Supabase is configured with real credentials rather than placeholders.
+ */
+export function isSupabaseConfigured(): boolean {
+  const url = publicEnv.PUBLIC_SUPABASE_URL;
+  const key = publicEnv.PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return false;
+  if (url.includes("placeholder-project.supabase.co") || key === "placeholder-anon-key") {
+    return false;
+  }
+  return true;
+}
