@@ -4,6 +4,7 @@ import {
   FileSpreadsheet,
   Menu,
   Search,
+  User,
 } from "lucide-react";
 import { PRIMARY_NAV_LINKS } from "./nav-data";
 import { MegaMenu } from "./MegaMenu";
@@ -313,6 +314,16 @@ export function Navbar({
                 </span>
               </a>
             )}
+
+            {/* Customer Account Trigger */}
+            <a
+              href="/account"
+              aria-label="Customer Account Portal"
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-petrol-500)]/50 text-xs text-[var(--color-steel-300)] hover:text-white transition-all focus-visible"
+            >
+              <User className="w-3.5 h-3.5 text-[var(--color-petrol-400)]" />
+              <span className="hidden xl:inline font-mono text-[11px] uppercase tracking-wider">Account</span>
+            </a>
 
             {/* Primary Action Button */}
             <a

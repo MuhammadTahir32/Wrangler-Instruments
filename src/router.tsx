@@ -78,7 +78,7 @@ import {
 } from "./routes/_site/checkout";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
-import { authRoute } from "./routes/_auth";
+import { authRoute, loginRoute, registerRoute } from "./routes/_auth";
 
 // Construct the Route Tree
 const routeTree = rootRoute.addChildren([
@@ -145,6 +145,8 @@ const routeTree = rootRoute.addChildren([
   adminRoute,
   accountRoute,
   authRoute,
+  loginRoute,
+  registerRoute,
 ]);
 
 // Create the Router
