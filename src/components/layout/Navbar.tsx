@@ -13,6 +13,7 @@ import { SearchCommandModal } from "./SearchCommandModal";
 export interface NavbarProps {
   basketCount?: number;
   onOpenSearch?: () => void;
+  onOpenBasket?: () => void;
 }
 
 /**
@@ -23,6 +24,7 @@ export interface NavbarProps {
 export function Navbar({
   basketCount = 0,
   onOpenSearch,
+  onOpenBasket,
 }: NavbarProps): React.JSX.Element {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
@@ -275,22 +277,42 @@ export function Navbar({
             </button>
 
             {/* RFQ Dossier / Basket Trigger */}
-            <a
-              href="/quote"
-              aria-label={`View RFQ dossier with ${basketCount} items`}
-              className="relative min-h-[44px] min-w-[44px] p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-tungsten-500)]/50 hover:shadow-[0_2px_12px_rgba(210,169,58,0.25)] text-[var(--color-steel-200)] hover:text-white transition-all flex items-center justify-center gap-2 focus-visible"
-            >
-              <FileSpreadsheet className="w-4 h-4 text-[var(--color-tungsten-400)]" />
-              <span className="hidden sm:inline font-mono text-xs uppercase tracking-wider">
-                RFQ
-              </span>
-              <span
-                data-testid="basket-count-badge"
-                className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-[var(--color-petrol-600)] text-white text-[11px] font-mono font-bold leading-none"
+            {onOpenBasket ? (
+              <button
+                type="button"
+                onClick={onOpenBasket}
+                aria-label={`View RFQ dossier with ${basketCount} items`}
+                className="relative min-h-[44px] min-w-[44px] p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-tungsten-500)]/50 hover:shadow-[0_2px_12px_rgba(210,169,58,0.25)] text-[var(--color-steel-200)] hover:text-white transition-all flex items-center justify-center gap-2 focus-visible cursor-pointer"
               >
-                {basketCount}
-              </span>
-            </a>
+                <FileSpreadsheet className="w-4 h-4 text-[var(--color-tungsten-400)]" />
+                <span className="hidden sm:inline font-mono text-xs uppercase tracking-wider">
+                  RFQ
+                </span>
+                <span
+                  data-testid="basket-count-badge"
+                  className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-[var(--color-petrol-600)] text-white text-[11px] font-mono font-bold leading-none"
+                >
+                  {basketCount}
+                </span>
+              </button>
+            ) : (
+              <a
+                href="/basket"
+                aria-label={`View RFQ dossier with ${basketCount} items`}
+                className="relative min-h-[44px] min-w-[44px] p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-tungsten-500)]/50 hover:shadow-[0_2px_12px_rgba(210,169,58,0.25)] text-[var(--color-steel-200)] hover:text-white transition-all flex items-center justify-center gap-2 focus-visible"
+              >
+                <FileSpreadsheet className="w-4 h-4 text-[var(--color-tungsten-400)]" />
+                <span className="hidden sm:inline font-mono text-xs uppercase tracking-wider">
+                  RFQ
+                </span>
+                <span
+                  data-testid="basket-count-badge"
+                  className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-[var(--color-petrol-600)] text-white text-[11px] font-mono font-bold leading-none"
+                >
+                  {basketCount}
+                </span>
+              </a>
+            )}
 
             {/* Primary Action Button */}
             <a

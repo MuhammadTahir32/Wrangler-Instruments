@@ -9,8 +9,9 @@ import {
   Search,
   X,
 } from "lucide-react";
-import type { CatalogSearchResult } from "@/types/database";
+import type { CatalogProductView, CatalogSearchResult } from "@/types/database";
 import type { CatalogSearch } from "@/lib/search-params";
+import { useBasket } from "@/features/basket/BasketContext";
 import {
   buildPaginationUrls,
   DEFAULT_CATALOG_SEARCH,
@@ -89,6 +90,62 @@ export function CategoryPage({
         view: newView,
       }),
     });
+  };
+
+  let basket: ReturnType<typeof useBasket> | null = null;
+  try {
+    basket = useBasket();
+  } catch {
+    // In test environment without BasketProvider
+  }
+
+  const handleAddToCart = (item: CatalogProductView, quantity: number): void => {
+    if (basket) {
+      basket.addItem({
+        sku: item.sku,
+        slug: item.slug,
+        name: item.name,
+        category_name: item.category_name,
+        category_slug: item.category_slug,
+        clinical_grade: item.clinical_grade,
+        primary_image_url: item.primary_image_url,
+        length_mm: item.length_mm ?? 140,
+        quantity,
+        moq: item.min_price_pkr != null ? 1 : 10,
+        pack_size: 1,
+        price_pkr: item.min_price_pkr,
+        price_usd: item.min_price_usd,
+        is_cod_eligible: item.min_price_pkr != null,
+        is_quote_only: item.min_price_pkr == null,
+      });
+    }
+  };
+
+  const handleAddBulkToCart = (bulkItems: { item: CatalogProductView; quantity: number }[]): void => {
+    if (basket) {
+      bulkItems.forEach(({ item, quantity }, index) => {
+        basket.addItem(
+          {
+            sku: item.sku,
+            slug: item.slug,
+            name: item.name,
+            category_name: item.category_name,
+            category_slug: item.category_slug,
+            clinical_grade: item.clinical_grade,
+            primary_image_url: item.primary_image_url,
+            length_mm: item.length_mm ?? 140,
+            quantity,
+            moq: item.min_price_pkr != null ? 1 : 10,
+            pack_size: 1,
+            price_pkr: item.min_price_pkr,
+            price_usd: item.min_price_usd,
+            is_cod_eligible: item.min_price_pkr != null,
+            is_quote_only: item.min_price_pkr == null,
+          },
+          index === bulkItems.length - 1,
+        );
+      });
+    }
   };
 
   return (
@@ -258,9 +315,11 @@ export function CategoryPage({
                 items={items}
                 density={tableDensity}
                 onDensityChange={setTableDensity}
+                onAddToCart={handleAddToCart}
+                onAddBulkToCart={handleAddBulkToCart}
               />
             ) : (
-              <ProductGrid items={items} />
+              <ProductGrid items={items} onAddToCart={handleAddToCart} />
             )}
 
             {/* Pagination Controls */}

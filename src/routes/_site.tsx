@@ -5,6 +5,8 @@ import { rootRoute } from "./__root";
 import { LenisProvider } from "../components/motion/LenisProvider";
 import { LazyMotionRoot } from "../components/motion/LazyMotionRoot";
 import { SkipLink, Navbar, Footer } from "../components/layout";
+import { BasketProvider, useBasket } from "@/features/basket/BasketContext";
+import { BasketDrawer } from "@/features/basket/BasketDrawer";
 
 export const siteRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -14,27 +16,40 @@ export const siteRoute = createRoute({
 
 function SiteLayout(): React.JSX.Element {
   return (
-    <LenisProvider>
-      <LazyMotionRoot>
-        <div
-          data-theme="site"
-          className="min-h-screen flex flex-col bg-[var(--canvas)] text-[var(--text-primary)]"
-        >
-          {/* Accessible Skip Link for keyboard navigation */}
-          <SkipLink targetId="main-content" />
+    <BasketProvider>
+      <LenisProvider>
+        <LazyMotionRoot>
+          <SiteLayoutContent />
+        </LazyMotionRoot>
+      </LenisProvider>
+    </BasketProvider>
+  );
+}
 
-          {/* Morphing Calibrated Navbar with MegaMenu and RFQ status */}
-          <Navbar basketCount={0} />
+function SiteLayoutContent(): React.JSX.Element {
+  const { summary, openDrawer } = useBasket();
 
-          {/* Main Landmark Area */}
-          <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-            <Outlet />
-          </main>
+  return (
+    <div
+      data-theme="site"
+      className="min-h-screen flex flex-col bg-[var(--canvas)] text-[var(--text-primary)]"
+    >
+      {/* Accessible Skip Link for keyboard navigation */}
+      <SkipLink targetId="main-content" />
 
-          {/* Calibrated Dual-Location Footer */}
-          <Footer />
-        </div>
-      </LazyMotionRoot>
-    </LenisProvider>
+      {/* Morphing Calibrated Navbar with MegaMenu and reactive RFQ status */}
+      <Navbar basketCount={summary.totalUnits} onOpenBasket={openDrawer} />
+
+      {/* Universal Slide-Over Basket Drawer */}
+      <BasketDrawer />
+
+      {/* Main Landmark Area */}
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+        <Outlet />
+      </main>
+
+      {/* Calibrated Dual-Location Footer */}
+      <Footer />
+    </div>
   );
 }

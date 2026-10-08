@@ -7,6 +7,7 @@ import { ProductDossier } from "./ProductDossier";
 import { ProductSpecTabs } from "./ProductSpecTabs";
 import { StickyMobileActionBar } from "./StickyMobileActionBar";
 import { ProductGrid } from "../ProductGrid";
+import { useBasket } from "@/features/basket/BasketContext";
 
 export interface ProductDetailPageProps {
   product: ProductDetailView;
@@ -69,9 +70,36 @@ export function ProductDetailPage({
     });
   };
 
+  let basket: ReturnType<typeof useBasket> | null = null;
+  try {
+    basket = useBasket();
+  } catch {
+    // In isolated component tests without BasketProvider
+  }
+
   const handleAddToQuote = (variant: ProductVariantItem, quantity: number): void => {
     if (onAddToQuote) {
       onAddToQuote(variant, quantity);
+    }
+    if (basket) {
+      basket.addItem({
+        sku: variant.sku,
+        slug: product.slug,
+        name: product.name,
+        category_name: product.category_name,
+        category_slug: product.category_slug,
+        clinical_grade: product.clinical_grade,
+        primary_image_url: product.primary_image_url,
+        length_mm: variant.length_mm,
+        quantity,
+        moq: variant.moq,
+        pack_size: variant.pack_size,
+        price_pkr: variant.price_pkr,
+        price_usd: variant.price_usd,
+        is_cod_eligible: variant.is_cod_eligible,
+        is_quote_only: variant.is_quote_only,
+        selected_size_label: variant.size_label,
+      });
     }
   };
 
