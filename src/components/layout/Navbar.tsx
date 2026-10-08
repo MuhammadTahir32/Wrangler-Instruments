@@ -62,6 +62,13 @@ export function Navbar({
   }, [onOpenSearch]);
 
   const megaMenuCloseTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const productsBtnRef = useRef<HTMLButtonElement>(null);
+  const [hoverIndicator, setHoverIndicator] = useState<{
+    left: number;
+    width: number;
+    opacity: number;
+  } | null>(null);
 
   const handleOpenMegaMenu = (): void => {
     if (megaMenuCloseTimerRef.current) {
@@ -88,6 +95,45 @@ export function Navbar({
     setIsMegaMenuOpen(false);
   };
 
+  const handleTabHover = (e: React.MouseEvent<HTMLElement>): void => {
+    const navEl = navRef.current;
+    if (!navEl) return;
+    const targetRect = e.currentTarget.getBoundingClientRect();
+    const navRect = navEl.getBoundingClientRect();
+    setHoverIndicator({
+      left: targetRect.left - navRect.left,
+      width: targetRect.width,
+      opacity: 1,
+    });
+  };
+
+  const handleNavMouseLeave = (): void => {
+    if (isMegaMenuOpen && productsBtnRef.current && navRef.current) {
+      const btnRect = productsBtnRef.current.getBoundingClientRect();
+      const navRect = navRef.current.getBoundingClientRect();
+      setHoverIndicator({
+        left: btnRect.left - navRect.left,
+        width: btnRect.width,
+        opacity: 1,
+      });
+    } else {
+      setHoverIndicator((prev) => (prev ? { ...prev, opacity: 0 } : null));
+    }
+  };
+
+  // Sync following shadow pill with Products tab when MegaMenu opens
+  useEffect(() => {
+    if (isMegaMenuOpen && productsBtnRef.current && navRef.current) {
+      const btnRect = productsBtnRef.current.getBoundingClientRect();
+      const navRect = navRef.current.getBoundingClientRect();
+      setHoverIndicator({
+        left: btnRect.left - navRect.left,
+        width: btnRect.width,
+        opacity: 1,
+      });
+    }
+  }, [isMegaMenuOpen]);
+
   // Cleanup hover timer on unmount
   useEffect(() => {
     return () => {
@@ -109,8 +155,8 @@ export function Navbar({
     <>
       <header
         role="banner"
-        className={`sticky top-0 z-40 w-full transition-all duration-300 bg-[var(--color-ink-950)]/95 backdrop-blur-md border-b border-[var(--color-ink-800)] ${
-          isScrolled || isMegaMenuOpen
+        className={`sticky top-0 z-40 w-full transition-all duration-300 bg-[var(--color-ink-950)]/95 text-[var(--color-steel-200)] backdrop-blur-md border-b border-[var(--color-ink-800)] ${
+          isScrolled
             ? "shadow-lg py-3"
             : "shadow-sm py-3.5 sm:py-4"
         }`}
@@ -130,35 +176,66 @@ export function Navbar({
               />
             </a>
 
-            {/* Desktop Navigation Links */}
+            {/* Desktop Navigation Links with Following Hover Shadow Effect */}
             <nav
+              ref={navRef}
+              onMouseLeave={handleNavMouseLeave}
               aria-label="Primary Navigation"
-              className="hidden lg:flex items-center gap-1 xl:gap-2"
+              className="relative hidden lg:flex items-center gap-1 xl:gap-2 p-0.5 rounded-sm"
             >
+              {/* Dynamic Following Hover Shadow Pill */}
+              <div
+                data-testid="nav-hover-shadow-pill"
+                className="absolute top-1 bottom-1 rounded-sm pointer-events-none transition-all duration-200 ease-out bg-[var(--color-petrol-800)]/75 border border-[var(--color-petrol-400)]/40 shadow-[0_4px_16px_rgba(0,0,0,0.5),0_0_12px_rgba(53,151,166,0.35)] backdrop-blur-sm"
+                style={{
+                  left: hoverIndicator ? `${hoverIndicator.left}px` : "0px",
+                  width: hoverIndicator ? `${hoverIndicator.width}px` : "0px",
+                  opacity: hoverIndicator ? hoverIndicator.opacity : 0,
+                  transform:
+                    hoverIndicator && hoverIndicator.opacity > 0
+                      ? "scale(1)"
+                      : "scale(0.95)",
+                }}
+                aria-hidden="true"
+              />
+
               {PRIMARY_NAV_LINKS.map((link) => {
                 if (link.hasMegaMenu) {
                   return (
                     <button
                       key={link.label}
+                      ref={productsBtnRef}
                       type="button"
                       aria-expanded={isMegaMenuOpen}
                       aria-haspopup="true"
                       onClick={() => setIsMegaMenuOpen((prev) => !prev)}
-                      onMouseEnter={handleOpenMegaMenu}
+                      onMouseEnter={(e) => {
+                        handleOpenMegaMenu();
+                        handleTabHover(e);
+                      }}
                       onMouseLeave={handleCloseMegaMenuWithDelay}
-                      className={`group inline-flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase transition-colors focus-visible ${
+                      className={`group relative z-10 inline-flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase transition-all duration-200 focus-visible ${
                         isMegaMenuOpen
-                          ? "text-[var(--color-petrol-300)] bg-[var(--color-ink-900)] border border-[var(--color-petrol-700)]/60 shadow-sm"
-                          : "text-[var(--color-steel-200)] hover:text-[var(--color-petrol-300)] hover:bg-[var(--color-ink-900)]/80"
+                          ? "text-[var(--color-petrol-300)] bg-[var(--color-petrol-800)]/80 border border-[var(--color-petrol-400)]/50 shadow-[0_4px_14px_rgba(0,0,0,0.4),0_0_10px_rgba(53,151,166,0.3)]"
+                          : "text-[var(--color-steel-200)] hover:text-white"
                       }`}
                     >
-                      <span>{link.label}</span>
+                      <span
+                        className={
+                          isMegaMenuOpen
+                            ? "text-[var(--color-petrol-300)]"
+                            : "text-[var(--color-steel-200)] group-hover:text-white transition-colors"
+                        }
+                      >
+                        {link.label}
+                      </span>
                       <ChevronDown
                         className={`w-3.5 h-3.5 transition-transform duration-200 ${
                           isMegaMenuOpen
-                            ? "rotate-180 text-[var(--color-petrol-400)]"
-                            : "text-[var(--color-steel-400)] group-hover:text-[var(--color-petrol-400)]"
+                            ? "rotate-180 text-[var(--color-petrol-300)]"
+                            : "text-[var(--color-steel-400)] group-hover:text-white"
                         }`}
+                        aria-hidden="true"
                       />
                     </button>
                   );
@@ -168,8 +245,11 @@ export function Navbar({
                   <a
                     key={link.label}
                     href={link.href}
-                    onMouseEnter={handleImmediateCloseMegaMenu}
-                    className="px-3 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase text-[var(--color-steel-200)] hover:text-white hover:bg-[var(--color-ink-900)]/60 transition-colors focus-visible"
+                    onMouseEnter={(e) => {
+                      handleImmediateCloseMegaMenu();
+                      handleTabHover(e);
+                    }}
+                    className="relative z-10 px-3 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase text-[var(--color-steel-200)] hover:text-white transition-colors focus-visible"
                   >
                     {link.label}
                   </a>
@@ -185,7 +265,7 @@ export function Navbar({
               type="button"
               onClick={handleSearchClick}
               aria-label="Search catalog (Press ⌘K)"
-              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-steel-700)] text-xs text-[var(--color-steel-400)] hover:text-white transition-all focus-visible"
+              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-petrol-500)]/50 hover:shadow-[0_2px_12px_rgba(53,151,166,0.25)] text-xs text-[var(--color-steel-400)] hover:text-white transition-all focus-visible"
             >
               <Search className="w-3.5 h-3.5 text-[var(--color-petrol-400)]" />
               <span className="hidden md:inline font-mono text-[11px]">Search...</span>
@@ -198,7 +278,7 @@ export function Navbar({
             <a
               href="/quote"
               aria-label={`View RFQ dossier with ${basketCount} items`}
-              className="relative min-h-[44px] min-w-[44px] p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] text-[var(--color-steel-200)] hover:text-white transition-colors flex items-center justify-center gap-2 focus-visible"
+              className="relative min-h-[44px] min-w-[44px] p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-tungsten-500)]/50 hover:shadow-[0_2px_12px_rgba(210,169,58,0.25)] text-[var(--color-steel-200)] hover:text-white transition-all flex items-center justify-center gap-2 focus-visible"
             >
               <FileSpreadsheet className="w-4 h-4 text-[var(--color-tungsten-400)]" />
               <span className="hidden sm:inline font-mono text-xs uppercase tracking-wider">
@@ -215,7 +295,7 @@ export function Navbar({
             {/* Primary Action Button */}
             <a
               href="/quote"
-              className="hidden md:inline-flex items-center justify-center px-4 py-2 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold tracking-wider uppercase transition-colors shadow-sm focus-visible"
+              className="hidden md:inline-flex items-center justify-center px-4 py-2 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] hover:shadow-[0_4px_16px_rgba(11,98,114,0.45)] text-white text-xs font-semibold tracking-wider uppercase transition-all shadow-sm focus-visible"
             >
               Request Quote
             </a>
