@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { SearchCommandModal } from "@/components/layout/SearchCommandModal";
 import { Navbar } from "@/components/layout/Navbar";
 
@@ -37,28 +37,32 @@ describe("<SearchCommandModal /> (P4 Navbar Search Bug Fix)", () => {
     expect(screen.getByText(/Pakistani Domestic COD Orders/i)).toBeInTheDocument();
   });
 
-  it("filters items dynamically as the user types a query", () => {
+  it("filters items dynamically as the user types a query", async () => {
     render(<SearchCommandModal isOpen={true} onClose={vi.fn()} />);
     const input = screen.getByLabelText(/Search query/i);
 
     // Search for scissors
     fireEvent.change(input, { target: { value: "scissors" } });
 
-    expect(screen.getByText(/Results/i)).toBeInTheDocument();
-    expect(screen.getByText(/Scissors & Shears/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Needle Holders/i)).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText(/Results/i)).toBeInTheDocument();
+      expect(screen.getByText(/Scissors & Shears/i)).toBeInTheDocument();
+      expect(screen.queryByText(/Needle Holders/i)).not.toBeInTheDocument();
+    });
   });
 
-  it("finds clinical guides by title or code", () => {
+  it("finds clinical guides by title or code", async () => {
     render(<SearchCommandModal isOpen={true} onClose={vi.fn()} />);
     const input = screen.getByLabelText(/Search query/i);
 
     fireEvent.change(input, { target: { value: "REF-GUIDE-01" } });
 
-    expect(
-      screen.getByText(/Care & Sterilization Protocol for Reusable Surgical Instruments/i)
-    ).toBeInTheDocument();
-    expect(screen.getByText("REF-GUIDE-01")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Care & Sterilization Protocol for Reusable Surgical Instruments/i)
+      ).toBeInTheDocument();
+      expect(screen.getByText("REF-GUIDE-01")).toBeInTheDocument();
+    });
   });
 
   it("calls onClose when Escape key is pressed", () => {

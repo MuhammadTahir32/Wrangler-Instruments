@@ -14,7 +14,7 @@
 | P2 | Architecture & Setup | 8 | 8 | 100% |
 | P3 | Supabase Foundation | 11 | 11 | 100% |
 | P4 | Core Website | 13 | 13 | 100% |
-| P5 | Catalog & Commerce | 12 | 4 | 33% |
+| P5 | Catalog & Commerce | 12 | 5 | 42% |
 | P6 | Admin Panel | 17 | 0 | 0% |
 | P7 | Data Migration | 6 | 0 | 0% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **56** | **46%** |
+| **All** | | **121** | **57** | **47%** |
 
 ## Detailed tracker
 
@@ -112,7 +112,7 @@
 | P5 | `[x]` **P5-02** Facet rail, chips, counts | 11 facets with counts; applied chips; clear-all; mobile bottom sheet; a11y | Critical | P5-01 | Completed | 100% | Created FacetRail (11 facets with dynamic count badges, length brackets, accordions), FilterChips with dismiss badges and Clear All, MobileFilterDrawer bottom sheet with floating button and backdrop, and 11 component tests (232/232 overall passing) |
 | P5 | `[x]` **P5-03** Grid & table views | Plate cards; table view with qty + add; density; skeletons; empty/error | Critical | P5-01 | Completed | 100% | Created ProductGrid (4:5 specimen cards, calibrated DIN dimension bar, grade & MDR tags, inline quantity spinner), ProcurementTable (high-density table, checkbox multi-select, select all, miniature 36x45px plate zoom, inline quantity spinner, sticky bottom bulk action bar, density toggle), CatalogSkeletons (GridSkeleton, TableSkeleton), CatalogError (Retry & Reset), integrated into ProductsListingPage, and verified with 13 component tests (245/245 overall tests passing) |
 | P5 | `[x]` **P5-04** Category pages | Intro copy (collapsible); sibling categories; SEO head; breadcrumbs | High | P5-01 | Completed | 100% | Created /categories/$slug dynamic route, 28-category clinical dictionary with metallurgy & autoclave specs, CategoryHeader (breadcrumbs, collapsible technical specs disclosure, sibling category rail), CategoryPage with integrated dual-view catalog suite, and 301 legacy redirect from /product-category/$slug; verified with 9 tests in CategoryPages.test.tsx (254/254 overall passing) |
-| P5 | **P5-05** Search & command palette | Search page; ⌘K palette; debounce; recent/popular; keyboard nav | High | P5-01 | Not Started | 0% |  |
+| P5 | `[x]` **P5-05** Search & command palette | Search page; ⌘K palette; debounce; recent/popular; keyboard nav | High | P5-01 | Completed | 100% | Built dedicated /search route with catalogSearchSchema query validation, dynamic SEO head, and SearchPage (search hero, query counter, recent searches localStorage history, popular surgical tags, empty/no-results states with custom quote CTA, dual grid/table procurement views); upgraded SearchCommandModal with 150ms debouncing, localStorage persistence, popular tags, and catalog search links; verified with 16 component tests in SearchAndCommandPalette.test.tsx (270/270 overall tests passing) |
 | P5 | **P5-06** Product detail page | Gallery + zoom; spec table; variants; docs; cert chips; sticky mobile bar; JSON-LD | Critical | P5-01 | Not Started | 0% |  |
 | P5 | **P5-07** Basket (shared) | Persisted store; MOQ/pack rules; lane eligibility per line; drawer + page | Critical | P5-06 | Not Started | 0% |  |
 | P5 | **P5-08** Quote builder & status | Form sections; attachments; autosave; submit_quote; confirmation; magic-link status + thread | Critical | P5-07, P3-08 | Not Started | 0% |  |

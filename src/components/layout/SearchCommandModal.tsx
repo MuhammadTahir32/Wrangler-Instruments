@@ -1,18 +1,71 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
+  Clock,
+  ExternalLink,
   FileSpreadsheet,
   Globe,
   Layers,
   Search,
   ShieldCheck,
+  Sparkles,
   Tag,
+  Trash2,
   Truck,
   X,
 } from "lucide-react";
 import { CLINICAL_SPECIALTY_COLUMNS } from "./nav-data";
 import { RESOURCE_ARTICLES } from "@/features/resources/data";
 import sampleCatalog from "@/../data/sample-catalog.json";
+
+export const RECENT_SEARCHES_KEY = "wrangler_recent_searches";
+export const MAX_RECENT_SEARCHES = 6;
+
+export const POPULAR_SURGICAL_SEARCHES = [
+  "Titanium Forceps",
+  "Metzenbaum Scissors",
+  "Needle Holders",
+  "Bone Rongeurs",
+  "Micro Surgery",
+  "Tungsten Carbide",
+] as const;
+
+export function getRecentSearches(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const stored = window.localStorage.getItem(RECENT_SEARCHES_KEY);
+    if (!stored) return [];
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed.slice(0, MAX_RECENT_SEARCHES) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveRecentSearch(term: string): string[] {
+  if (typeof window === "undefined") return [];
+  const clean = term.trim();
+  if (!clean) return getRecentSearches();
+  try {
+    const current = getRecentSearches().filter(
+      (item) => item.toLowerCase() !== clean.toLowerCase()
+    );
+    const updated = [clean, ...current].slice(0, MAX_RECENT_SEARCHES);
+    window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
+    return updated;
+  } catch {
+    return [];
+  }
+}
+
+export function clearRecentSearches(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(RECENT_SEARCHES_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 export interface SearchCommandModalProps {
   isOpen: boolean;
@@ -26,7 +79,7 @@ interface SearchResultItem {
   badge: string;
   badgeColor: string;
   href: string;
-  category: "category" | "product" | "guide" | "portal";
+  category: "category" | "product" | "guide" | "portal" | "all";
   icon: React.ComponentType<{ className?: string }>;
 }
 
@@ -35,14 +88,32 @@ export function SearchCommandModal({
   onClose,
 }: SearchCommandModalProps): React.JSX.Element | null {
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  // Sync recent searches when opened
+  useEffect(() => {
+    if (isOpen) {
+      setRecentSearches(getRecentSearches());
+    }
+  }, [isOpen]);
+
+  // Debounce query (150ms) to ensure smooth typing
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [query]);
 
   // Auto-focus input when opened & reset state
   useEffect(() => {
     if (isOpen) {
       setQuery("");
+      setDebouncedQuery("");
       setSelectedIndex(0);
       const timer = setTimeout(() => {
         inputRef.current?.focus();
@@ -174,15 +245,15 @@ export function SearchCommandModal({
     return items;
   }, []);
 
-  // Filtered items based on query
+  // Filtered items based on debounced query
   const filteredItems = useMemo<SearchResultItem[]>(() => {
-    const q = query.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
     if (!q) {
       // Return featured suggestions when query is empty
-      return allSearchItems.slice(0, 10);
+      return allSearchItems.slice(0, 8);
     }
 
-    return allSearchItems.filter((item) => {
+    const matches = allSearchItems.filter((item) => {
       return (
         item.title.toLowerCase().includes(q) ||
         item.subtitle.toLowerCase().includes(q) ||
@@ -190,16 +261,45 @@ export function SearchCommandModal({
         item.id.toLowerCase().includes(q)
       );
     });
-  }, [allSearchItems, query]);
+
+    // Pinned action: View all results on dedicated /search page
+    const viewAllAction: SearchResultItem = {
+      id: "search-all-catalog",
+      title: `View all matching instruments for "${debouncedQuery.trim()}"`,
+      subtitle: "Open full catalog search with all 11 technical facets, DIN spec sheets & bulk table",
+      badge: "CATALOG",
+      badgeColor: "bg-[var(--color-petrol-600)] text-white font-bold",
+      href: `/search?q=${encodeURIComponent(debouncedQuery.trim())}`,
+      category: "all",
+      icon: ExternalLink,
+    };
+
+    return [viewAllAction, ...matches];
+  }, [allSearchItems, debouncedQuery]);
 
   // Adjust selection if out of bounds
   useEffect(() => {
     setSelectedIndex(0);
   }, [filteredItems]);
 
-  const handleSelect = (href: string): void => {
+  const handleSelect = (href: string, termToSave?: string): void => {
+    const term = termToSave || debouncedQuery.trim();
+    if (term) {
+      saveRecentSearch(term);
+    }
     onClose();
     window.location.href = href;
+  };
+
+  const handleClearRecent = (e: React.MouseEvent): void => {
+    e.stopPropagation();
+    clearRecentSearches();
+    setRecentSearches([]);
+  };
+
+  const handleApplyTerm = (term: string): void => {
+    setQuery(term);
+    setDebouncedQuery(term);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent): void => {
@@ -209,11 +309,13 @@ export function SearchCommandModal({
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setSelectedIndex((prev) => (prev > 0 ? prev - 1 : filteredItems.length - 1));
-    } else if (e.key === "Enter" && filteredItems[selectedIndex]) {
+    } else if (e.key === "Enter") {
       e.preventDefault();
-      const target = filteredItems[selectedIndex];
-      if (target) {
+      if (filteredItems[selectedIndex]) {
+        const target = filteredItems[selectedIndex];
         handleSelect(target.href);
+      } else if (query.trim()) {
+        handleSelect(`/search?q=${encodeURIComponent(query.trim())}`, query.trim());
       }
     }
   };
@@ -236,7 +338,7 @@ export function SearchCommandModal({
 
       {/* Modal Dialog Card */}
       <div
-        className="relative w-full max-w-2xl bg-[var(--color-ink-950)] text-[var(--color-steel-100)] border border-[var(--color-ink-800)] rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[80vh] z-10 animate-in fade-in zoom-in-95 duration-150"
+        className="relative w-full max-w-2xl bg-[var(--color-ink-950)] text-[var(--color-steel-100)] border border-[var(--color-ink-800)] rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[85vh] z-10 animate-in fade-in zoom-in-95 duration-150"
         onKeyDown={handleKeyDown}
       >
         {/* Search Input Bar */}
@@ -254,7 +356,10 @@ export function SearchCommandModal({
           {query ? (
             <button
               type="button"
-              onClick={() => setQuery("")}
+              onClick={() => {
+                setQuery("");
+                setDebouncedQuery("");
+              }}
               aria-label="Clear search query"
               className="p-1 text-[var(--color-steel-400)] hover:text-white rounded"
             >
@@ -275,36 +380,111 @@ export function SearchCommandModal({
           </button>
         </div>
 
+        {/* Quick Assist Chips (Recent Searches & Popular Tags) when query is empty */}
+        {!query && (
+          <div className="px-4 py-3 border-b border-[var(--color-ink-800)]/80 bg-[var(--color-ink-900)]/40 space-y-3">
+            {/* Recent Searches */}
+            {recentSearches.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[var(--color-steel-400)] mb-1.5">
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="w-3 h-3 text-[var(--color-petrol-400)]" />
+                    Recent Searches
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleClearRecent}
+                    aria-label="Clear recent searches"
+                    className="flex items-center gap-1 text-[var(--color-steel-500)] hover:text-[var(--color-steel-300)] transition-colors"
+                  >
+                    <Trash2 className="w-2.5 h-2.5" />
+                    <span>Clear</span>
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Recent search queries">
+                  {recentSearches.map((term) => (
+                    <button
+                      key={`recent-${term}`}
+                      type="button"
+                      onClick={() => handleApplyTerm(term)}
+                      className="px-2 py-0.5 rounded text-xs font-mono bg-[var(--color-ink-800)] hover:bg-[var(--color-ink-700)] text-[var(--color-steel-200)] hover:text-white border border-[var(--color-ink-700)] transition-colors flex items-center gap-1"
+                    >
+                      <Search className="w-2.5 h-2.5 text-[var(--color-steel-400)]" />
+                      <span>{term}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Popular Searches */}
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--color-steel-400)] mb-1.5 flex items-center gap-1.5">
+                <Sparkles className="w-3 h-3 text-[var(--color-tungsten-400)]" />
+                Popular Surgical Tags
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Popular surgical searches">
+                {POPULAR_SURGICAL_SEARCHES.map((term) => (
+                  <button
+                    key={`popular-${term}`}
+                    type="button"
+                    onClick={() => handleApplyTerm(term)}
+                    className="px-2 py-0.5 rounded text-xs font-mono bg-[var(--color-ink-800)]/80 hover:bg-[var(--color-petrol-900)] text-[var(--color-petrol-300)] hover:text-white border border-[var(--color-ink-700)] hover:border-[var(--color-petrol-700)] transition-colors"
+                  >
+                    #{term}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Results List */}
         <div
           ref={listRef}
           role="listbox"
           aria-label="Search suggestions"
-          className="flex-1 overflow-y-auto p-2 divide-y divide-[var(--color-ink-900)]/60 max-h-[60vh]"
+          className="flex-1 overflow-y-auto p-2 divide-y divide-[var(--color-ink-900)]/60 max-h-[55vh]"
         >
           {filteredItems.length === 0 ? (
             <div className="py-12 px-6 text-center space-y-3">
               <Search className="w-8 h-8 mx-auto text-[var(--color-steel-600)]" />
               <p className="text-sm font-medium text-[var(--color-steel-300)]">
-                No instruments or documentation matching &ldquo;{query}&rdquo;
+                No instruments or documentation matching &ldquo;{debouncedQuery || query}&rdquo;
               </p>
               <p className="text-xs text-[var(--color-steel-500)] max-w-md mx-auto">
                 Try searching by surgical category (e.g. Forceps, Scissors), instrument code (e.g. CAT-27), or model number (e.g. WR-101).
               </p>
-              <div className="pt-2">
+              <div className="pt-2 flex items-center justify-center gap-2">
+                <a
+                  href={`/search?q=${encodeURIComponent(query)}`}
+                  onClick={() => handleSelect(`/search?q=${encodeURIComponent(query)}`, query)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold uppercase tracking-wider transition-colors"
+                >
+                  Search Full Catalog
+                </a>
                 <a
                   href={`/quote?q=${encodeURIComponent(query)}`}
                   onClick={onClose}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[var(--color-ink-800)] hover:bg-[var(--color-ink-700)] text-[var(--color-steel-200)] text-xs font-semibold uppercase tracking-wider transition-colors border border-[var(--color-ink-700)]"
                 >
-                  Request Custom Forged Quote for &ldquo;{query}&rdquo;
+                  Request Quote
                 </a>
               </div>
             </div>
           ) : (
             <div>
-              <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[var(--color-steel-400)]">
-                {query ? `Results (${filteredItems.length})` : "Suggested Clinical Specialties & Quick Corridors"}
+              <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[var(--color-steel-400)] flex items-center justify-between">
+                <span>
+                  {debouncedQuery
+                    ? `Results (${filteredItems.length})`
+                    : "Suggested Clinical Specialties & Quick Corridors"}
+                </span>
+                {debouncedQuery && (
+                  <span className="text-[10px] text-[var(--color-petrol-400)]">
+                    Press ↵ to view
+                  </span>
+                )}
               </div>
 
               {filteredItems.map((item, index) => {
@@ -316,7 +496,7 @@ export function SearchCommandModal({
                     key={item.id}
                     role="option"
                     aria-selected={isSelected}
-                    onClick={() => handleSelect(item.href)}
+                    onClick={() => handleSelect(item.href, debouncedQuery)}
                     onMouseEnter={() => setSelectedIndex(index)}
                     className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-sm cursor-pointer transition-colors ${
                       isSelected

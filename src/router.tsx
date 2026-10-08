@@ -60,6 +60,7 @@ import {
   categoryRoute,
   productCategoryRedirectRoute,
 } from "./routes/_site/categories";
+import { searchRoute } from "./routes/_site/search";
 import { adminRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute } from "./routes/_auth";
@@ -115,6 +116,7 @@ const routeTree = rootRoute.addChildren([
     categoriesRedirectRoute,
     categoryRoute,
     productCategoryRedirectRoute,
+    searchRoute,
   ]),
   adminRoute,
   accountRoute,

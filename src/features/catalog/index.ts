@@ -8,3 +8,4 @@ export * from "./ProductGrid";
 export * from "./ProcurementTable";
 export * from "./CatalogSkeletons";
 export * from "./CatalogError";
+export * from "./SearchPage";
