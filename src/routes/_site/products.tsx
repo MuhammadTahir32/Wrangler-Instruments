@@ -39,25 +39,6 @@ export const categoriesRedirectRoute = createRoute({
   loader: () => redirect({ to: "/products" }),
 });
 
-export const legacyProductCategoryRedirectRoute = createRoute({
-  getParentRoute: () => siteRoute,
-  path: "/product-category/$slug",
-  loader: ({ params }) =>
-    redirect({
-      to: "/products",
-      search: { category: params.slug },
-    }),
-});
-
-export const legacyCategoryRoute = createRoute({
-  getParentRoute: () => siteRoute,
-  path: "/categories/$slug",
-  loader: ({ params }) =>
-    redirect({
-      to: "/products",
-      search: { category: params.slug },
-    }),
-});
 
 export function ProductsRouteComponent(): React.JSX.Element {
   const search = useSearch({ from: productsRoute.id }) as CatalogSearch;

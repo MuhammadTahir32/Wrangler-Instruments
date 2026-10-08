@@ -1,4 +1,6 @@
 export * from "./ProductsListingPage";
+export * from "./CategoryPage";
+export * from "./CategoryHeader";
 export * from "./FacetRail";
 export * from "./FilterChips";
 export * from "./MobileFilterDrawer";
