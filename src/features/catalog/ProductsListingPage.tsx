@@ -7,8 +7,6 @@ import {
   Grid,
   List,
   Search,
-  ShieldCheck,
-  Sparkles,
   X,
 } from "lucide-react";
 import type { CatalogSearchResult } from "@/types/database";
@@ -20,18 +18,29 @@ import {
 import { FacetRail } from "./FacetRail";
 import { FilterChips } from "./FilterChips";
 import { MobileFilterDrawer } from "./MobileFilterDrawer";
+import { ProductGrid } from "./ProductGrid";
+import { ProcurementTable } from "./ProcurementTable";
+import { GridSkeleton, TableSkeleton } from "./CatalogSkeletons";
+import { CatalogError } from "./CatalogError";
 
 export interface ProductsListingPageProps {
   search: CatalogSearch;
   data: CatalogSearchResult;
+  isLoading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
 }
 
 export function ProductsListingPage({
   search,
   data,
+  isLoading = false,
+  error = null,
+  onRetry,
 }: ProductsListingPageProps): React.JSX.Element {
   const navigate = useNavigate({ from: "/products" });
   const [localQuery, setLocalQuery] = useState(search.q ?? "");
+  const [tableDensity, setTableDensity] = useState<"comfortable" | "compact">("comfortable");
 
   const { items, total_count, page, per_page, total_pages } = data;
 
@@ -264,8 +273,16 @@ export function ProductsListingPage({
           )}
         </div>
 
-        {/* Empty State */}
-        {items.length === 0 ? (
+        {/* Main Products Presentation View */}
+        {error ? (
+          <CatalogError message={error} onRetry={onRetry} />
+        ) : isLoading ? (
+          search.view === "table" ? (
+            <TableSkeleton density={tableDensity} />
+          ) : (
+            <GridSkeleton />
+          )
+        ) : items.length === 0 ? (
           <div className="rounded-sm border border-[var(--color-steel-200)] bg-white p-12 text-center my-8">
             <Filter className="mx-auto w-10 h-10 text-[var(--color-steel-400)] mb-3" />
             <h3 className="text-base font-semibold text-[var(--color-ink-950)] mb-1">
@@ -285,176 +302,13 @@ export function ProductsListingPage({
             </div>
           </div>
         ) : search.view === "table" ? (
-          /* Table View Mode (Procurement Table) */
-          <div className="overflow-x-auto rounded border border-[var(--color-steel-200)] bg-white shadow-xs">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[var(--color-steel-50)] border-b border-[var(--color-steel-200)] text-[11px] font-mono uppercase text-[var(--color-steel-600)]">
-                <tr>
-                  <th scope="col" className="py-3 px-4">SKU Code</th>
-                  <th scope="col" className="py-3 px-4">Instrument Specification</th>
-                  <th scope="col" className="py-3 px-4">Specialty & Category</th>
-                  <th scope="col" className="py-3 px-4">Clinical Grade</th>
-                  <th scope="col" className="py-3 px-4">Metallurgy</th>
-                  <th scope="col" className="py-3 px-4">Procurement Lane</th>
-                  <th scope="col" className="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--color-steel-100)]">
-                {items.map((item) => (
-                  <tr key={item.id} className="hover:bg-[var(--color-steel-50)]/70 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-medium text-[var(--color-petrol-700)]">
-                      {item.sku}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="font-semibold text-[var(--color-ink-950)]">
-                        {item.name}
-                      </div>
-                      <div className="text-[11px] text-[var(--color-steel-500)] line-clamp-1 mt-0.5">
-                        {item.description}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-[var(--color-steel-700)]">
-                      <div>{item.category_name}</div>
-                      <div className="text-[10px] font-mono text-[var(--color-steel-500)]">{item.specialty_name}</div>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono capitalize bg-[var(--color-steel-100)] text-[var(--color-steel-700)]">
-                        {item.clinical_grade.replace(/_/g, " ")}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-[var(--color-steel-600)]">
-                      {item.material_grade}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      {item.min_price_pkr != null ? (
-                        <div className="font-mono text-xs">
-                          <span className="font-semibold text-[var(--color-ink-950)]">
-                            PKR {item.min_price_pkr.toLocaleString()}
-                          </span>
-                          <span className="block text-[10px] text-[var(--color-petrol-600)] font-sans">
-                            COD Domestic Available
-                          </span>
-                        </div>
-                      ) : (
-                        <div className="font-mono text-xs text-[var(--color-steel-600)]">
-                          <span>Wholesale RFQ</span>
-                          <span className="block text-[10px] text-[var(--color-steel-400)]">Export Only</span>
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <Link
-                        to="/quote"
-                        search={{ sku: item.sku }}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded text-[11px] font-mono font-medium bg-[var(--color-petrol-600)] text-white hover:bg-[var(--color-petrol-700)] transition-colors"
-                      >
-                        <span>+ Quote</span>
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ProcurementTable
+            items={items}
+            density={tableDensity}
+            onDensityChange={setTableDensity}
+          />
         ) : (
-          /* Grid View Mode (Visual 4:5 Specimen Cards) */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {items.map((item) => (
-              <article
-                key={item.id}
-                className="group flex flex-col rounded-sm border border-[var(--color-steel-200)] bg-white overflow-hidden hover:border-[var(--color-petrol-600)] hover:shadow-md transition-all duration-200"
-              >
-                {/* Specimen Card Image Stage (4:5 Aspect Ratio) */}
-                <div className="relative aspect-[4/5] bg-[var(--color-steel-50)] border-b border-[var(--color-steel-100)] flex items-center justify-center p-6 overflow-hidden">
-                  {/* Grade Badge */}
-                  <div className="absolute top-3 left-3 flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-white/90 border border-[var(--color-steel-200)] text-[var(--color-petrol-700)] shadow-2xs">
-                    <ShieldCheck className="w-3 h-3 text-[var(--color-petrol-600)]" />
-                    <span>{item.clinical_grade === "operating_room" ? "Val OR" : "Surgical"}</span>
-                  </div>
-
-                  {/* Cert Pill */}
-                  <div className="absolute top-3 right-3 text-[10px] font-mono text-[var(--color-steel-500)] bg-white/80 px-1.5 py-0.5 rounded border border-[var(--color-steel-200)]">
-                    MDR Ir
-                  </div>
-
-                  {/* Instrument Image / Specimen Preview */}
-                  {item.primary_image_url ? (
-                    <img
-                      src={item.primary_image_url}
-                      alt={item.name}
-                      loading="lazy"
-                      className="max-h-full max-w-full object-contain filter drop-shadow-sm group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="text-center text-[var(--color-steel-400)] font-mono text-xs">
-                      [ Calibrated Specimen Plate ]
-                    </div>
-                  )}
-
-                  {/* Bottom Hairline Dimension Calibrator Bar */}
-                  <div className="absolute inset-x-0 bottom-0 py-1 px-3 bg-white/80 border-t border-[var(--color-steel-100)] flex items-center justify-between text-[10px] font-mono text-[var(--color-steel-500)]">
-                    <span>├── Calibrated DIN ──┤</span>
-                    <span>140 mm</span>
-                  </div>
-                </div>
-
-                {/* Metadata & Actions */}
-                <div className="p-4 flex flex-col flex-1 justify-between space-y-3">
-                  <div>
-                    <div className="flex items-center justify-between text-[11px] font-mono text-[var(--color-petrol-700)] mb-1">
-                      <span className="font-semibold">{item.sku}</span>
-                      <span className="text-[var(--color-steel-500)] text-[10px] uppercase">
-                        {item.category_name}
-                      </span>
-                    </div>
-
-                    <h2 className="font-semibold text-sm text-[var(--color-ink-950)] line-clamp-2 group-hover:text-[var(--color-petrol-700)] transition-colors">
-                      {item.name}
-                    </h2>
-
-                    <p className="text-[11px] text-[var(--color-steel-500)] line-clamp-2 mt-1">
-                      {item.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-2 border-t border-[var(--color-steel-100)] space-y-2.5">
-                    {/* Price and Sourcing Track */}
-                    <div className="flex items-baseline justify-between text-xs font-mono">
-                      {item.min_price_pkr != null ? (
-                        <>
-                          <span className="font-bold text-[var(--color-ink-950)]">
-                            PKR {item.min_price_pkr.toLocaleString()}
-                          </span>
-                          <span className="text-[10px] text-[var(--color-petrol-700)] font-sans">
-                            COD In Stock
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="text-[var(--color-steel-600)] text-[11px]">
-                            Wholesale RFQ
-                          </span>
-                          <span className="text-[10px] text-[var(--color-steel-400)]">
-                            MOQ: 10 units
-                          </span>
-                        </>
-                      )}
-                    </div>
-
-                    {/* Action Button */}
-                    <Link
-                      to="/quote"
-                      search={{ sku: item.sku }}
-                      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded text-xs font-mono font-medium bg-[var(--color-petrol-600)] text-white hover:bg-[var(--color-petrol-700)] transition-colors shadow-2xs"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Add to Quote Dossier</span>
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+          <ProductGrid items={items} />
         )}
 
         {/* 4. Calibrated Pagination Navigation Controls */}
