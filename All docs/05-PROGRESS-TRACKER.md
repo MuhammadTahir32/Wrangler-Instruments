@@ -14,7 +14,7 @@
 | P2 | Architecture & Setup | 8 | 8 | 100% |
 | P3 | Supabase Foundation | 11 | 11 | 100% |
 | P4 | Core Website | 13 | 13 | 100% |
-| P5 | Catalog & Commerce | 12 | 6 | 50% |
+| P5 | Catalog & Commerce | 12 | 8 | 67% |
 | P6 | Admin Panel | 17 | 0 | 0% |
 | P7 | Data Migration | 6 | 0 | 0% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **58** | **48%** |
+| **All** | | **121** | **60** | **50%** |
 
 ## Detailed tracker
 
@@ -115,7 +115,7 @@
 | P5 | `[x]` **P5-05** Search & command palette | Search page; ⌘K palette; debounce; recent/popular; keyboard nav | High | P5-01 | Completed | 100% | Built dedicated /search route with catalogSearchSchema query validation, dynamic SEO head, and SearchPage (search hero, query counter, recent searches localStorage history, popular surgical tags, empty/no-results states with custom quote CTA, dual grid/table procurement views); upgraded SearchCommandModal with 150ms debouncing, localStorage persistence, popular tags, and catalog search links; verified with 16 component tests in SearchAndCommandPalette.test.tsx (270/270 overall tests passing) |
 | P5 | `[x]` **P5-06** Product detail page | Gallery + zoom; spec table; variants; docs; cert chips; sticky mobile bar; JSON-LD | Critical | P5-01 | Completed | 100% | Created ProductDetailPage layout (50/50 dual column), ProductGallery (4:5 specimen plate, DIN ruler overlay, 2.5x optical loupe magnifier, 4-angle thumbnail switcher, fullscreen inspection dialog, graceful blueprint plate fallback), ProductDossier (breadcrumbs, trust badges, variant selector updating ?v=, wholesale RFQ box with MOQ stepper & CTA, domestic Pakistan COD banner), ProductSpecTabs (metallurgical specs matrix, verified audit certificates with downloadable PDFs, IFU sterilization guide), StickyMobileActionBar (<768px fixed bottom dock), /products/$slug route with Schema.org JSON-LD (Product + MedicalDevice), and 301 legacy redirect from /product/$slug; verified with 15 component tests in ProductDetailPage.test.tsx (285/285 overall tests passing) |
 | P5 | `[x]` **P5-07** Basket (shared) | Persisted store; MOQ/pack rules; lane eligibility per line; drawer + page | Critical | P5-06 | Completed | 100% | Built client-persisted store (wrangler_basket), MOQ/pack rules, dual-lane eligibility (COD vs RFQ vs Mixed), BasketProvider with useBasket hook, slide-over BasketDrawer, dedicated /basket review page + 301 /cart redirect, wired dynamic Navbar badge and catalog add-to-cart actions; verified with 29 unit & component tests in basket-store.test.ts and BasketSystem.test.tsx (315/315 overall passing tests) |
-| P5 | **P5-08** Quote builder & status | Form sections; attachments; autosave; submit_quote; confirmation; magic-link status + thread | Critical | P5-07, P3-08 | Not Started | 0% |  |
+| P5 | `[x]` **P5-08** Quote builder & status | Form sections; attachments; autosave; submit_quote; confirmation; magic-link status + thread | Critical | P5-07, P3-08 | Completed | 100% | Multi-section guided RFQ dossier form, CAD/PDF blueprint upload dropzone, sessionStorage draft autosave/restore, B2B basket pre-population, quote-client calling submit_quote RPC with local persistence fallback, post-submit magic link, /quote/status/$id portal with 4-step lifecycle stepper, specifications table, factory conversation thread, and PDF/WhatsApp escalation; verified with 17 unit & component tests in QuotePage.test.tsx and quotes.test.ts (322/322 overall tests passing) |
 | P5 | **P5-09** COD checkout | Server eligibility gate; PK validation; zone fee; place_cod_order; idempotency; confirmation; tracking link; Turnstile | Critical | P5-07, P3-10 | Not Started | 0% |  |
 | P5 | **P5-10** Transactional emails | Templates; outbox processor (cron); retries; staff alerts; SPF/DKIM test | High | P5-08, P5-09 | Not Started | 0% |  |
 | P5 | **P5-11** Accounts | Auth pages; /account (orders, quotes, addresses); basket sync; reorder from quote | Medium | P3-06, P5-07 | Not Started | 0% | NOW |

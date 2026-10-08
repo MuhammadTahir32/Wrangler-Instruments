@@ -1,11 +1,26 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import type {
   Quote,
-  QuoteItem,
+  QuoteItem as DbQuoteItem,
   QuoteMessage,
   QuoteAttachment,
   QuoteStatusHistory,
 } from "@/types/database";
+import {
+  saveQuoteDraft,
+  loadQuoteDraft,
+  clearQuoteDraft,
+  saveSubmittedQuoteLocally,
+  getSubmittedQuoteLocally,
+} from "@/features/quote/quote-storage";
+import {
+  generateMagicTokenHex,
+  generateQuoteReference,
+  submitQuote,
+  fetchQuoteStatus,
+  addQuoteMessage,
+} from "@/features/quote/quote-client";
+import type { QuoteDetailRecord, QuoteItem } from "@/features/quote/types";
 
 describe("B2B Export Quotes & RFQ Pipeline Modeling", () => {
   it("validates proforma quote structure, Incoterms, and SLA", () => {
@@ -44,7 +59,7 @@ describe("B2B Export Quotes & RFQ Pipeline Modeling", () => {
   });
 
   it("calculates multi-line requested quantities and line pricing", () => {
-    const item1: QuoteItem = {
+    const item1: DbQuoteItem = {
       id: "qitem-01",
       quote_id: "rfq-001",
       product_id: "prod-forceps-01",
@@ -119,5 +134,143 @@ describe("B2B Export Quotes & RFQ Pipeline Modeling", () => {
 
     expect(attachment.mime_type).toBe("application/pdf");
     expect(transition.to_status).toBe("under_review");
+  });
+});
+
+describe("Quote Storage & Client Engine (P5-08)", () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    window.localStorage.clear();
+  });
+
+  const sampleItems: QuoteItem[] = [
+    {
+      id: "item-101",
+      sku: "WR-101-120",
+      name: "Adson Tissue Forceps",
+      category: "forceps",
+      quantity: 50,
+      finish: "satin_matte",
+      laserEtching: "Test Etch",
+      packaging: "bulk_polybag",
+    },
+  ];
+
+  it("autosaves and restores quote builder draft to sessionStorage", () => {
+    const formData = {
+      procurementType: "hospital_clinic" as const,
+      organizationName: "Test General Hospital",
+      contactName: "Dr. Watson",
+      email: "watson@hospital.org",
+      phone: "+44 20 7946 0991",
+      country: "United Kingdom",
+      destinationPort: "London Heathrow (LHR)",
+      incoterm: "FOB (Free on Board - Sialkot / Karachi Airport)" as const,
+      targetDate: "2026-12-01",
+      notes: "Need autoclave instructions",
+      lawfulUseAgreed: true,
+      uploadedFiles: ["spec-sheet.pdf"],
+    };
+
+    saveQuoteDraft(sampleItems, formData);
+
+    const restored = loadQuoteDraft();
+    expect(restored).not.toBeNull();
+    expect(restored?.items).toHaveLength(1);
+    expect(restored?.items[0]?.sku).toBe("WR-101-120");
+    expect(restored?.formData.organizationName).toBe("Test General Hospital");
+
+    clearQuoteDraft();
+    expect(loadQuoteDraft()).toBeNull();
+  });
+
+  it("generates cryptographic 64-character magic tokens and RFQ numbers", () => {
+    const token = generateMagicTokenHex();
+    expect(token).toHaveLength(64);
+    expect(/^[0-9a-f]{64}$/.test(token)).toBe(true);
+
+    const ref = generateQuoteReference();
+    expect(ref).toMatch(/^RFQ-\d{4}-\d{4}$/);
+  });
+
+  it("submits quote and provides magic link and persisted status record", async () => {
+    const result = await submitQuote(
+      {
+        guest_info: {
+          full_name: "Dr. Jonathan",
+          email: "jonathan@clinic.co.uk",
+          phone: "+44 711 000000",
+          company_name: "Harley Street Surgery",
+          procurement_type: "individual_practice",
+        },
+        destination_country: "United Kingdom",
+        destination_port_city: "London LHR",
+        incoterm: "CIF (Cost, Insurance & Freight)",
+        target_currency: "USD",
+        items: [
+          {
+            sku: "WR-101-120",
+            product_name: "Adson Forceps",
+            variant_name: "Standard",
+            requested_quantity: 25,
+          },
+        ],
+      },
+      sampleItems
+    );
+
+    expect(result.quoteId).toBeDefined();
+    expect(result.referenceId).toMatch(/^RFQ-\d{4}-\d{4}$/);
+    expect(result.rawToken).toHaveLength(64);
+    expect(result.magicLinkUrl).toContain(`/quote/status/${result.quoteId}?token=`);
+
+    // Verify record retrieval via fetchQuoteStatus
+    const fetched = await fetchQuoteStatus(result.quoteId);
+    expect(fetched).not.toBeNull();
+    expect(fetched?.contact_name).toBe("Dr. Jonathan");
+    expect(fetched?.organization_name).toBe("Harley Street Surgery");
+    expect(fetched?.items).toHaveLength(1);
+  });
+
+  it("allows appending messages to quote audit thread", async () => {
+    const record: QuoteDetailRecord = {
+      id: "quo-test-msg",
+      quote_number: "WS-RFQ-2026-9999",
+      status: "submitted",
+      target_currency: "USD",
+      incoterm: "FOB (Free on Board - Sialkot / Karachi Airport)",
+      destination_country: "Germany",
+      items: sampleItems,
+      status_history: [
+        {
+          status: "submitted",
+          timestamp: new Date().toISOString(),
+          actor: "customer",
+          comment: "Initial submission",
+        },
+      ],
+      submitted_at: new Date().toISOString(),
+      total_units: 50,
+      contact_name: "Hans Muller",
+      organization_name: "Berlin Charite",
+      email: "muller@charite.de",
+      phone: "+49 30 123456",
+    };
+
+    saveSubmittedQuoteLocally(record);
+
+    const updated = await addQuoteMessage(
+      "quo-test-msg",
+      "Please confirm expedited air freight options to Frankfurt.",
+      "customer"
+    );
+
+    expect(updated).not.toBeNull();
+    expect(updated?.status_history).toHaveLength(2);
+    expect(updated?.status_history[1]?.comment).toContain("expedited air freight");
+
+    // Also verify getSubmittedQuoteLocally
+    const found = getSubmittedQuoteLocally("quo-test-msg");
+    expect(found?.status_history).toHaveLength(2);
   });
 });

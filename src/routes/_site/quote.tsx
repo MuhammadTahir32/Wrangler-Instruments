@@ -3,7 +3,7 @@ import { createRoute, redirect, useSearch } from "@tanstack/react-router";
 import { z } from "zod";
 import { siteRoute } from "../_site";
 import { buildSeoMeta } from "@/lib/seo";
-import { QuoteBuilder } from "@/features/quote";
+import { QuoteBuilder, QuoteStatusPage } from "@/features/quote";
 
 const quoteRouteSearchSchema = z.object({
   step: z.coerce.number().int().min(1).max(3).optional().catch(undefined),
@@ -39,6 +39,25 @@ export const requestQuoteRedirectRoute = createRoute({
   loader: () => redirect({ to: "/quote" }),
 });
 
+const quoteStatusSearchSchema = z.object({
+  token: z.string().optional().catch(undefined),
+});
+
+export const quoteStatusRoute = createRoute({
+  getParentRoute: () => siteRoute,
+  path: "/quote/status/$id",
+  validateSearch: (search) => quoteStatusSearchSchema.parse(search),
+  head: ({ params }) =>
+    buildSeoMeta({
+      title: `Quote Dossier Status — ${params.id}`,
+      description:
+        "Track live metallurgical review, unit pricing, Incoterms freight schedules, and export proforma invoice status.",
+      canonical: `https://wranglersurgical.com/quote/status/${params.id}`,
+      noIndex: true, // Confidential institutional pricing
+    }),
+  component: QuoteStatusPageRoute,
+});
+
 export function QuotePage(): React.JSX.Element {
   const search = useSearch({ from: quoteRoute.id });
 
@@ -51,4 +70,11 @@ export function QuotePage(): React.JSX.Element {
       />
     </div>
   );
+}
+
+export function QuoteStatusPageRoute(): React.JSX.Element {
+  const { id } = quoteStatusRoute.useParams();
+  const search = quoteStatusRoute.useSearch();
+
+  return <QuoteStatusPage quoteId={id} token={search.token} />;
 }

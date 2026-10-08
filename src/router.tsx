@@ -48,6 +48,7 @@ import {
 } from "./routes/_site/export-logistics";
 import {
   quoteRoute,
+  quoteStatusRoute,
   rfqRedirectRoute,
   requestQuoteRedirectRoute,
 } from "./routes/_site/quote";
@@ -117,6 +118,7 @@ const routeTree = rootRoute.addChildren([
     solutionsContractForgingRedirectRoute,
     oemExportLogisticsRedirectRoute,
     quoteRoute,
+    quoteStatusRoute,
     rfqRedirectRoute,
     requestQuoteRedirectRoute,
     productsRoute,

@@ -8,9 +8,6 @@ import {
   saveBasketToStorage,
   updateItemQuantity,
   BASKET_STORAGE_KEY,
-  COD_MIN_THRESHOLD_PKR,
-  COD_FREE_SHIPPING_THRESHOLD_PKR,
-  COD_MAX_THRESHOLD_PKR,
 } from "@/features/basket/basket-store";
 import type { BasketItem } from "@/features/basket/types";
 

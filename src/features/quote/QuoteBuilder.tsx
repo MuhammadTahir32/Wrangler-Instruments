@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CheckCircle2,
   Copy,
   Download,
+  ExternalLink,
   FileSpreadsheet,
+  Link as LinkIcon,
   MessageSquare,
   Minus,
   Paperclip,
@@ -14,7 +16,20 @@ import {
   Trash2,
   UploadCloud,
 } from "lucide-react";
-import type { QuoteFormData, QuoteItem, QuoteSubmissionResult } from "./types";
+import type {
+  IncotermOption,
+  QuoteFormData,
+  QuoteItem,
+  QuoteSubmissionPayload,
+  QuoteSubmissionResult,
+} from "./types";
+import {
+  clearQuoteDraft,
+  loadQuoteDraft,
+  saveQuoteDraft,
+} from "./quote-storage";
+import { submitQuote } from "./quote-client";
+import { useOptionalBasket } from "@/features/basket/BasketContext";
 import sampleCatalog from "@/../data/sample-catalog.json";
 
 interface QuoteBuilderProps {
@@ -51,8 +66,32 @@ export function QuoteBuilder({
   initialSku = "",
   initialQuery = "",
 }: QuoteBuilderProps): React.JSX.Element {
-  // Line items state
+  // Safe basket context integration (handles both standalone & provider-wrapped renders)
+  const basket = useOptionalBasket();
+
+  // Line items state with 3-tier initialization:
+  // 1. Existing sessionStorage draft
+  // 2. Transferred basket items
+  // 3. Initial query / SKU or default sample items
   const [items, setItems] = useState<QuoteItem[]>(() => {
+    const draft = loadQuoteDraft();
+    if (draft && draft.items && draft.items.length > 0) {
+      return draft.items;
+    }
+
+    if (basket && basket.items && basket.items.length > 0) {
+      return basket.items.map((bItem, idx) => ({
+        id: bItem.id || `item-basket-${idx}`,
+        sku: bItem.sku,
+        name: bItem.name,
+        category: bItem.category_slug || "forceps",
+        quantity: Math.max(bItem.quantity, 10),
+        finish: "satin_matte",
+        laserEtching: "",
+        packaging: "bulk_polybag",
+      }));
+    }
+
     if (initialSku) {
       const found = sampleCatalog.find(
         (p) => p.sku.toLowerCase() === initialSku.toLowerCase()
@@ -72,6 +111,7 @@ export function QuoteBuilder({
         ];
       }
     }
+
     if (initialQuery) {
       return [
         {
@@ -86,32 +126,56 @@ export function QuoteBuilder({
         },
       ];
     }
+
     return DEFAULT_SAMPLE_ITEMS;
   });
 
   // Selected new catalog SKU to add
   const [selectedSkuToAdd, setSelectedSkuToAdd] = useState("");
 
-  // Form parameters state
-  const [formData, setFormData] = useState<QuoteFormData>({
-    procurementType: "hospital_clinic",
-    organizationName: "",
-    contactName: "",
-    email: initialEmail,
-    phone: "",
-    country: "United Kingdom",
-    destinationPort: "London Heathrow Air Cargo (LHR)",
-    incoterm: "FOB (Free on Board - Sialkot / Karachi Airport)",
-    targetDate: "",
-    notes: "",
-    lawfulUseAgreed: true,
-    uploadedFiles: [],
+  // Form parameters state initialized from draft or defaults
+  const [formData, setFormData] = useState<QuoteFormData>(() => {
+    const draft = loadQuoteDraft();
+    if (draft && draft.formData) {
+      return {
+        ...draft.formData,
+        email: draft.formData.email || initialEmail,
+      };
+    }
+
+    return {
+      procurementType: "hospital_clinic",
+      organizationName: "",
+      contactName: "",
+      email: initialEmail,
+      phone: "",
+      country: "United Kingdom",
+      destinationPort: "London Heathrow Air Cargo (LHR)",
+      incoterm: "FOB (Free on Board - Sialkot / Karachi Airport)",
+      targetDate: "",
+      notes: "",
+      lawfulUseAgreed: true,
+      uploadedFiles: [],
+    };
   });
 
-  const [simulatedFiles, setSimulatedFiles] = useState<string[]>([]);
-  const [copied, setCopied] = useState(false);
-  const [submissionResult, setSubmissionResult] = useState<QuoteSubmissionResult | null>(null);
+  const [simulatedFiles, setSimulatedFiles] = useState<string[]>(
+    formData.uploadedFiles || []
+  );
+  const [copiedRef, setCopiedRef] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [submissionResult, setSubmissionResult] =
+    useState<QuoteSubmissionResult | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [lastAutosaved, setLastAutosaved] = useState<string | null>(null);
+
+  // Autosave to sessionStorage whenever items or formData changes
+  useEffect(() => {
+    if (!submissionResult) {
+      saveQuoteDraft(items, { ...formData, uploadedFiles: simulatedFiles });
+      setLastAutosaved(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+    }
+  }, [items, formData, simulatedFiles, submissionResult]);
 
   // Line item manipulation handlers
   const updateQuantity = (id: string, delta: number): void => {
@@ -196,10 +260,34 @@ export function QuoteBuilder({
     if (files && files.length > 0) {
       const fileNames = Array.from(files).map((f) => f.name);
       setSimulatedFiles((prev) => [...prev, ...fileNames]);
+      setFormData((prev) => ({
+        ...prev,
+        uploadedFiles: [...(prev.uploadedFiles || []), ...fileNames],
+      }));
     }
   };
 
-  const handleSubmit = (e: React.FormEvent): void => {
+  const handleResetDraft = (): void => {
+    clearQuoteDraft();
+    setItems(DEFAULT_SAMPLE_ITEMS);
+    setSimulatedFiles([]);
+    setFormData({
+      procurementType: "hospital_clinic",
+      organizationName: "",
+      contactName: "",
+      email: initialEmail,
+      phone: "",
+      country: "United Kingdom",
+      destinationPort: "London Heathrow Air Cargo (LHR)",
+      incoterm: "FOB (Free on Board - Sialkot / Karachi Airport)",
+      targetDate: "",
+      notes: "",
+      lawfulUseAgreed: true,
+      uploadedFiles: [],
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     if (items.length === 0) {
       alert("Please include at least one instrument in your RFQ basket.");
@@ -216,27 +304,57 @@ export function QuoteBuilder({
 
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const generatedRef = `RFQ-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-      setSubmissionResult({
-        referenceId: generatedRef,
-        submittedAt: new Date().toISOString(),
-        data: {
-          ...formData,
-          uploadedFiles: simulatedFiles,
+    try {
+      const submissionPayload: QuoteSubmissionPayload = {
+        guest_info: {
+          full_name: formData.contactName || "Procurement Director",
+          email: formData.email,
+          phone: formData.phone,
+          company_name: formData.organizationName || "Healthcare Facility",
+          procurement_type: formData.procurementType,
         },
-        items,
-      });
+        destination_country: formData.country,
+        destination_port_city: formData.destinationPort,
+        incoterm: formData.incoterm,
+        target_currency: "USD",
+        special_instructions: formData.notes,
+        target_delivery_date: formData.targetDate,
+        items: items.map((i) => ({
+          sku: i.sku,
+          product_name: i.name,
+          variant_name: `Finish: ${i.finish}, Packaging: ${i.packaging}`,
+          requested_quantity: i.quantity,
+          line_notes: i.laserEtching ? `Etching: ${i.laserEtching}` : undefined,
+        })),
+      };
+
+      const result = await submitQuote(submissionPayload, items);
+      clearQuoteDraft();
+      setSubmissionResult(result);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch (err) {
+      console.error("Submission failed:", err);
+      alert("Could not process RFQ submission. Please try again or contact direct export desk.");
+    } finally {
       setIsSubmitting(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 400);
+    }
   };
 
   const copyRefToClipboard = (): void => {
     if (!submissionResult) return;
     navigator.clipboard.writeText(submissionResult.referenceId);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopiedRef(true);
+    setTimeout(() => setCopiedRef(false), 2000);
+  };
+
+  const copyMagicLinkToClipboard = (): void => {
+    if (!submissionResult || typeof window === "undefined") return;
+    const fullUrl = `${window.location.origin}${submissionResult.magicLinkUrl}`;
+    navigator.clipboard.writeText(fullUrl);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
   };
 
   const totalUnits = items.reduce((acc, curr) => acc + curr.quantity, 0);
@@ -271,24 +389,59 @@ export function QuoteBuilder({
               </div>
             </div>
 
-            {/* Reference Identifier Box */}
-            <div className="mt-8 pt-6 border-t border-[var(--color-ink-800)] flex flex-wrap items-center justify-between gap-4 bg-[var(--color-ink-900)] p-5 rounded-sm">
-              <div>
-                <div className="text-[11px] font-mono uppercase text-[var(--color-steel-400)]">
-                  OFFICIAL RFQ REFERENCE IDENTIFIER
+            {/* Reference Identifier & Magic Link Box */}
+            <div className="mt-8 pt-6 border-t border-[var(--color-ink-800)] space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 bg-[var(--color-ink-900)] p-5 rounded-sm">
+                <div>
+                  <div className="text-[11px] font-mono uppercase text-[var(--color-steel-400)]">
+                    OFFICIAL RFQ REFERENCE IDENTIFIER
+                  </div>
+                  <div className="text-xl sm:text-2xl font-mono font-bold text-white tracking-wider">
+                    {submissionResult.referenceId}
+                  </div>
                 </div>
-                <div className="text-xl sm:text-2xl font-mono font-bold text-white tracking-wider">
-                  {submissionResult.referenceId}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={copyRefToClipboard}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm bg-[var(--color-ink-800)] hover:bg-[var(--color-ink-700)] text-xs font-mono uppercase tracking-wider text-[var(--color-steel-200)] hover:text-white transition-colors focus-visible"
+                  >
+                    <Copy className="w-4 h-4 text-[var(--color-tungsten-400)]" />
+                    <span>{copiedRef ? "Copied" : "Copy Reference"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={copyMagicLinkToClipboard}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm bg-[var(--color-ink-800)] hover:bg-[var(--color-ink-700)] text-xs font-mono uppercase tracking-wider text-[var(--color-steel-200)] hover:text-white transition-colors focus-visible"
+                  >
+                    <LinkIcon className="w-4 h-4 text-[var(--color-petrol-400)]" />
+                    <span>{copiedLink ? "Link Copied" : "Copy Magic Link"}</span>
+                  </button>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={copyRefToClipboard}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm bg-[var(--color-ink-800)] hover:bg-[var(--color-ink-700)] text-xs font-mono uppercase tracking-wider text-[var(--color-steel-200)] hover:text-white transition-colors focus-visible"
-              >
-                <Copy className="w-4 h-4 text-[var(--color-tungsten-400)]" />
-                <span>{copied ? "Copied to Clipboard" : "Copy Reference"}</span>
-              </button>
+
+              {/* Status Viewer Portal Action */}
+              <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-sm bg-[var(--color-petrol-950)] border border-[var(--color-petrol-800)]">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-semibold text-white flex items-center gap-1.5">
+                    <span>Cryptographic Status Portal</span>
+                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-[var(--color-petrol-800)] text-[var(--color-petrol-200)]">
+                      SHA-256 Verified
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[var(--color-steel-400)]">
+                    Track metallurgical review, download proforma invoices, and communicate with the Sialkot forge desk.
+                  </p>
+                </div>
+                <a
+                  href={submissionResult.magicLinkUrl}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-500)] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-sm"
+                >
+                  <span>Open Live Status Portal</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
 
             {/* Direct Escalation CTAs */}
@@ -384,9 +537,16 @@ export function QuoteBuilder({
       <div className="container-page max-w-5xl space-y-8">
         {/* Header Eyebrow & Hero Callout */}
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-xs font-mono text-[var(--color-tungsten-600)] font-semibold uppercase tracking-wider">
-            <FileSpreadsheet className="w-4 h-4 text-[var(--color-tungsten-500)]" />
-            <span>OFFICIAL REQUEST FOR QUOTATION (RFQ) · FACTORY-DIRECT SIALKOT INTAKE</span>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs font-mono text-[var(--color-tungsten-600)] font-semibold uppercase tracking-wider">
+              <FileSpreadsheet className="w-4 h-4 text-[var(--color-tungsten-500)]" />
+              <span>OFFICIAL REQUEST FOR QUOTATION (RFQ) · FACTORY-DIRECT SIALKOT INTAKE</span>
+            </div>
+            {lastAutosaved && (
+              <span className="text-[11px] font-mono text-[var(--color-steel-500)] bg-[var(--color-steel-100)] px-2.5 py-0.5 rounded-sm">
+                Autosaved: {lastAutosaved}
+              </span>
+            )}
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--color-ink-950)] tracking-tight">
             Institutional RFQ Dossier & Custom Forge Quotation
@@ -441,6 +601,15 @@ export function QuoteBuilder({
                   className="px-3 py-1.5 rounded-sm bg-[var(--color-petrol-50)] hover:bg-[var(--color-petrol-100)] border border-[var(--color-petrol-300)] text-[var(--color-petrol-700)] text-xs font-semibold uppercase tracking-wider transition-colors"
                 >
                   + Custom Line
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleResetDraft}
+                  title="Clear draft and reset to default instruments"
+                  className="px-2.5 py-1.5 rounded-sm border border-[var(--color-steel-300)] text-[var(--color-steel-600)] hover:bg-[var(--color-steel-100)] text-xs font-mono uppercase tracking-wider transition-colors"
+                >
+                  Reset
                 </button>
               </div>
             </div>
@@ -724,7 +893,7 @@ export function QuoteBuilder({
                   onChange={(e) =>
                     setFormData((prev) => ({
                       ...prev,
-                      incoterm: e.target.value as QuoteFormData["incoterm"],
+                      incoterm: e.target.value as IncotermOption,
                     }))
                   }
                   aria-label="Requested Incoterm"

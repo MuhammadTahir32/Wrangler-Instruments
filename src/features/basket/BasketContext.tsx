@@ -34,7 +34,11 @@ export interface BasketContextValue {
   clearBasket: () => void;
 }
 
-const BasketContext = createContext<BasketContextValue | null>(null);
+export const BasketContext = createContext<BasketContextValue | null>(null);
+
+export function useOptionalBasket(): BasketContextValue | null {
+  return useContext(BasketContext);
+}
 
 export interface BasketProviderProps {
   children: React.ReactNode;
