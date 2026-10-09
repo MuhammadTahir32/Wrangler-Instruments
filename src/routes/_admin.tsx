@@ -12,6 +12,7 @@ import {
   AdminShell,
   AdminProductsListPage,
   AdminProductEditorPage,
+  AdminCategoriesPage,
 } from "@/features/admin";
 import { useAdminAuth } from "@/features/admin/auth/admin-auth-store";
 import {
@@ -58,6 +59,12 @@ export const adminProductsRoute = createRoute({
     id: typeof search.id === "string" ? search.id : undefined,
   }),
   component: AdminProductsRouteComponent,
+});
+
+export const adminCategoriesRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "categories",
+  component: AdminCategoriesPage,
 });
 
 function AdminProductsRouteComponent(): React.JSX.Element {

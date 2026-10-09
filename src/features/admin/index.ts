@@ -138,3 +138,30 @@ export {
   AdminProductEditorPage,
   type AdminProductEditorPageProps,
 } from "./products/AdminProductEditorPage";
+
+// Categories & Facets Module (P6-04)
+export {
+  useAdminCategoriesStore,
+  loadCategoriesFromStorage,
+  saveCategoriesToStorage,
+  loadFacetsFromStorage,
+  saveFacetsToStorage,
+  createInitialCategories,
+  createInitialFacets,
+  type AdminCategory,
+  type FacetDefinition,
+  type UseAdminCategoriesReturn,
+} from "./categories/admin-categories-store";
+export { AdminCategoriesPage } from "./categories/AdminCategoriesPage";
+export {
+  CategoryTreePanel,
+  type CategoryTreePanelProps,
+} from "./categories/CategoryTreePanel";
+export {
+  CategoryEditorModal,
+  type CategoryEditorModalProps,
+} from "./categories/CategoryEditorModal";
+export {
+  FacetMatrixPanel,
+  type FacetMatrixPanelProps,
+} from "./categories/FacetMatrixPanel";
