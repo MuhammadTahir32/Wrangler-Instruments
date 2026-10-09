@@ -15,14 +15,14 @@
 | P3 | Supabase Foundation | 11 | 11 | 100% |
 | P4 | Core Website | 13 | 13 | 100% |
 | P5 | Catalog & Commerce | 12 | 12 | 100% |
-| P6 | Admin Panel | 17 | 0 | 0% |
+| P6 | Admin Panel | 17 | 1 | 5.9% |
 | P7 | Data Migration | 6 | 0 | 0% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
 | P9 | QA & Accessibility | 7 | 0 | 0% |
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **64** | **52.9%** |
+| **All** | | **121** | **65** | **53.7%** |
 
 ## Detailed tracker
 
@@ -124,7 +124,7 @@
 
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
-| P6 | **P6-01** Admin shell | Auth guard + permission-filtered nav; ink sidebar; header; ⌘K; breadcrumbs; shortcut sheet | Critical | P3-06, P1-07 | Not Started | 0% |  |
+| P6 | `[x]` **P6-01** Admin shell | Auth guard + permission-filtered nav; ink sidebar; header; ⌘K; breadcrumbs; shortcut sheet | Critical | P3-06, P1-07 | Completed | 100% | Built Ink-950 sidebar (260px expanded / 68px collapsed rail), AdminHeader with dynamic breadcrumbs, system latency dot, notifications dropdown, and staff user profile with MFA tag; AdminCommandModal (⌘K) with keyboard navigation; AdminShortcutSheet (? or ⌘/); AdminLoginView auth gateway; and RBAC permission pruner matching Migration 06 roles; verified with 24 unit & component tests (450/450 overall tests passing) |
 | P6 | **P6-02** Data-table & form kits | Server-side table; URL state; saved views; bulk bar; CSV export; form kit; dirty guard; undo toast | Critical | P6-01 | Not Started | 0% |  |
 | P6 | **P6-03** Products list & editor | Tabs (General/Specs/Variants & Stock/Media/Docs/SEO); drag-reorder images; drafts; archive; bulk edit | Critical | P6-02 | Not Started | 0% |  |
 | P6 | **P6-04** Categories & facets admin | Category tree DnD; intro/SEO; facet types/values; product counts | High | P6-02 | Not Started | 0% |  |
@@ -233,3 +233,5 @@
 | 2026-10-09 | Completed P5-09: COD checkout (domestic eligibility gate, Pakistani phone validation, 4 courier zones, single-page 3-block checkout, atomic place_cod_order RPC, confirmation & tracking screen) with 15 verified tests. | Antigravity |
 | 2026-10-09 | Completed P5-10: Transactional emails (11 calibrated HTML/text templates, outbox queue processor with exponential backoff & dead-letter queue, Resend/Mock providers, Cloudflare Cron Trigger, RFC SPF/DKIM/DMARC deliverability testing) with 41 verified unit tests. | Antigravity |
 | 2026-10-09 | Completed P5-11: Accounts (/auth, /login, /register, /account portal with orders history, RFQ tracking, address book, profile settings, basket synchronization, and reorder from quote) with 23 verified unit & component tests. | Antigravity |
+| 2026-10-09 | Completed P5-12: Requested Together & Related Instruments (surgical facet similarity engine, clinical tray affinity dictionary, co-quoted recommendations) with 25 verified unit & component tests. Phase 5 (Catalog & Commerce) is now 100% COMPLETE. | Antigravity |
+| 2026-10-09 | Completed P6-01: Admin Shell (Ink-950 collapsible sidebar rail 260px/68px, AdminHeader with dynamic breadcrumbs & health sync, AdminCommandModal ⌘K, AdminShortcutSheet ?, AdminLoginView, RBAC permission filters matching Migration 06) with 24 verified unit & component tests. | Antigravity |

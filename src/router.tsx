@@ -76,7 +76,7 @@ import {
   orderConfirmationRoute,
   orderStatusRoute,
 } from "./routes/_site/checkout";
-import { adminRoute } from "./routes/_admin";
+import { adminRoute, adminIndexRoute, adminDashboardRoute } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute, loginRoute, registerRoute } from "./routes/_auth";
 
@@ -142,7 +142,7 @@ const routeTree = rootRoute.addChildren([
     orderConfirmationRoute,
     orderStatusRoute,
   ]),
-  adminRoute,
+  adminRoute.addChildren([adminIndexRoute, adminDashboardRoute]),
   accountRoute,
   authRoute,
   loginRoute,

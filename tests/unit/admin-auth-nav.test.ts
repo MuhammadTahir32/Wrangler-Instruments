@@ -1,0 +1,152 @@
+/**
+ * Admin Authentication & Navigation RBAC Unit Tests
+ * Wrangler Surgical Instruments · P6-01
+ * Matches Migration 20261007000006_auth_roles_permissions.sql
+ * Strict TypeScript: Zero `any` policy
+ */
+
+import { describe, it, expect } from "vitest";
+import {
+  checkStaffPermission,
+  ROLE_PERMISSIONS_MAP,
+  ROLE_TITLES,
+  DEFAULT_ADMIN_STAFF,
+  type StaffMemberProfile,
+  type StaffRoleName,
+} from "@/features/admin/auth/admin-auth-store";
+import {
+  ADMIN_NAV_SECTIONS,
+  filterAdminNavSections,
+} from "@/features/admin/navigation/admin-nav-config";
+
+describe("Admin RBAC & Auth Store (P6-01)", () => {
+  describe("ROLE_PERMISSIONS_MAP & Titles", () => {
+    it("defines all 6 institutional staff roles matching Migration 06", () => {
+      const roles: StaffRoleName[] = [
+        "owner",
+        "admin",
+        "sales",
+        "catalog_manager",
+        "content_editor",
+        "viewer",
+      ];
+
+      for (const role of roles) {
+        expect(ROLE_PERMISSIONS_MAP[role]).toBeDefined();
+        expect(Array.isArray(ROLE_PERMISSIONS_MAP[role])).toBe(true);
+        expect(ROLE_TITLES[role]).toBeDefined();
+        expect(ROLE_TITLES[role].length).toBeGreaterThan(0);
+      }
+    });
+
+    it("gives owner wildcard permission", () => {
+      expect(ROLE_PERMISSIONS_MAP.owner).toEqual(["*"]);
+    });
+
+    it("restricts sales role from modifying system settings or managing staff", () => {
+      const salesPerms = ROLE_PERMISSIONS_MAP.sales;
+      expect(salesPerms).toContain("quotes.read");
+      expect(salesPerms).toContain("quotes.price");
+      expect(salesPerms).toContain("orders.read");
+      expect(salesPerms).not.toContain("settings.write");
+      expect(salesPerms).not.toContain("staff.write");
+    });
+
+    it("restricts viewer role to read-only capabilities", () => {
+      const viewerPerms = ROLE_PERMISSIONS_MAP.viewer;
+      expect(viewerPerms).toContain("orders.read");
+      expect(viewerPerms).toContain("quotes.read");
+      expect(viewerPerms).toContain("catalog.read");
+      expect(viewerPerms.some((p) => p.endsWith(".write"))).toBe(false);
+      expect(viewerPerms.some((p) => p.endsWith(".adjust"))).toBe(false);
+    });
+  });
+
+  describe("checkStaffPermission()", () => {
+    it("returns true for any permission when staff has owner role", () => {
+      expect(checkStaffPermission(DEFAULT_ADMIN_STAFF, "any.arbitrary.permission")).toBe(true);
+      expect(checkStaffPermission(DEFAULT_ADMIN_STAFF, "settings.destructive.wipe")).toBe(true);
+    });
+
+    it("returns false when staff is null or inactive", () => {
+      expect(checkStaffPermission(null, "quotes.read")).toBe(false);
+
+      const inactiveStaff: StaffMemberProfile = {
+        ...DEFAULT_ADMIN_STAFF,
+        isActive: false,
+      };
+      expect(checkStaffPermission(inactiveStaff, "quotes.read")).toBe(false);
+    });
+
+    it("checks explicit permissions for non-owner roles", () => {
+      const salesStaff: StaffMemberProfile = {
+        id: "staff-sales-10",
+        email: "sales@wranglersurgical.com",
+        fullName: "Tariq Mahmood",
+        role: "sales",
+        roleTitle: ROLE_TITLES.sales,
+        permissions: ROLE_PERMISSIONS_MAP.sales,
+        isActive: true,
+        mfaEnforced: false,
+      };
+
+      expect(checkStaffPermission(salesStaff, "quotes.read")).toBe(true);
+      expect(checkStaffPermission(salesStaff, "quotes.price")).toBe(true);
+      expect(checkStaffPermission(salesStaff, "orders.transition")).toBe(true);
+      expect(checkStaffPermission(salesStaff, "settings.read")).toBe(false);
+      expect(checkStaffPermission(salesStaff, "staff.write")).toBe(false);
+    });
+  });
+
+  describe("filterAdminNavSections()", () => {
+    it("returns all navigation sections and items for owner", () => {
+      const filtered = filterAdminNavSections(ADMIN_NAV_SECTIONS, DEFAULT_ADMIN_STAFF);
+      expect(filtered.length).toBe(ADMIN_NAV_SECTIONS.length);
+
+      const totalItemsOriginal = ADMIN_NAV_SECTIONS.reduce((sum, s) => sum + s.items.length, 0);
+      const totalItemsFiltered = filtered.reduce((sum, s) => sum + s.items.length, 0);
+      expect(totalItemsFiltered).toBe(totalItemsOriginal);
+    });
+
+    it("filters out settings and team sections for viewer or sales staff", () => {
+      const viewerStaff: StaffMemberProfile = {
+        id: "staff-view-01",
+        email: "auditor@wranglersurgical.com",
+        fullName: "External Quality Auditor",
+        role: "viewer",
+        roleTitle: ROLE_TITLES.viewer,
+        permissions: ROLE_PERMISSIONS_MAP.viewer,
+        isActive: true,
+        mfaEnforced: false,
+      };
+
+      const filtered = filterAdminNavSections(ADMIN_NAV_SECTIONS, viewerStaff);
+      
+      // Viewer does NOT have settings.read or staff.read
+      const allItemHrefs = filtered.flatMap((s) => s.items.map((i) => i.href));
+      expect(allItemHrefs).toContain("/admin/quotes");
+      expect(allItemHrefs).toContain("/admin/orders");
+      expect(allItemHrefs).toContain("/admin/products");
+      expect(allItemHrefs).not.toContain("/admin/settings");
+      expect(allItemHrefs).not.toContain("/admin/team");
+    });
+
+    it("filters out empty sections if all items in section require missing permissions", () => {
+      const customStaff: StaffMemberProfile = {
+        id: "staff-custom-01",
+        email: "minimal@wranglersurgical.com",
+        fullName: "Minimal Staff",
+        role: "content_editor",
+        roleTitle: ROLE_TITLES.content_editor,
+        permissions: ["content.read"],
+        isActive: true,
+        mfaEnforced: false,
+      };
+
+      const filtered = filterAdminNavSections(ADMIN_NAV_SECTIONS, customStaff);
+      // Sections with only orders or quotes should be pruned
+      const sectionIds = filtered.map((s) => s.id);
+      expect(sectionIds).not.toContain("commerce");
+    });
+  });
+});
