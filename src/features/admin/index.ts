@@ -308,3 +308,26 @@ export {
   type UpdateStaffInput,
   type UseAdminTeamStoreReturn,
 } from "./team";
+
+// Dashboard Module (P6-11)
+export {
+  AdminDashboardPage,
+  SparklineKpiCard,
+  TrendChartWidget,
+  DestinationHubsWidget,
+  MostRequestedLeaderboard,
+  OperationalAlertDesk,
+  RecentActivityFeed,
+  useAdminDashboardStore,
+  generateTrendSeries,
+  ADMIN_DASHBOARD_STORAGE_KEY,
+  type DashboardDateRange,
+  type DashboardKpi,
+  type TrendDataPoint,
+  type DestinationHub,
+  type TopRequestedInstrument,
+  type OperationalAlert,
+  type DashboardActivityItem,
+  type DashboardState,
+} from "./dashboard";
+
