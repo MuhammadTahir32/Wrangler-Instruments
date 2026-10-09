@@ -15,14 +15,14 @@
 | P3 | Supabase Foundation | 11 | 11 | 100% |
 | P4 | Core Website | 13 | 13 | 100% |
 | P5 | Catalog & Commerce | 12 | 12 | 100% |
-| P6 | Admin Panel | 17 | 8 | 47.1% |
+| P6 | Admin Panel | 17 | 9 | 52.9% |
 | P7 | Data Migration | 6 | 0 | 0% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
 | P9 | QA & Accessibility | 7 | 0 | 0% |
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **72** | **59.5%** |
+| **All** | | **121** | **73** | **60.3%** |
 
 ## Detailed tracker
 
@@ -130,7 +130,7 @@
 | P6 | `[x]` **P6-04** Categories & facets admin | Category tree DnD; intro/SEO; facet types/values; product counts | High | P6-02 | Completed | 100% | Built AdminCategoriesPage with 4-column mega-menu tree panel, DnD & keyboard reordering, dynamic SKU count badges, CategoryEditorModal (clinical copy, indications, metallurgy, autoclave, live SERP preview), FacetMatrixPanel (11 clinical facet dictionaries with active product counts and safe deletion safeguards), and local persistence; verified with 11 unit & component tests (489/489 overall tests passing) |
 | P6 | `[x]` **P6-07** Quotes pipeline & editor | Table + kanban; SLA badges; line pricing; terms; thread; internal notes; assignment | Critical | P6-02, P3-10 | Completed | 100% | Built international quotes & RFQ management matching HIFI-ADMIN-SPEC.md §7: AdminQuotesListPage with Kanban (5 stages) vs 40px compact table toggle, 4 KPI pipeline cards (Total, Active Value, Under 24h SLA, In Production), 24h SLA countdown urgency tags, currency/stage/specialist facets, and RFC-4180 CSV export; AdminQuoteDetailPage with interactive wholesale line-item pricing calculator (base costs, laser etch surcharges, quoted FOB unit prices across USD/EUR/GBP), commercial Incoterms 2020 editor, buyer communications thread with direct WhatsApp bridge, staff assignment, and factory engineering notes ledger; ProformaInvoiceModal with official Sialkot Chamber credentials, NTN/STRN, ISO 13485 seal, line-item matrix, and Habib Metropolitan Bank foreign currency wire instructions; verified with 28 unit & component tests (557/557 overall tests passing) |
 | P6 | `[x]` **P6-08** Certificates admin | CRUD; file upload; validity; expiry alerts; product links | High | P6-02 | Completed | 100% | Built regulatory compliance registry (/admin/certificates) matching HIFI-ADMIN-SPEC.md §4 & §8: AdminCertificatesPage with 4 KPI cards (Total QA Certificates, In Full Compliance, Surveillance Alerts, Covered SKUs), 40px compact density table with tabular dates, region badges, and download links; reactive store with dynamic 90-day surveillance audit & expiry calculation (>90d active, <=90d expiring soon/amber, <0d expired/rose); CertificateEditorModal for full CRUD; delete confirmation safeguard; RFC-4180 CSV export; pre-seeded with 6 authentic credentials (ISO 13485:2016, EU MDR 2017/745, US FDA 21 CFR 878.4800, UKCA 2002, ISO 14001:2015, SCCI); verified with 19 unit & component tests (576/576 overall tests passing) |
-| P6 | **P6-09** Settings | Company info; delivery zones & fees; COD rules; quote SLA; email templates; SEO defaults | High | P6-02 | Not Started | 0% |  |
+| P6 | `[x]` **P6-09** Settings | Company info; delivery zones & fees; COD rules; quote SLA; email templates; SEO defaults | High | P6-02 | Completed | 100% | Built master store settings console (/admin/settings) matching HIFI-ADMIN-SPEC.md §2 & §5: AdminSettingsPage with 6 domain panels (Company & Plant, COD & Domestic, Delivery Zones & Courier Matrix, Quotes & SLA Timers, Transactional Email Subsystem, and SEO & Domains); reactive store with localStorage persistence and multi-instance listener sync; draft tracker with dirty indicator and floating save bar; reset to factory defaults safeguard modal; verified with 19 unit & component tests (595/595 overall tests passing) |
 | P6 | **P6-10** Team & roles | Invite staff; role assignment; permission matrix view; MFA status | High | P6-01, P3-06 | Not Started | 0% |  |
 | P6 | **P6-11** Dashboard | KPI cards + sparklines; trend chart; most-requested; quotes by country; low-stock & cert alerts; activity; date range | High | P6-06, P6-07 | Not Started | 0% | Shell + KPIs MVP; charts NOW |
 | P6 | **P6-12** Inventory module | Levels; reorder points; adjustments + ledger; low-stock queue | Medium | P6-03 | Not Started | 0% | NOW |
@@ -240,3 +240,4 @@
 | 2026-10-09 | Completed P6-06: Orders admin (AdminOrdersListPage with 40px compact density table, domestic courier tracking, payment/delivery status pills, bulk state progression dock, and CSV export; AdminOrderDetailPage with line-item breakdown, courier dispatch modal, payment verification modal, and customer communications audit trail) with 21 verified unit & component tests. | Antigravity |
 | 2026-10-09 | Completed P6-07: Quotes pipeline & editor (AdminQuotesListPage with Kanban vs 40px table toggle, 4 KPI cards, 24h SLA urgency tags; AdminQuoteDetailPage with wholesale pricing engine across USD/EUR/GBP, Incoterms 2020 editor, WhatsApp bridge, internal engineering notes; ProformaInvoiceModal with official Sialkot Chamber credentials and bank wire instructions) with 28 verified unit & component tests. | Antigravity |
 | 2026-10-09 | Completed P6-08: Certificates admin (AdminCertificatesPage with 4 KPI cards, 40px compact density table, region & expiry facets, direct download links; dynamic 90-day surveillance audit & expiry engine; CertificateEditorModal for full CRUD; delete safeguard modal; RFC-4180 CSV export; pre-seeded with 6 authentic credentials) with 19 verified unit & component tests. | Antigravity |
+| 2026-10-09 | Completed P6-09: Settings (AdminSettingsPage with 6 domain panels: Company & Plant, COD & Domestic, Delivery Zones & Courier Matrix, Quotes & SLA Timers, Transactional Email Subsystem, and SEO & Domains; reactive store with localStorage persistence and multi-instance listener sync; draft tracker with dirty indicator and floating save bar; reset to factory defaults safeguard modal) with 19 verified unit & component tests. | Antigravity |

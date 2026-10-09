@@ -270,3 +270,22 @@ export {
   CertificateEditorModal,
   type CertificateEditorModalProps,
 } from "./certificates/CertificateEditorModal";
+
+// Store Settings & Governance Module (P6-09)
+export {
+  AdminSettingsPage,
+  useAdminSettingsStore,
+  createInitialAdminSettings,
+  loadAdminSettingsFromStorage,
+  saveAdminSettingsToStorage,
+  ADMIN_SETTINGS_STORAGE_KEY,
+  type AdminStoreSettings,
+  type CompanySettings,
+  type CodRulesSettings,
+  type DeliveryZoneSetting,
+  type QuoteSlaSettings,
+  type EmailConfigSettings,
+  type SeoDefaultsSettings,
+  type UseAdminSettingsStoreReturn,
+  type SettingsTabId,
+} from "./settings";
