@@ -165,3 +165,27 @@ export {
   FacetMatrixPanel,
   type FacetMatrixPanelProps,
 } from "./categories/FacetMatrixPanel";
+
+// Media Library Module (P6-05)
+export {
+  useAdminMediaStore,
+  loadMediaFromStorage,
+  saveMediaToStorage,
+  createInitialMediaAssets,
+  formatBytes,
+  type MediaAsset,
+  type MediaAssetType,
+  type MediaMetrics,
+  type DeleteResult,
+  type UseAdminMediaStoreReturn,
+} from "./media/admin-media-store";
+export { AdminMediaPage } from "./media/AdminMediaPage";
+export { MediaCard, type MediaCardProps } from "./media/MediaCard";
+export {
+  MediaUploadDropzone,
+  type MediaUploadDropzoneProps,
+} from "./media/MediaUploadDropzone";
+export {
+  MediaDetailDrawer,
+  type MediaDetailDrawerProps,
+} from "./media/MediaDetailDrawer";

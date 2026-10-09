@@ -10,7 +10,6 @@ import {
   createInitialCategories,
   createInitialFacets,
   ADMIN_CATEGORIES_STORAGE_KEY,
-  ADMIN_FACETS_STORAGE_KEY,
 } from "@/features/admin/categories/admin-categories-store";
 
 describe("Admin Categories & Facets Store (P6-04)", () => {

@@ -13,6 +13,7 @@ import {
   AdminProductsListPage,
   AdminProductEditorPage,
   AdminCategoriesPage,
+  AdminMediaPage,
 } from "@/features/admin";
 import { useAdminAuth } from "@/features/admin/auth/admin-auth-store";
 import {
@@ -65,6 +66,12 @@ export const adminCategoriesRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: "categories",
   component: AdminCategoriesPage,
+});
+
+export const adminMediaRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "media",
+  component: AdminMediaPage,
 });
 
 function AdminProductsRouteComponent(): React.JSX.Element {
