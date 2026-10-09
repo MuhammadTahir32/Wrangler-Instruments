@@ -20,6 +20,7 @@ import {
   AdminQuoteDetailPage,
   AdminCertificatesPage,
   AdminSettingsPage,
+  AdminTeamPage,
 } from "@/features/admin";
 import { useAdminAuth } from "@/features/admin/auth/admin-auth-store";
 import {
@@ -108,6 +109,12 @@ export const adminSettingsRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: "settings",
   component: AdminSettingsPage,
+});
+
+export const adminTeamRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "team",
+  component: AdminTeamPage,
 });
 
 function AdminProductsRouteComponent(): React.JSX.Element {

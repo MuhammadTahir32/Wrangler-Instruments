@@ -289,3 +289,22 @@ export {
   type UseAdminSettingsStoreReturn,
   type SettingsTabId,
 } from "./settings";
+
+// Team & Roles Module (P6-10)
+export {
+  AdminTeamPage,
+  useAdminTeamStore,
+  createInitialTeamState,
+  loadTeamStateFromStorage,
+  saveTeamStateToStorage,
+  ADMIN_TEAM_STORAGE_KEY,
+  PermissionMatrixView,
+  InviteStaffModal,
+  EditStaffModal,
+  type TeamStaffMember,
+  type TeamStaffInvitation,
+  type TeamState,
+  type InviteStaffInput,
+  type UpdateStaffInput,
+  type UseAdminTeamStoreReturn,
+} from "./team";
