@@ -15,14 +15,14 @@
 | P3 | Supabase Foundation | 11 | 11 | 100% |
 | P4 | Core Website | 13 | 13 | 100% |
 | P5 | Catalog & Commerce | 12 | 12 | 100% |
-| P6 | Admin Panel | 17 | 5 | 29.4% |
+| P6 | Admin Panel | 17 | 6 | 35.3% |
 | P7 | Data Migration | 6 | 0 | 0% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
 | P9 | QA & Accessibility | 7 | 0 | 0% |
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **69** | **57.0%** |
+| **All** | | **121** | **70** | **57.9%** |
 
 ## Detailed tracker
 
@@ -128,8 +128,7 @@
 | P6 | `[x]` **P6-02** Data-table & form kits | Server-side table; URL state; saved views; bulk bar; CSV export; form kit; dirty guard; undo toast | Critical | P6-01 | Completed | 100% | Built TanStack Table with 40px compact density, sticky headers, zebra contrast, tabular numbers; DataTableToolbar with debounced search, facets, saved views, and column visibility (Columns ⚙️); floating DataTableBulkBar dock with mono counts & actions; useTableUrlState; RFC-4180 CSV export engine; saved-views-store; FormField & FormControls kit; MultiBadgePicker; useDirtyGuard & DirtyGuardModal; and AdminToastProvider with inline Undo actions; verified with 16 unit & component tests (466/466 overall tests passing) |
 | P6 | `[x]` **P6-03** Products list & editor | Tabs (General/Specs/Variants & Stock/Media/Docs/SEO); drag-reorder images; drafts; archive; bulk edit | Critical | P6-02 | Completed | 100% | Built AdminProductsListPage with 40px compact table, status pills (Live/Draft/Archived), category & status facets, saved views, floating bulk dock, and CSV exporter; AdminProductEditorPage with sticky save bar, dirty guard, and 6 dedicated tab dossiers (General, Metallurgy, Variants & Stock, Media Stage with alt-text validation, Compliance & QA, and SEO with Google SERP simulator); seeded with 140 authentic instruments; verified with 12 unit & component tests (478/478 overall tests passing) |
 | P6 | `[x]` **P6-04** Categories & facets admin | Category tree DnD; intro/SEO; facet types/values; product counts | High | P6-02 | Completed | 100% | Built AdminCategoriesPage with 4-column mega-menu tree panel, DnD & keyboard reordering, dynamic SKU count badges, CategoryEditorModal (clinical copy, indications, metallurgy, autoclave, live SERP preview), FacetMatrixPanel (11 clinical facet dictionaries with active product counts and safe deletion safeguards), and local persistence; verified with 11 unit & component tests (489/489 overall tests passing) |
-| P6 | `[x]` **P6-05** Media library | Upload; normalize; alt text enforcement; usage tracking; delete safeguards | High | P6-02, P3-08 | Completed | 100% | Built AdminMediaPage with dual 4:5 visual specimen grid & compact 40px table, MediaUploadDropzone with simulated 4:5 normalization and alt-text enforcement, MediaCard, MediaDetailDrawer with inspection loupe, technical specs, SKU usage links, and destructive delete safeguards with dependency modals; verified with 13 unit & component tests (502/502 overall tests passing) |
-| P6 | **P6-06** Orders & COD panel | List/filters; detail timeline; status transitions; courier/tracking; collected/remitted; notes; print slip | Critical | P6-02, P3-10 | Not Started | 0% |  |
+| P6 | `[x]` **P6-06** Orders & COD panel | List/filters; detail timeline; status transitions; courier/tracking; collected/remitted; notes; print slip | Critical | P6-02, P3-10 | Completed | 100% | Built domestic COD orders management matching HIFI-ADMIN-SPEC.md §6: AdminOrdersListPage with 40px compact table, metrics (Total, In-Transit, Pending Remittance, Settled Metro), status/courier/cash facets, bulk dock, and CSV export; AdminOrderDetailPage with 5-stage milestone stepper, itemized table with PKR pricing, clinic details with direct WhatsApp link, courier consignment editor (Leopard, TCS, Trax, M&P) with auto-tracking URLs, 3-stage cash reconciliation (Pending, Collected by Rider, Remitted to Habib Metro Bank), and staff notes ledger; OrderPackingSlipModal with official A4 dispatch manifest, SKU checklist, simulated barcode, and COD collection callout; verified with 27 unit & component tests (529/529 overall tests passing) |
 | P6 | **P6-07** Quotes pipeline & editor | Table + kanban; SLA badges; line pricing; terms; thread; internal notes; assignment | Critical | P6-02, P3-10 | Not Started | 0% |  |
 | P6 | **P6-08** Certificates admin | CRUD; file upload; validity; expiry alerts; product links | High | P6-02 | Not Started | 0% |  |
 | P6 | **P6-09** Settings | Company info; delivery zones & fees; COD rules; quote SLA; email templates; SEO defaults | High | P6-02 | Not Started | 0% |  |

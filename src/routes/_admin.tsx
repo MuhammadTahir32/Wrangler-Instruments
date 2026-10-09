@@ -14,6 +14,8 @@ import {
   AdminProductEditorPage,
   AdminCategoriesPage,
   AdminMediaPage,
+  AdminOrdersListPage,
+  AdminOrderDetailPage,
 } from "@/features/admin";
 import { useAdminAuth } from "@/features/admin/auth/admin-auth-store";
 import {
@@ -74,12 +76,29 @@ export const adminMediaRoute = createRoute({
   component: AdminMediaPage,
 });
 
+export const adminOrdersRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "orders",
+  validateSearch: (search: Record<string, unknown>): { id?: string } => ({
+    id: typeof search.id === "string" ? search.id : undefined,
+  }),
+  component: AdminOrdersRouteComponent,
+});
+
 function AdminProductsRouteComponent(): React.JSX.Element {
   const search = adminProductsRoute.useSearch();
   if (search.id) {
     return <AdminProductEditorPage productId={search.id} />;
   }
   return <AdminProductsListPage />;
+}
+
+function AdminOrdersRouteComponent(): React.JSX.Element {
+  const search = adminOrdersRoute.useSearch();
+  if (search.id) {
+    return <AdminOrderDetailPage orderId={search.id} />;
+  }
+  return <AdminOrdersListPage />;
 }
 
 function AdminLayout(): React.JSX.Element {

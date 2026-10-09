@@ -189,3 +189,33 @@ export {
   MediaDetailDrawer,
   type MediaDetailDrawerProps,
 } from "./media/MediaDetailDrawer";
+
+// Orders & COD Module (P6-06)
+export {
+  useAdminOrdersStore,
+  loadAdminOrdersFromStorage,
+  saveAdminOrdersToStorage,
+  createInitialAdminOrders,
+  generateCourierTrackingUrl,
+  formatPkr,
+  ORDER_STATUS_CONFIG,
+  COURIER_PARTNER_CONFIG,
+  COD_STATUS_CONFIG,
+  ADMIN_ORDERS_STORAGE_KEY,
+  type AdminOrder,
+  type AdminOrderItem,
+  type AdminOrderStatus,
+  type CourierPartner,
+  type CodPaymentStatus,
+  type StaffAuditNote,
+  type UseAdminOrdersStoreReturn,
+} from "./orders/admin-orders-store";
+export { AdminOrdersListPage } from "./orders/AdminOrdersListPage";
+export {
+  AdminOrderDetailPage,
+  type AdminOrderDetailPageProps,
+} from "./orders/AdminOrderDetailPage";
+export {
+  OrderPackingSlipModal,
+  type OrderPackingSlipModalProps,
+} from "./orders/OrderPackingSlipModal";
