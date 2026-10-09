@@ -8,7 +8,11 @@
 import React from "react";
 import { createRoute, Outlet, Link } from "@tanstack/react-router";
 import { rootRoute } from "./__root";
-import { AdminShell } from "@/features/admin";
+import {
+  AdminShell,
+  AdminProductsListPage,
+  AdminProductEditorPage,
+} from "@/features/admin";
 import { useAdminAuth } from "@/features/admin/auth/admin-auth-store";
 import {
   FileText,
@@ -46,6 +50,23 @@ export const adminDashboardRoute = createRoute({
   path: "dashboard",
   component: AdminOverviewCanvas,
 });
+
+export const adminProductsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "products",
+  validateSearch: (search: Record<string, unknown>): { id?: string } => ({
+    id: typeof search.id === "string" ? search.id : undefined,
+  }),
+  component: AdminProductsRouteComponent,
+});
+
+function AdminProductsRouteComponent(): React.JSX.Element {
+  const search = adminProductsRoute.useSearch();
+  if (search.id) {
+    return <AdminProductEditorPage productId={search.id} />;
+  }
+  return <AdminProductsListPage />;
+}
 
 function AdminLayout(): React.JSX.Element {
   return (

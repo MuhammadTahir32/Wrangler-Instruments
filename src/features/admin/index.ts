@@ -120,3 +120,21 @@ export {
   type UseDirtyGuardOptions,
   type UseDirtyGuardReturn,
 } from "./feedback/useDirtyGuard";
+
+// Products Module (P6-03)
+export {
+  useAdminProductsStore,
+  loadAdminProducts,
+  saveAdminProducts,
+  createInitialAdminProducts,
+  type AdminProduct,
+  type AdminProductStatus,
+  type AdminProductVariant,
+  type AdminProductImage,
+  type UseAdminProductsStoreReturn,
+} from "./products/admin-products-store";
+export { AdminProductsListPage } from "./products/AdminProductsListPage";
+export {
+  AdminProductEditorPage,
+  type AdminProductEditorPageProps,
+} from "./products/AdminProductEditorPage";

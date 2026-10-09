@@ -15,14 +15,14 @@
 | P3 | Supabase Foundation | 11 | 11 | 100% |
 | P4 | Core Website | 13 | 13 | 100% |
 | P5 | Catalog & Commerce | 12 | 12 | 100% |
-| P6 | Admin Panel | 17 | 2 | 11.8% |
+| P6 | Admin Panel | 17 | 3 | 17.6% |
 | P7 | Data Migration | 6 | 0 | 0% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
 | P9 | QA & Accessibility | 7 | 0 | 0% |
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **66** | **54.5%** |
+| **All** | | **121** | **67** | **55.4%** |
 
 ## Detailed tracker
 
@@ -120,12 +120,13 @@
 | P5 | `[x]` **P5-10** Transactional emails | Templates; outbox processor (cron); retries; staff alerts; SPF/DKIM test | High | P5-08, P5-09 | Completed | 100% | Implemented full transactional email subsystem: 11 calibrated templates (quote received, proforma proposal, thread message, order confirmed, order milestones, staff alerts for quote/order/stock/certificate/inquiry), outbox queue processor with exponential backoff & dead-letter failed status, Resend & Mock senders, Cloudflare worker cron trigger in wrangler.jsonc, and RFC 7208/6376/7489 SPF/DKIM/DMARC deliverability verification; verified with 41 unit tests across 3 suites (378/378 overall tests passing) |
 | P5 | `[x]` **P5-12** Requested-together & related | Related by category/facets; co-quoted products query | Low | P5-06 | Completed | 100% | Implemented calibrated surgical facet similarity engine (6 matching dimensions), clinical tray affinity dictionary + procedural category fallback, RequestedTogetherBundle component with interactive inclusion checkboxes, RelatedProductsRail with match badges and DIN rulers, and cross-sell complementary recommendations in BasketDrawer and BasketPage; verified with 25 unit and component tests (426/426 total tests passing) |
 
+
 ### P6 — Admin Panel
 
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
 | P6 | `[x]` **P6-02** Data-table & form kits | Server-side table; URL state; saved views; bulk bar; CSV export; form kit; dirty guard; undo toast | Critical | P6-01 | Completed | 100% | Built TanStack Table with 40px compact density, sticky headers, zebra contrast, tabular numbers; DataTableToolbar with debounced search, facets, saved views, and column visibility (Columns ⚙️); floating DataTableBulkBar dock with mono counts & actions; useTableUrlState; RFC-4180 CSV export engine; saved-views-store; FormField & FormControls kit; MultiBadgePicker; useDirtyGuard & DirtyGuardModal; and AdminToastProvider with inline Undo actions; verified with 16 unit & component tests (466/466 overall tests passing) |
-| P6 | **P6-03** Products list & editor | Tabs (General/Specs/Variants & Stock/Media/Docs/SEO); drag-reorder images; drafts; archive; bulk edit | Critical | P6-02 | Not Started | 0% |  |
+| P6 | `[x]` **P6-03** Products list & editor | Tabs (General/Specs/Variants & Stock/Media/Docs/SEO); drag-reorder images; drafts; archive; bulk edit | Critical | P6-02 | Completed | 100% | Built AdminProductsListPage with 40px compact table, status pills (Live/Draft/Archived), category & status facets, saved views, floating bulk dock, and CSV exporter; AdminProductEditorPage with sticky save bar, dirty guard, and 6 dedicated tab dossiers (General, Metallurgy, Variants & Stock, Media Stage with alt-text validation, Compliance & QA, and SEO with Google SERP simulator); seeded with 140 authentic instruments; verified with 12 unit & component tests (478/478 overall tests passing) |
 | P6 | **P6-04** Categories & facets admin | Category tree DnD; intro/SEO; facet types/values; product counts | High | P6-02 | Not Started | 0% |  |
 | P6 | **P6-05** Media library | Upload; normalize; alt text enforcement; usage tracking; delete safeguards | High | P6-02, P3-08 | Not Started | 0% |  |
 | P6 | **P6-06** Orders & COD panel | List/filters; detail timeline; status transitions; courier/tracking; collected/remitted; notes; print slip | Critical | P6-02, P3-10 | Not Started | 0% |  |
@@ -235,3 +236,4 @@
 | 2026-10-09 | Completed P5-12: Requested Together & Related Instruments (surgical facet similarity engine, clinical tray affinity dictionary, co-quoted recommendations) with 25 verified unit & component tests. Phase 5 (Catalog & Commerce) is now 100% COMPLETE. | Antigravity |
 | 2026-10-09 | Completed P6-01: Admin Shell (Ink-950 collapsible sidebar rail 260px/68px, AdminHeader with dynamic breadcrumbs & health sync, AdminCommandModal ⌘K, AdminShortcutSheet ?, AdminLoginView, RBAC permission filters matching Migration 06) with 24 verified unit & component tests. | Antigravity |
 | 2026-10-09 | Completed P6-02: Data-table & Form Kits (TanStack Table 40px compact density, sticky header, zebra contrast, tabular-nums, floating bulk action dock, URL query sync, saved views store, RFC-4180 CSV export, form field & controls kit, MultiBadgePicker, dirty guard modal & hook, enterprise toast with inline Undo action) with 16 verified unit & component tests. | Antigravity |
+| 2026-10-09 | Completed P6-03: Products List & Editor (AdminProductsListPage with 40px table, status pills, category/status facets, saved views, bulk dock, CSV export; AdminProductEditorPage with sticky save bar, dirty guard, and 6 tab dossiers: General, Metallurgy, Variants & Stock, Media Stage with alt text, Compliance & QA, and SEO with Google SERP preview; 140 seeded instruments) with 12 verified unit & component tests. | Antigravity |
