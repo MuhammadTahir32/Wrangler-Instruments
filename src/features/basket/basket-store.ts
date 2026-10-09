@@ -96,6 +96,20 @@ export function addItemToBasket(
 }
 
 /**
+ * Adds multiple items to the basket in a single operation
+ */
+export function addItemsToBasket(
+  items: BasketItem[],
+  newItems: Array<Omit<BasketItem, "id"> & { id?: string }>,
+): BasketItem[] {
+  let result = items;
+  for (const it of newItems) {
+    result = addItemToBasket(result, it);
+  }
+  return result;
+}
+
+/**
  * Updates item quantity, clamping to minimum 1 or removing if <= 0
  */
 export function updateItemQuantity(

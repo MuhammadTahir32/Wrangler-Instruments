@@ -14,3 +14,6 @@ export * from "./product-detail/ProductGallery";
 export * from "./product-detail/ProductDossier";
 export * from "./product-detail/ProductSpecTabs";
 export * from "./product-detail/StickyMobileActionBar";
+export * from "./recommendations";
+export * from "./components/RequestedTogetherBundle";
+export * from "./components/RelatedProductsRail";

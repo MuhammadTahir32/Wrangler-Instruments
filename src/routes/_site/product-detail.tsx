@@ -10,10 +10,15 @@ import { z } from "zod";
 import { siteRoute } from "../_site";
 import {
   getProductBySlug,
-  getRelatedProducts,
+  getCompleteCatalogItems,
   type ProductDetailView,
 } from "@/lib/catalog";
-import type { CatalogProductView } from "@/types/database";
+import {
+  type CoQuotedBundle,
+  type RelatedProductItem,
+  getCoQuotedBundle,
+  getRelatedProductsByFacets,
+} from "@/features/catalog/recommendations";
 import { buildSeoMeta } from "@/lib/seo";
 import { ProductDetailPage } from "@/features/catalog/product-detail/ProductDetailPage";
 
@@ -27,13 +32,19 @@ export const productDetailRoute = createRoute({
   validateSearch: (search) => productSearchSchema.parse(search),
   loader: async ({
     params,
-  }): Promise<{ product: ProductDetailView; related: CatalogProductView[] }> => {
+  }): Promise<{
+    product: ProductDetailView;
+    related: RelatedProductItem[];
+    bundle: CoQuotedBundle;
+  }> => {
     const product = await getProductBySlug(params.slug);
     if (!product) {
       throw notFound();
     }
-    const related = await getRelatedProducts(product.sku, product.category_slug, 4);
-    return { product, related };
+    const allItems = getCompleteCatalogItems();
+    const related = getRelatedProductsByFacets(product, allItems, 4);
+    const bundle = getCoQuotedBundle(product, allItems);
+    return { product, related, bundle };
   },
   head: ({ loaderData, params }) => {
     const product = loaderData?.product;
@@ -122,13 +133,14 @@ export const productLegacyRedirectRoute = createRoute({
 });
 
 export function ProductDetailRouteComponent(): React.JSX.Element {
-  const { product, related } = useLoaderData({ from: productDetailRoute.id });
+  const { product, related, bundle } = useLoaderData({ from: productDetailRoute.id });
   const search = useSearch({ from: productDetailRoute.id });
 
   return (
     <ProductDetailPage
       product={product}
       relatedProducts={related}
+      bundle={bundle}
       initialVariantSku={search.v}
     />
   );

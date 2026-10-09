@@ -1,17 +1,29 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import type { CatalogProductView } from "@/types/database";
-import type { ProductDetailView, ProductVariantItem } from "@/lib/catalog";
+import {
+  type ProductDetailView,
+  type ProductVariantItem,
+  getCompleteCatalogItems,
+} from "@/lib/catalog";
 import { ProductGallery } from "./ProductGallery";
 import { ProductDossier } from "./ProductDossier";
 import { ProductSpecTabs } from "./ProductSpecTabs";
 import { StickyMobileActionBar } from "./StickyMobileActionBar";
-import { ProductGrid } from "../ProductGrid";
 import { useBasket } from "@/features/basket/BasketContext";
+import {
+  type CoQuotedBundle,
+  type RelatedProductItem,
+  getCoQuotedBundle,
+  getRelatedProductsByFacets,
+} from "../recommendations";
+import { RequestedTogetherBundle } from "../components/RequestedTogetherBundle";
+import { RelatedProductsRail } from "../components/RelatedProductsRail";
 
 export interface ProductDetailPageProps {
   product: ProductDetailView;
-  relatedProducts?: CatalogProductView[];
+  relatedProducts?: CatalogProductView[] | RelatedProductItem[];
+  bundle?: CoQuotedBundle;
   initialVariantSku?: string;
   onAddToQuote?: (variant: ProductVariantItem, quantity: number) => void;
 }
@@ -19,6 +31,7 @@ export interface ProductDetailPageProps {
 export function ProductDetailPage({
   product,
   relatedProducts = [],
+  bundle,
   initialVariantSku,
   onAddToQuote,
 }: ProductDetailPageProps): React.JSX.Element {
@@ -47,6 +60,35 @@ export function ProductDetailPage({
       : undefined) || fallbackVariant;
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariantItem>(initialVariant);
+
+  // Resolve active bundle (props or calculated from catalog index)
+  const activeBundle = useMemo<CoQuotedBundle>(() => {
+    if (bundle) return bundle;
+    const allItems = getCompleteCatalogItems();
+    return getCoQuotedBundle(product, allItems);
+  }, [bundle, product]);
+
+  // Resolve active related instruments with facet similarity metadata
+  const activeRelated = useMemo<RelatedProductItem[]>(() => {
+    if (relatedProducts && relatedProducts.length > 0) {
+      return relatedProducts.map((p) => {
+        if ("similarityScore" in p && Array.isArray((p as RelatedProductItem).matchReasons)) {
+          return p as RelatedProductItem;
+        }
+        return {
+          ...p,
+          similarityScore: p.category_slug === product.category_slug ? 95 : 75,
+          matchReasons: [
+            p.category_slug === product.category_slug
+              ? `Same Surgical Category (${p.category_name})`
+              : "Compatible Surgical Standard",
+          ],
+        };
+      });
+    }
+    const allItems = getCompleteCatalogItems();
+    return getRelatedProductsByFacets(product, allItems, 4);
+  }, [relatedProducts, product]);
 
   // Sync if initialVariantSku changes from URL
   useEffect(() => {
@@ -138,28 +180,19 @@ export function ProductDetailPage({
           <ProductSpecTabs product={product} currentVariant={selectedVariant} />
         </section>
 
-        {/* 3. Related Instruments & Specialties */}
-        {relatedProducts.length > 0 && (
-          <section className="space-y-6 pt-6 border-t border-[var(--color-steel-200)]">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-              <div>
-                <div className="eyebrow text-[var(--color-petrol-700)] text-xs">
-                  RELATED SURGICAL INSTRUMENTS
-                </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-[var(--color-ink-950)]">
-                  Instruments in {product.category_name}
-                </h2>
-              </div>
-              <a
-                href={`/products?category=${encodeURIComponent(product.category_slug)}`}
-                className="text-xs font-mono font-medium text-[var(--color-petrol-700)] hover:text-[var(--color-petrol-900)] transition-colors"
-              >
-                View all {product.category_name} →
-              </a>
-            </div>
+        {/* 3. Frequently Requested Together Affinity Bundle */}
+        {activeBundle && activeBundle.companionItems.length > 0 && (
+          <RequestedTogetherBundle bundle={activeBundle} />
+        )}
 
-            <ProductGrid items={relatedProducts} />
-          </section>
+        {/* 4. Related Calibrated Instruments Rail */}
+        {activeRelated.length > 0 && (
+          <RelatedProductsRail
+            products={activeRelated}
+            title={`Instruments in ${product.category_name}`}
+            viewAllHref={`/products?category=${encodeURIComponent(product.category_slug)}`}
+            viewAllLabel={`View all ${product.category_name} →`}
+          />
         )}
       </div>
 

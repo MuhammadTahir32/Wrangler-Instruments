@@ -142,7 +142,7 @@ function createSyntheticCategoryItem(
 /**
  * Master catalog dataset for client/local fallback
  */
-function getCompleteCatalogItems(): CatalogProductView[] {
+export function getCompleteCatalogItems(): CatalogProductView[] {
   const normalizedSamples = sampleCatalog.map(normalizeCatalogItem);
   const coveredSlugs = new Set(sampleCatalog.map((s) => s.category_slug));
 
@@ -744,7 +744,7 @@ export async function getProductBySlug(slugOrSku: string): Promise<ProductDetail
 }
 
 /**
- * Retrieves related products in the same category or family
+ * Retrieves related products using multi-facet similarity matching
  */
 export async function getRelatedProducts(
   productId: string,
@@ -752,6 +752,14 @@ export async function getRelatedProducts(
   limit = 4
 ): Promise<CatalogProductView[]> {
   const allItems = getCompleteCatalogItems();
+  const target = allItems.find((p) => p.sku === productId || p.id === productId);
+
+  if (target) {
+    const { getRelatedProductsByFacets } = await import("@/features/catalog/recommendations");
+    return getRelatedProductsByFacets(target, allItems, limit);
+  }
+
+  // Fallback if target product not found in index
   const sameCategory = allItems.filter(
     (item) => item.category_slug.toLowerCase() === categorySlug.toLowerCase() && item.sku !== productId
   );

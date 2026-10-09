@@ -11,6 +11,7 @@ import {
   loadBasketFromStorage,
   saveBasketToStorage,
   addItemToBasket,
+  addItemsToBasket,
   updateItemQuantity,
   removeItemFromBasket,
   clearBasket as clearBasketStore,
@@ -27,6 +28,10 @@ export interface BasketContextValue {
   toggleDrawer: () => void;
   addItem: (
     item: Omit<BasketItem, "id"> & { id?: string },
+    openDrawerOnAdd?: boolean,
+  ) => void;
+  addItems: (
+    items: Array<Omit<BasketItem, "id"> & { id?: string }>,
     openDrawerOnAdd?: boolean,
   ) => void;
   updateQuantity: (id: string, quantity: number) => void;
@@ -99,6 +104,19 @@ export function BasketProvider({
     [],
   );
 
+  const addItems = useCallback(
+    (
+      newItems: Array<Omit<BasketItem, "id"> & { id?: string }>,
+      openDrawerOnAdd = true,
+    ) => {
+      setItems((prev) => addItemsToBasket(prev, newItems));
+      if (openDrawerOnAdd) {
+        setIsDrawerOpen(true);
+      }
+    },
+    [],
+  );
+
   const updateQuantity = useCallback((id: string, quantity: number) => {
     setItems((prev) => updateItemQuantity(prev, id, quantity));
   }, []);
@@ -122,6 +140,7 @@ export function BasketProvider({
       closeDrawer,
       toggleDrawer,
       addItem,
+      addItems,
       updateQuantity,
       removeItem,
       clearBasket,
@@ -134,6 +153,7 @@ export function BasketProvider({
       closeDrawer,
       toggleDrawer,
       addItem,
+      addItems,
       updateQuantity,
       removeItem,
       clearBasket,

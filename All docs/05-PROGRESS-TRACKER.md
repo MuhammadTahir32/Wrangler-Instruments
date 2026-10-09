@@ -14,7 +14,7 @@
 | P2 | Architecture & Setup | 8 | 8 | 100% |
 | P3 | Supabase Foundation | 11 | 11 | 100% |
 | P4 | Core Website | 13 | 13 | 100% |
-| P5 | Catalog & Commerce | 12 | 11 | 92% |
+| P5 | Catalog & Commerce | 12 | 12 | 100% |
 | P6 | Admin Panel | 17 | 0 | 0% |
 | P7 | Data Migration | 6 | 0 | 0% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
@@ -22,7 +22,7 @@
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **63** | **52.1%** |
+| **All** | | **121** | **64** | **52.9%** |
 
 ## Detailed tracker
 
@@ -118,9 +118,7 @@
 | P5 | `[x]` **P5-08** Quote builder & status | Form sections; attachments; autosave; submit_quote; confirmation; magic-link status + thread | Critical | P5-07, P3-08 | Completed | 100% | Multi-section guided RFQ dossier form, CAD/PDF blueprint upload dropzone, sessionStorage draft autosave/restore, B2B basket pre-population, quote-client calling submit_quote RPC with local persistence fallback, post-submit magic link, /quote/status/$id portal with 4-step lifecycle stepper, specifications table, factory conversation thread, and PDF/WhatsApp escalation; verified with 17 unit & component tests in QuotePage.test.tsx and quotes.test.ts (322/322 overall tests passing) |
 | P5 | `[x]` **P5-09** COD checkout | Server eligibility gate; PK validation; zone fee; place_cod_order; idempotency; confirmation; tracking link; Turnstile | Critical | P5-07, P3-10 | Completed | 100% | Built domestic Cash on Delivery checkout (/checkout), 4 domestic logistics zones with threshold-based courier fee calculation, Pakistani phone validator (+92 / 03xx), min PKR 1,000 / max PKR 50,000 risk controls, single-page 3-block guided checkout, placeCodOrder Supabase RPC integration with local persistence fallback, /order/confirmation/$number screen with 4-step courier timeline & receipt, and verified with 15 unit/component tests (337/337 overall passing) |
 | P5 | `[x]` **P5-10** Transactional emails | Templates; outbox processor (cron); retries; staff alerts; SPF/DKIM test | High | P5-08, P5-09 | Completed | 100% | Implemented full transactional email subsystem: 11 calibrated templates (quote received, proforma proposal, thread message, order confirmed, order milestones, staff alerts for quote/order/stock/certificate/inquiry), outbox queue processor with exponential backoff & dead-letter failed status, Resend & Mock senders, Cloudflare worker cron trigger in wrangler.jsonc, and RFC 7208/6376/7489 SPF/DKIM/DMARC deliverability verification; verified with 41 unit tests across 3 suites (378/378 overall tests passing) |
-| P5 | `[x]` **P5-11** Accounts | Auth pages; /account (orders, quotes, addresses); basket sync; reorder from quote | Medium | P3-06, P5-07 | Completed | 100% | Implemented customer authentication pages (/auth, /login, /register), unified /account portal (Domestic COD order history with courier tracking, Export RFQ dossier tracker with Incoterms, clinical address book with defaults, institutional profile), automatic guest basket synchronization, and one-click 'reorder from quote' into active basket; verified with 23 unit & component tests across 3 suites (401/401 overall tests passing) |
-| P5 | **P5-12** Requested-together & related | Related by ca
-tegory/facets; co-quoted products query | Low | P5-06 | Not Started | 0% | NOW |
+| P5 | `[x]` **P5-12** Requested-together & related | Related by category/facets; co-quoted products query | Low | P5-06 | Completed | 100% | Implemented calibrated surgical facet similarity engine (6 matching dimensions), clinical tray affinity dictionary + procedural category fallback, RequestedTogetherBundle component with interactive inclusion checkboxes, RelatedProductsRail with match badges and DIN rulers, and cross-sell complementary recommendations in BasketDrawer and BasketPage; verified with 25 unit and component tests (426/426 total tests passing) |
 
 ### P6 — Admin Panel
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   X,
@@ -15,6 +15,11 @@ import {
 import { useBasket } from "./BasketContext";
 import { DEFAULT_CATALOG_SEARCH } from "@/lib/search-params";
 import { COD_FREE_SHIPPING_THRESHOLD_PKR } from "./basket-store";
+import { getCompleteCatalogItems } from "@/lib/catalog";
+import {
+  getComplementarySuggestions,
+  type CoQuotedItem,
+} from "@/features/catalog/recommendations";
 
 export function BasketDrawer(): React.JSX.Element | null {
   const {
@@ -22,12 +27,19 @@ export function BasketDrawer(): React.JSX.Element | null {
     summary,
     isDrawerOpen,
     closeDrawer,
+    addItem,
     updateQuantity,
     removeItem,
     clearBasket,
   } = useBasket();
 
   const drawerRef = useRef<HTMLDivElement>(null);
+
+  const complementarySuggestions = useMemo<CoQuotedItem[]>(() => {
+    if (items.length === 0) return [];
+    const allProducts = getCompleteCatalogItems();
+    return getComplementarySuggestions(items, allProducts, 2);
+  }, [items]);
 
   // Close on Escape key press
   useEffect(() => {
@@ -281,6 +293,96 @@ export function BasketDrawer(): React.JSX.Element | null {
                   </div>
                 );
               })
+            )}
+
+            {/* 3.B Frequently Requested Tray Complements */}
+            {items.length > 0 && complementarySuggestions.length > 0 && (
+              <div
+                data-testid="basket-drawer-complements"
+                className="mt-4 pt-3 border-t border-[var(--color-steel-200)] space-y-2.5"
+              >
+                <div className="flex items-center gap-1.5 text-[10px] font-mono text-[var(--color-petrol-700)] font-semibold uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5 text-[var(--color-petrol-600)]" />
+                  <span>Frequently Requested Together</span>
+                </div>
+
+                <div className="space-y-2">
+                  {complementarySuggestions.map((suggestion) => (
+                    <div
+                      key={suggestion.sku}
+                      data-testid={`complementary-item-${suggestion.sku}`}
+                      className="p-2.5 rounded-xs border border-[var(--color-steel-200)] bg-[var(--color-steel-50)]/60 flex items-center justify-between gap-2.5 hover:border-[var(--color-steel-300)] transition-colors"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-8 h-8 rounded-xs bg-white border border-[var(--color-steel-200)] flex items-center justify-center shrink-0 overflow-hidden">
+                          {suggestion.primary_image_url ? (
+                            <img
+                              src={suggestion.primary_image_url}
+                              alt={suggestion.name}
+                              className="w-full h-full object-contain p-0.5"
+                            />
+                          ) : (
+                            <span className="text-[8px] font-mono text-[var(--color-steel-400)]">
+                              {suggestion.sku.split("-")[1] || "WS"}
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <Link
+                            to="/products/$slug"
+                            params={{ slug: suggestion.slug }}
+                            onClick={closeDrawer}
+                            className="block text-[11px] font-medium text-[var(--color-ink-950)] hover:text-[var(--color-petrol-700)] truncate transition-colors leading-tight"
+                          >
+                            {suggestion.name}
+                          </Link>
+                          <div className="flex items-center gap-1.5 text-[10px] font-mono text-[var(--color-steel-500)] mt-0.5">
+                            <span>{suggestion.sku}</span>
+                            <span>·</span>
+                            <span className="text-[var(--color-ink-950)] font-semibold">
+                              {suggestion.price_pkr != null
+                                ? `PKR ${suggestion.price_pkr.toLocaleString()}`
+                                : "Wholesale RFQ"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          addItem(
+                            {
+                              sku: suggestion.sku,
+                              slug: suggestion.slug,
+                              name: suggestion.name,
+                              category_name: suggestion.category_name,
+                              category_slug: suggestion.category_slug,
+                              clinical_grade: suggestion.clinical_grade,
+                              primary_image_url: suggestion.primary_image_url,
+                              length_mm: suggestion.length_mm || 140,
+                              quantity: suggestion.moq || 1,
+                              moq: suggestion.moq || 1,
+                              pack_size: suggestion.pack_size || 1,
+                              price_pkr: suggestion.price_pkr,
+                              price_usd: suggestion.price_usd,
+                              is_cod_eligible: suggestion.is_cod_eligible,
+                              is_quote_only: suggestion.is_quote_only,
+                              selected_size_label: suggestion.selected_size_label,
+                            },
+                            false,
+                          )
+                        }
+                        aria-label={`Add complementary ${suggestion.name} to basket`}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-xs text-[10px] font-mono font-semibold bg-white border border-[var(--color-petrol-600)] text-[var(--color-petrol-700)] hover:bg-[var(--color-petrol-50)] transition-colors shrink-0 cursor-pointer shadow-2xs"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Add</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
 
