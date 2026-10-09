@@ -249,3 +249,24 @@ export {
   ProformaInvoiceModal,
   type ProformaInvoiceModalProps,
 } from "./quotes/ProformaInvoiceModal";
+
+// Certificates & QA Matrix Module (P6-08)
+export {
+  useAdminCertificatesStore,
+  loadAdminCertificatesFromStorage,
+  saveAdminCertificatesToStorage,
+  createInitialAdminCertificates,
+  calculateCertificateExpiry,
+  REGION_CONFIG,
+  ADMIN_CERTIFICATES_STORAGE_KEY,
+  type AdminCertificate,
+  type CertificateRegion,
+  type CertificateExpiryStatus,
+  type ExpiryCalculation,
+  type UseAdminCertificatesStoreReturn,
+} from "./certificates/admin-certificates-store";
+export { AdminCertificatesPage } from "./certificates/AdminCertificatesPage";
+export {
+  CertificateEditorModal,
+  type CertificateEditorModalProps,
+} from "./certificates/CertificateEditorModal";

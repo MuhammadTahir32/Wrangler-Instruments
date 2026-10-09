@@ -85,6 +85,7 @@ import {
   adminMediaRoute,
   adminOrdersRoute,
   adminQuotesRoute,
+  adminCertificatesRoute,
 } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute, loginRoute, registerRoute } from "./routes/_auth";
@@ -159,6 +160,7 @@ const routeTree = rootRoute.addChildren([
     adminMediaRoute,
     adminOrdersRoute,
     adminQuotesRoute,
+    adminCertificatesRoute,
   ]),
   accountRoute,
   authRoute,

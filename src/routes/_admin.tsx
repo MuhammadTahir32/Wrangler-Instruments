@@ -18,6 +18,7 @@ import {
   AdminOrderDetailPage,
   AdminQuotesListPage,
   AdminQuoteDetailPage,
+  AdminCertificatesPage,
 } from "@/features/admin";
 import { useAdminAuth } from "@/features/admin/auth/admin-auth-store";
 import {
@@ -94,6 +95,12 @@ export const adminQuotesRoute = createRoute({
     id: typeof search.id === "string" ? search.id : undefined,
   }),
   component: AdminQuotesRouteComponent,
+});
+
+export const adminCertificatesRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "certificates",
+  component: AdminCertificatesPage,
 });
 
 function AdminProductsRouteComponent(): React.JSX.Element {
