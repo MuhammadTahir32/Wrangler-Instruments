@@ -1,6 +1,6 @@
 /**
  * Admin Feature Module Barrel Export
- * Wrangler Surgical Instruments · P6-01
+ * Wrangler Surgical Instruments · P6-01 & P6-02
  * Strict TypeScript: Zero `any` policy
  */
 
@@ -43,3 +43,80 @@ export {
   type AdminShortcutSheetProps,
 } from "./components/AdminShortcutSheet";
 export { AdminLoginView } from "./components/AdminLoginView";
+
+// Table Suite (P6-02)
+export { DataTable, type DataTableProps } from "./table/DataTable";
+export {
+  DataTablePagination,
+  type DataTablePaginationProps,
+} from "./table/DataTablePagination";
+export {
+  DataTableToolbar,
+  type DataTableToolbarProps,
+  type DataTableFacet,
+} from "./table/DataTableToolbar";
+export {
+  DataTableBulkBar,
+  type DataTableBulkBarProps,
+  type BulkBarAction,
+} from "./table/DataTableBulkBar";
+export {
+  useTableUrlState,
+  parseSortingFromParam,
+  formatSortingToParam,
+  type TableUrlStateOptions,
+  type UseTableUrlStateReturn,
+} from "./table/useTableUrlState";
+export {
+  useSavedViews,
+  loadSavedViewsFromStorage,
+  saveViewsToStorage,
+  DEFAULT_SYSTEM_VIEW,
+  type SavedView,
+  type SavedViewFilterState,
+  type UseSavedViewsReturn,
+} from "./table/saved-views-store";
+export {
+  escapeCsvField,
+  serializeToCsv,
+  downloadCsv,
+  type CsvColumn,
+} from "./table/csv-export";
+
+// Form Kit Suite (P6-02)
+export { FormField, type FormFieldProps } from "./forms/FormField";
+export {
+  AdminInput,
+  AdminSelect,
+  AdminTextarea,
+  AdminToggle,
+  type AdminInputProps,
+  type AdminSelectProps,
+  type AdminSelectOption,
+  type AdminTextareaProps,
+  type AdminToggleProps,
+} from "./forms/FormControls";
+export {
+  MultiBadgePicker,
+  type MultiBadgePickerProps,
+} from "./forms/MultiBadgePicker";
+
+// Feedback & Guards (P6-02)
+export {
+  AdminToastProvider,
+  useAdminToast,
+  useOptionalAdminToast,
+  type ToastType,
+  type ToastItem,
+  type AdminToastContextValue,
+  type AdminToastProviderProps,
+} from "./feedback/AdminToastContext";
+export {
+  DirtyGuardModal,
+  type DirtyGuardModalProps,
+} from "./feedback/DirtyGuardModal";
+export {
+  useDirtyGuard,
+  type UseDirtyGuardOptions,
+  type UseDirtyGuardReturn,
+} from "./feedback/useDirtyGuard";
