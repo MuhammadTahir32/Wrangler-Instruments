@@ -16,6 +16,8 @@ import {
   AdminMediaPage,
   AdminOrdersListPage,
   AdminOrderDetailPage,
+  AdminQuotesListPage,
+  AdminQuoteDetailPage,
 } from "@/features/admin";
 import { useAdminAuth } from "@/features/admin/auth/admin-auth-store";
 import {
@@ -85,6 +87,15 @@ export const adminOrdersRoute = createRoute({
   component: AdminOrdersRouteComponent,
 });
 
+export const adminQuotesRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "quotes",
+  validateSearch: (search: Record<string, unknown>): { id?: string } => ({
+    id: typeof search.id === "string" ? search.id : undefined,
+  }),
+  component: AdminQuotesRouteComponent,
+});
+
 function AdminProductsRouteComponent(): React.JSX.Element {
   const search = adminProductsRoute.useSearch();
   if (search.id) {
@@ -99,6 +110,14 @@ function AdminOrdersRouteComponent(): React.JSX.Element {
     return <AdminOrderDetailPage orderId={search.id} />;
   }
   return <AdminOrdersListPage />;
+}
+
+function AdminQuotesRouteComponent(): React.JSX.Element {
+  const search = adminQuotesRoute.useSearch();
+  if (search.id) {
+    return <AdminQuoteDetailPage quoteId={search.id} />;
+  }
+  return <AdminQuotesListPage />;
 }
 
 function AdminLayout(): React.JSX.Element {

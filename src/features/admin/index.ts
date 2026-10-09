@@ -219,3 +219,33 @@ export {
   OrderPackingSlipModal,
   type OrderPackingSlipModalProps,
 } from "./orders/OrderPackingSlipModal";
+
+// Quotes & RFQ Pipeline Module (P6-07)
+export {
+  useAdminQuotesStore,
+  loadAdminQuotesFromStorage,
+  saveAdminQuotesToStorage,
+  createInitialAdminQuotes,
+  computeSlaRemaining,
+  formatQuotePrice,
+  STAGE_CONFIG,
+  CURRENCY_SYMBOLS,
+  ADMIN_QUOTES_STORAGE_KEY,
+  type AdminQuoteDossier,
+  type AdminQuoteLineItem,
+  type QuotePipelineStage,
+  type QuoteCurrency,
+  type AdminIncoterm,
+  type QuoteMessage,
+  type QuoteInternalAuditNote,
+  type UseAdminQuotesStoreReturn,
+} from "./quotes/admin-quotes-store";
+export { AdminQuotesListPage } from "./quotes/AdminQuotesListPage";
+export {
+  AdminQuoteDetailPage,
+  type AdminQuoteDetailPageProps,
+} from "./quotes/AdminQuoteDetailPage";
+export {
+  ProformaInvoiceModal,
+  type ProformaInvoiceModalProps,
+} from "./quotes/ProformaInvoiceModal";
