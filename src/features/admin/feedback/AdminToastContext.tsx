@@ -35,10 +35,19 @@ export interface AdminToastContextValue {
 
 const AdminToastContext = createContext<AdminToastContextValue | null>(null);
 
+const NOOP_TOAST_CONTEXT: AdminToastContextValue = {
+  toasts: [],
+  showToast: () => "",
+  showSuccessToast: () => "",
+  showErrorToast: () => "",
+  showUndoToast: () => "",
+  dismissToast: () => {},
+};
+
 export function useAdminToast(): AdminToastContextValue {
   const context = useContext(AdminToastContext);
   if (!context) {
-    throw new Error("useAdminToast must be used within an AdminToastProvider");
+    return NOOP_TOAST_CONTEXT;
   }
   return context;
 }

@@ -12,6 +12,10 @@ import {
   useOptionalAdminAuth,
   AdminAuthProvider,
 } from "../auth/admin-auth-store";
+import {
+  AdminToastProvider,
+  useOptionalAdminToast,
+} from "../feedback/AdminToastContext";
 import { InkSidebar } from "./InkSidebar";
 import { AdminHeader } from "./AdminHeader";
 import { AdminCommandModal } from "./AdminCommandModal";
@@ -247,14 +251,17 @@ function AdminShellContent({
  */
 export function AdminShell(props: AdminShellProps): React.JSX.Element {
   const existingAuthContext = useOptionalAdminAuth();
+  const existingToastContext = useOptionalAdminToast();
 
-  if (existingAuthContext) {
-    return <AdminShellContent {...props} />;
+  let content = <AdminShellContent {...props} />;
+
+  if (!existingToastContext) {
+    content = <AdminToastProvider>{content}</AdminToastProvider>;
   }
 
-  return (
-    <AdminAuthProvider>
-      <AdminShellContent {...props} />
-    </AdminAuthProvider>
-  );
+  if (!existingAuthContext) {
+    content = <AdminAuthProvider>{content}</AdminAuthProvider>;
+  }
+
+  return content;
 }
