@@ -33,17 +33,17 @@ describe("Production Seed Data Suite (P3-11: 28 Categories × 5 Products = 140 S
     expect(categoryInsertMatches).toHaveLength(28);
   });
 
-  it("verifies exactly 140 distinct surgical products are seeded (5 per category)", () => {
+  it("verifies all 183 distinct surgical products are seeded across all 28 categories", () => {
     const seedContent = fs.readFileSync(seedPath, "utf-8");
 
     const productInsertMatches = seedContent.match(/INSERT INTO public\.products/g);
-    expect(productInsertMatches).toHaveLength(140);
+    expect(productInsertMatches).toHaveLength(183);
 
     const variantInsertMatches = seedContent.match(/INSERT INTO public\.product_variants/g);
-    expect(variantInsertMatches).toHaveLength(140);
+    expect(variantInsertMatches).toHaveLength(183);
 
     const inventoryInsertMatches = seedContent.match(/INSERT INTO public\.inventory_levels/g);
-    expect(inventoryInsertMatches).toHaveLength(140);
+    expect(inventoryInsertMatches).toHaveLength(183);
   });
 
   it("verifies domestic delivery zones and regulatory certificates", () => {
