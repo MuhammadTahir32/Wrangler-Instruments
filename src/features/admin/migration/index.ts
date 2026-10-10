@@ -1,6 +1,6 @@
 /**
  * Admin Migration & Importer Module Barrel
- * Wrangler Surgical Instruments · P7-01 & P7-02
+ * Wrangler Surgical Instruments · P7-01, P7-02 & P7-03
  * Strict TypeScript: Zero `any` policy
  */
 
@@ -15,3 +15,10 @@ export * from "./image-pipeline-types";
 export * from "./alt-text-generator";
 export * from "./image-pipeline";
 export { AdminImagePipelinePanel } from "./AdminImagePipelinePanel";
+
+// P7-03: Dry Runs & QA Diagnostics
+export * from "./qa-types";
+export * from "./qa-spot-check";
+export * from "./qa-fix-loop";
+export * from "./qa-engine";
+export { AdminDryRunQaPanel } from "./AdminDryRunQaPanel";
