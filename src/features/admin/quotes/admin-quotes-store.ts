@@ -15,7 +15,7 @@ export type QuotePipelineStage =
   | "completed_exported"
   | "declined";
 
-export type QuoteCurrency = "USD" | "EUR" | "GBP";
+export type QuoteCurrency = "USD" | "EUR" | "GBP" | "PKR";
 
 export type AdminIncoterm =
   | "FOB Sialkot / Karachi Airport"
@@ -88,6 +88,9 @@ export interface AdminQuoteDossier {
   updatedAt: string;
   proformaInvoiceNumber?: string;
   proformaIssuedAt?: string;
+  convertedToOrderId?: string;
+  convertedToOrderNumber?: string;
+  convertedAt?: string;
   messages: QuoteMessage[];
   internalNotes: QuoteInternalAuditNote[];
 }
@@ -140,6 +143,7 @@ export const CURRENCY_SYMBOLS: Record<QuoteCurrency, string> = {
   USD: "$",
   EUR: "€",
   GBP: "£",
+  PKR: "PKR ",
 };
 
 export function formatQuotePrice(
@@ -546,6 +550,12 @@ export interface UseAdminQuotesStoreReturn {
   ) => void;
   addInternalNote: (id: string, comment: string, author?: string) => void;
   generateProformaInvoice: (id: string) => string;
+  markQuoteConverted: (
+    id: string,
+    orderId: string,
+    orderNumber: string,
+    operatorName?: string
+  ) => void;
   resetQuotes: () => void;
 }
 
@@ -773,6 +783,41 @@ export function useAdminQuotesStore(): UseAdminQuotesStoreReturn {
     [quotes, persist]
   );
 
+  const markQuoteConverted = useCallback(
+    (
+      id: string,
+      orderId: string,
+      orderNumber: string,
+      operatorName = "Export Director"
+    ) => {
+      const now = new Date().toISOString();
+      persist(
+        quotes.map((q) => {
+          if (q.id !== id) return q;
+          const auditNote: QuoteInternalAuditNote = {
+            id: `note-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+            author: operatorName,
+            comment: `Quote successfully converted to official Order #${orderNumber}. Production docket initiated.`,
+            createdAt: now,
+          };
+          return {
+            ...q,
+            convertedToOrderId: orderId,
+            convertedToOrderNumber: orderNumber,
+            convertedAt: now,
+            stage:
+              q.stage === "completed_exported"
+                ? "completed_exported"
+                : "in_production",
+            internalNotes: [auditNote, ...q.internalNotes],
+            updatedAt: now,
+          };
+        })
+      );
+    },
+    [quotes, persist]
+  );
+
   const resetQuotes = useCallback(() => {
     const initial = createInitialAdminQuotes();
     persist(initial);
@@ -787,6 +832,7 @@ export function useAdminQuotesStore(): UseAdminQuotesStoreReturn {
     sendQuoteMessage,
     addInternalNote,
     generateProformaInvoice,
+    markQuoteConverted,
     resetQuotes,
   };
 }

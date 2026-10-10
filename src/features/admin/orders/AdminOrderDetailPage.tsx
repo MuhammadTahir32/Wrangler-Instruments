@@ -359,6 +359,12 @@ export function AdminOrderDetailPage({
             <span className="text-xs px-2.5 py-0.5 bg-steel-100 text-steel-700 rounded font-medium border border-steel-200">
               {order.deliveryZone}
             </span>
+            {order.sourceQuoteNumber && (
+              <span className="text-xs px-2.5 py-0.5 bg-petrol-100 text-petrol-900 rounded font-mono font-bold border border-petrol-300 flex items-center gap-1">
+                <FileCheck className="w-3 h-3 text-petrol-700" />
+                <span>Origin Quote: {order.sourceQuoteNumber}</span>
+              </span>
+            )}
             <span className="text-xs text-steel-500">
               Booked on{" "}
               {new Date(order.createdAt).toLocaleDateString("en-PK", {
@@ -545,6 +551,27 @@ export function AdminOrderDetailPage({
                 </span>
               </div>
             </div>
+
+            {order.exportTerms && (
+              <div className="p-4 bg-petrol-50/50 border-t border-petrol-200 text-xs space-y-1.5">
+                <div className="font-bold text-petrol-900 uppercase tracking-wider text-[11px] flex items-center justify-between">
+                  <span>International Commercial Export Terms</span>
+                  <span className="font-mono text-petrol-800 font-black">
+                    {order.exportTerms.currency} {order.exportTerms.totalForeignAmount?.toLocaleString()}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-steel-700 text-[11px] pt-1">
+                  <div>Trade Terms: <strong className="text-ink-950 block">{order.exportTerms.incoterm}</strong></div>
+                  <div>Trade Currency: <strong className="font-mono text-ink-950 block">{order.exportTerms.currency}</strong></div>
+                  {order.exportTerms.proformaNumber && (
+                    <div>Proforma Ref: <strong className="font-mono text-ink-950 block">{order.exportTerms.proformaNumber}</strong></div>
+                  )}
+                  {order.exportTerms.destinationPort && (
+                    <div>Destination Port: <strong className="text-ink-950 block">{order.exportTerms.destinationPort}</strong></div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Recipient Clinic Information */}

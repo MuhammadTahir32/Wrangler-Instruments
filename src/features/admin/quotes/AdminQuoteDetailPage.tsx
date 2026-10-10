@@ -23,6 +23,8 @@ import {
   UserCheck,
   Download,
   Loader2,
+  ShoppingCart,
+  CheckCircle2,
 } from "lucide-react";
 import {
   QuotePipelineStage,
@@ -35,6 +37,7 @@ import {
   AdminQuoteLineItem,
 } from "./admin-quotes-store";
 import { ProformaInvoiceModal } from "./ProformaInvoiceModal";
+import { ConvertQuoteToOrderModal } from "./ConvertQuoteToOrderModal";
 import { generateProformaPdf, downloadPdfBlob } from "../pdf";
 import { useOptionalAdminToast } from "../feedback/AdminToastContext";
 import { useOptionalAdminAuth } from "../auth/admin-auth-store";
@@ -66,6 +69,7 @@ export function AdminQuoteDetailPage({
 
   // Modal state
   const [isProformaModalOpen, setIsProformaModalOpen] = useState(false);
+  const [isConvertModalOpen, setIsConvertModalOpen] = useState(false);
   const [isDirectDownloading, setIsDirectDownloading] = useState(false);
 
   // Line item pricing local state
@@ -361,6 +365,31 @@ export function AdminQuoteDetailPage({
                 : "Generate Proforma PDF"}
             </span>
           </button>
+
+          {/* Convert to Order Action */}
+          {quote.convertedToOrderId ? (
+            <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded">
+              <span className="inline-flex items-center gap-1.5 text-emerald-800 text-xs font-bold font-mono">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Order #{quote.convertedToOrderNumber || "CONVERTED"}</span>
+              </span>
+              <a
+                href={`/admin/orders/${quote.convertedToOrderId}`}
+                className="text-xs font-semibold text-petrol-800 hover:text-petrol-950 underline"
+              >
+                View Order ↗
+              </a>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsConvertModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs rounded shadow-sm transition-colors border border-emerald-600"
+            >
+              <ShoppingCart className="w-3.5 h-3.5 text-gold-300" />
+              <span>Convert to Order</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -924,6 +953,13 @@ export function AdminQuoteDetailPage({
         quote={quote}
         isOpen={isProformaModalOpen}
         onClose={() => setIsProformaModalOpen(false)}
+      />
+
+      {/* Quote to Order Conversion Modal */}
+      <ConvertQuoteToOrderModal
+        quote={quote}
+        isOpen={isConvertModalOpen}
+        onClose={() => setIsConvertModalOpen(false)}
       />
     </div>
   );

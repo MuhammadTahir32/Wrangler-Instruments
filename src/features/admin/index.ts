@@ -209,6 +209,7 @@ export {
   type CodPaymentStatus,
   type StaffAuditNote,
   type UseAdminOrdersStoreReturn,
+  type ConvertQuoteInput,
 } from "./orders/admin-orders-store";
 export { AdminOrdersListPage } from "./orders/AdminOrdersListPage";
 export {
@@ -249,6 +250,10 @@ export {
   ProformaInvoiceModal,
   type ProformaInvoiceModalProps,
 } from "./quotes/ProformaInvoiceModal";
+export {
+  ConvertQuoteToOrderModal,
+  type ConvertQuoteToOrderModalProps,
+} from "./quotes/ConvertQuoteToOrderModal";
 
 // Certificates & QA Matrix Module (P6-08)
 export {

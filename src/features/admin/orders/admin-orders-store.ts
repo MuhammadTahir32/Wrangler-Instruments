@@ -79,8 +79,69 @@ export interface AdminOrder {
     comment: string;
   }>;
   staffNotes: StaffAuditNote[];
+  sourceQuoteId?: string;
+  sourceQuoteNumber?: string;
+  orderType?: "domestic_cod" | "international_export";
+  exportTerms?: {
+    incoterm: string;
+    currency: string;
+    proformaNumber?: string;
+    totalForeignAmount?: number;
+    destinationPort?: string;
+  };
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ConvertQuoteInput {
+  quote: {
+    id: string;
+    quoteNumber: string;
+    proformaInvoiceNumber?: string;
+    buyer: {
+      organizationName: string;
+      contactName: string;
+      email: string;
+      phone: string;
+      country: string;
+      countryCode: string;
+      destinationPort?: string;
+    };
+    commercialTerms: {
+      currency: string;
+      incoterm: string;
+      paymentTerms: string;
+    };
+    items: Array<{
+      sku: string;
+      name: string;
+      finish?: string;
+      quantity: number;
+      quotedUnitPrice: number;
+      lineTotal: number;
+      category?: string;
+    }>;
+    subtotalFob: number;
+    freightAndInsurance: number;
+    totalQuotedValue: number;
+  };
+  orderType: "domestic_cod" | "international_export";
+  status?: AdminOrderStatus;
+  deliveryZone?: string;
+  deliveryZoneCode?: string;
+  shippingFeePkr?: number;
+  courierPartner?: CourierPartner;
+  trackingNumber?: string;
+  expectedDeliveryDate?: string;
+  exchangeRatePkrPerUnit?: number;
+  shippingAddress?: {
+    streetAddress: string;
+    city: string;
+    province: string;
+    clinicOrHospital?: string;
+  };
+  operatorName?: string;
+  internalNote?: string;
 }
 
 export const ADMIN_ORDERS_STORAGE_KEY = "wrangler_orders_admin_v1";
@@ -545,6 +606,7 @@ export interface UseAdminOrdersStoreReturn {
   ) => void;
   addStaffNote: (id: string, comment: string, author?: string) => void;
   bulkUpdateStatus: (ids: string[], newStatus: AdminOrderStatus) => void;
+  convertQuoteToOrder: (input: ConvertQuoteInput) => AdminOrder;
   resetOrders: () => void;
 }
 
@@ -733,6 +795,129 @@ export function useAdminOrdersStore(): UseAdminOrdersStoreReturn {
     [orders, persist]
   );
 
+  const convertQuoteToOrder = useCallback(
+    (input: ConvertQuoteInput): AdminOrder => {
+      const now = new Date().toISOString();
+      const orderId = `ord-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+      const orderNumber = `WR-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      const isDomestic = input.orderType === "domestic_cod";
+      const exchangeRate =
+        input.exchangeRatePkrPerUnit ||
+        (input.quote.commercialTerms.currency === "PKR" ? 1 : 280);
+
+      const items: AdminOrderItem[] = input.quote.items.map((item, idx) => {
+        const unitPkr = Math.round(
+          isDomestic ? item.quotedUnitPrice * exchangeRate : item.quotedUnitPrice * 280
+        );
+        const lineTotalPkr = unitPkr * item.quantity;
+        return {
+          id: `item-${Date.now()}-${idx}`,
+          sku: item.sku,
+          name: item.name,
+          category: item.category || "Drop-Forged Surgical",
+          quantity: item.quantity,
+          unitPricePkr: unitPkr,
+          lineTotalPkr: lineTotalPkr,
+        };
+      });
+
+      const subtotalPkr = items.reduce((acc, it) => acc + it.lineTotalPkr, 0);
+      const shippingFeePkr = input.shippingFeePkr ?? (isDomestic ? 350 : 0);
+      const totalPkr = subtotalPkr + shippingFeePkr;
+
+      const courierPartner = input.courierPartner || "leopard";
+      const trackingNumber =
+        input.trackingNumber ||
+        (isDomestic
+          ? `${courierPartner.toUpperCase()}-${Math.floor(100000000 + Math.random() * 900000000)}PK`
+          : "INTL-AIR-EXP");
+
+      const newOrder: AdminOrder = {
+        id: orderId,
+        orderNumber,
+        status: input.status || "confirmed",
+        currency: "PKR",
+        subtotalPkr,
+        shippingFeePkr,
+        totalPkr,
+        deliveryZone:
+          input.deliveryZone ||
+          (isDomestic ? "Zone 1 (Lahore Express)" : "International Air Transit"),
+        deliveryZoneCode:
+          input.deliveryZoneCode || (isDomestic ? "ZONE-1" : "INTL-AIR"),
+        customer: {
+          fullName: input.quote.buyer.contactName || "Procurement Director",
+          clinicOrHospital:
+            input.shippingAddress?.clinicOrHospital ||
+            input.quote.buyer.organizationName ||
+            "Surgical Department",
+          streetAddress:
+            input.shippingAddress?.streetAddress ||
+            (isDomestic
+              ? "Main Clinic Suite, Jail Road"
+              : input.quote.buyer.destinationPort || "International Consignment"),
+          city:
+            input.shippingAddress?.city ||
+            (isDomestic ? "Lahore" : input.quote.buyer.country),
+          province:
+            input.shippingAddress?.province ||
+            (isDomestic ? "Punjab" : "Export Terminal"),
+          phone: input.quote.buyer.phone || "+92 300 0000000",
+          email: input.quote.buyer.email,
+        },
+        courier: {
+          partner: courierPartner,
+          trackingNumber,
+          trackingUrl: generateCourierTrackingUrl(courierPartner, trackingNumber),
+          expectedDeliveryDate: input.expectedDeliveryDate,
+          dispatchedAt: input.status === "dispatched" ? now : undefined,
+        },
+        codReconciliation: {
+          status: isDomestic ? "pending" : "remitted",
+          settledBankName: isDomestic ? undefined : "Habib Metropolitan Bank Ltd",
+        },
+        items,
+        statusHistory: [
+          {
+            status: input.status || "confirmed",
+            timestamp: now,
+            actor: input.operatorName || "Export Director",
+            comment: `Order created via Quote conversion from #${input.quote.quoteNumber}`,
+          },
+        ],
+        staffNotes: input.internalNote
+          ? [
+              {
+                id: `note-${Date.now()}`,
+                author: input.operatorName || "Export Director",
+                comment: input.internalNote,
+                createdAt: now,
+              },
+            ]
+          : [],
+        sourceQuoteId: input.quote.id,
+        sourceQuoteNumber: input.quote.quoteNumber,
+        orderType: input.orderType,
+        exportTerms: !isDomestic
+          ? {
+              incoterm: input.quote.commercialTerms.incoterm,
+              currency: input.quote.commercialTerms.currency,
+              proformaNumber: input.quote.proformaInvoiceNumber,
+              totalForeignAmount: input.quote.totalQuotedValue,
+              destinationPort: input.quote.buyer.destinationPort,
+            }
+          : undefined,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      persist([newOrder, ...orders]);
+      return newOrder;
+    },
+    [orders, persist]
+  );
+
   const resetOrders = useCallback(() => {
     const initial = createInitialAdminOrders();
     persist(initial);
@@ -746,6 +931,7 @@ export function useAdminOrdersStore(): UseAdminOrdersStoreReturn {
     reconcileCashPayment,
     addStaffNote,
     bulkUpdateStatus,
+    convertQuoteToOrder,
     resetOrders,
   };
 }
