@@ -27,6 +27,7 @@ import {
 import { executeCatalogImport } from "./catalog-importer";
 import { AdminImagePipelinePanel } from "./AdminImagePipelinePanel";
 import { AdminDryRunQaPanel } from "./AdminDryRunQaPanel";
+import { AdminProductionImportPanel } from "./AdminProductionImportPanel";
 import { useOptionalAdminToast } from "../feedback/AdminToastContext";
 import { useAdminProductsStore } from "../products/admin-products-store";
 
@@ -45,7 +46,7 @@ export function AdminImporterPage(): React.JSX.Element {
   const fileInputId = useId();
 
   const [rawText, setRawText] = useState<string>(SAMPLE_WOO_CSV);
-  const [activeTab, setActiveTab] = useState<"records" | "issues" | "categories" | "images" | "qa">("records");
+  const [activeTab, setActiveTab] = useState<"records" | "issues" | "categories" | "images" | "qa" | "production">("records");
   const [importResult, setImportResult] = useState<ImportBatchResult | null>(() =>
     executeCatalogImport(SAMPLE_WOO_CSV, { isDryRun: true })
   );
@@ -378,6 +379,19 @@ export function AdminImporterPage(): React.JSX.Element {
               <ShieldCheck className="w-3.5 h-3.5 text-petrol-700" />
               <span>Dry-Run QA & Spot Check (P7-03)</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("production")}
+              className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
+                activeTab === "production"
+                  ? "border-petrol-800 text-petrol-900 bg-white"
+                  : "border-transparent text-steel-600 hover:text-ink-950"
+              }`}
+            >
+              <Database className="w-3.5 h-3.5 text-petrol-700" />
+              <span>Production Ingestion & Snapshot (P7-04)</span>
+            </button>
           </div>
 
           {/* Tab Content */}
@@ -538,6 +552,10 @@ export function AdminImporterPage(): React.JSX.Element {
                   );
                 }}
               />
+            )}
+
+            {activeTab === "production" && (
+              <AdminProductionImportPanel records={importResult.validRecords} />
             )}
           </div>
         </div>

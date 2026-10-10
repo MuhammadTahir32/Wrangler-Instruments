@@ -1,6 +1,6 @@
 /**
  * Admin Migration & Importer Module Barrel
- * Wrangler Surgical Instruments · P7-01, P7-02 & P7-03
+ * Wrangler Surgical Instruments · P7-01, P7-02, P7-03 & P7-04
  * Strict TypeScript: Zero `any` policy
  */
 
@@ -22,3 +22,10 @@ export * from "./qa-spot-check";
 export * from "./qa-fix-loop";
 export * from "./qa-engine";
 export { AdminDryRunQaPanel } from "./AdminDryRunQaPanel";
+
+// P7-04: Production Ingestion, Verification & Snapshot
+export * from "./production-types";
+export * from "./production-snapshot";
+export * from "./production-verifier";
+export * from "./production-importer";
+export { AdminProductionImportPanel } from "./AdminProductionImportPanel";
