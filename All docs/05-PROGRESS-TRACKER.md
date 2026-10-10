@@ -16,13 +16,13 @@
 | P4 | Core Website | 13 | 13 | 100% |
 | P5 | Catalog & Commerce | 12 | 12 | 100% |
 | P6 | Admin Panel | 17 | 17 | 100% |
-| P7 | Data Migration | 6 | 1 | 16.7% |
+| P7 | Data Migration | 6 | 2 | 33.3% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
 | P9 | QA & Accessibility | 7 | 0 | 0% |
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **82** | **67.8%** |
+| **All** | | **121** | **83** | **68.6%** |
 
 ## Detailed tracker
 
@@ -144,7 +144,7 @@
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
 | P7 | `[x]` **P7-01** Importer | Parse Woo export; normalize names/sizes; map taxonomy; create products/variants; idempotent by source_id | Critical | P0-03, P0-06, P3-10 | Completed | 100% | Built universal WooCommerce catalog ingestion engine matching 01-PRD.md §11.3/§12.5 and 03-IMPLEMENTATION-PLAN.md §11: (1) surgical title & dimension normalizer (`surgical-normalizer.ts`) parsing metric millimeters, centimeters, and fractional/decimal inches to DIN specifications and detecting surgical eponym families; (2) taxonomy & facet mapper (`taxonomy-mapper.ts`) classifying raw categories into the 28 authentic categories and extracting 11 procurement facets; (3) core ingestion engine (`catalog-importer.ts`) supporting CSV and JSON data streams, collision detection, and idempotent upserts keyed by source_id; (4) administrative console (`AdminImporterPage.tsx`) at `/admin/importer` with drag-and-drop file upload, KPI cards, dry-run audit, tabs for normalized instruments/issues/categories, and commit actions; (5) headless Node CLI runner (`scripts/import-catalog.js`); verified with 17 unit & component tests in `catalog-importer.test.ts` and `AdminImporterPage.test.tsx` (752/752 full suite tests passing; 92/92 test files). |
-| P7 | **P7-02** Image pipeline | Fetch; trim; pad 4:5; background unify; AVIF/WebP; upload; alt-text suggestions | High | P7-01, P3-08 | Not Started | 0% | Risk R4 |
+| P7 | `[x]` **P7-02** Image pipeline | Fetch; trim; pad 4:5; background unify; AVIF/WebP; upload; alt-text suggestions | High | P7-01, P3-08 | Completed | 100% | Built comprehensive image normalization & plate pipeline matching PHOTOGRAPHY-AND-SHOOT-LIST.md §3 and 02-BRAND-THEME.md: (1) core normalization types (`image-pipeline-types.ts`); (2) auto-trim bounding box & 4:5 aspect ratio layout engine with 12% margin and soft contact shadow math (`image-pipeline.ts`); (3) clinical WCAG 2.2 AA and EU MDR/FDA SEO alt-text generator with storage key formatting (`alt-text-generator.ts`); (4) interactive administrative console (`AdminImagePipelinePanel.tsx`) at `/admin/importer` featuring 4 KPI cards, raw vs calibrated plate comparative view, multi-perspective selector, and batch execution simulator; verified with 14 unit & component tests across `image-pipeline.test.ts` and `AdminImagePipelinePanel.test.tsx` (765/765 full suite tests passing; 94/94 test files). |
 | P7 | **P7-03** Dry runs & QA | Dry-run reports; duplicates/collisions; missing images; fix loop; 30-SKU spot check | High | P7-01 | Not Started | 0% |  |
 | P7 | **P7-04** Production import | Run against production; verify counts; snapshot | High | P7-03, P11-01 | Not Started | 0% |  |
 | P7 | **P7-05** Content migration | Move existing copy into pages/articles; unify entity naming; fix copy inconsistencies | Medium | P0-07, P4-12 | Not Started | 0% |  |

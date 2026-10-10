@@ -25,6 +25,7 @@ import {
   NormalizedProductRecord,
 } from "./importer-types";
 import { executeCatalogImport } from "./catalog-importer";
+import { AdminImagePipelinePanel } from "./AdminImagePipelinePanel";
 import { useOptionalAdminToast } from "../feedback/AdminToastContext";
 import { useAdminProductsStore } from "../products/admin-products-store";
 
@@ -43,7 +44,7 @@ export function AdminImporterPage(): React.JSX.Element {
   const fileInputId = useId();
 
   const [rawText, setRawText] = useState<string>(SAMPLE_WOO_CSV);
-  const [activeTab, setActiveTab] = useState<"records" | "issues" | "categories">("records");
+  const [activeTab, setActiveTab] = useState<"records" | "issues" | "categories" | "images">("records");
   const [importResult, setImportResult] = useState<ImportBatchResult | null>(() =>
     executeCatalogImport(SAMPLE_WOO_CSV, { isDryRun: true })
   );
@@ -350,6 +351,19 @@ export function AdminImporterPage(): React.JSX.Element {
               <Database className="w-3.5 h-3.5 text-petrol-700" />
               <span>Category Breakdown ({importResult.stats.categoriesDetected.length})</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("images")}
+              className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
+                activeTab === "images"
+                  ? "border-petrol-800 text-petrol-900 bg-white"
+                  : "border-transparent text-steel-600 hover:text-ink-950"
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-gold-500" />
+              <span>4:5 Image Plates (P7-02)</span>
+            </button>
           </div>
 
           {/* Tab Content */}
@@ -490,6 +504,10 @@ export function AdminImporterPage(): React.JSX.Element {
                   })}
                 </div>
               </div>
+            )}
+
+            {activeTab === "images" && (
+              <AdminImagePipelinePanel records={importResult.validRecords} />
             )}
           </div>
         </div>
