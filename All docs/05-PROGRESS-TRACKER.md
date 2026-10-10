@@ -16,13 +16,13 @@
 | P4 | Core Website | 13 | 13 | 100% |
 | P5 | Catalog & Commerce | 12 | 12 | 100% |
 | P6 | Admin Panel | 17 | 17 | 100% |
-| P7 | Data Migration | 6 | 0 | 0% |
+| P7 | Data Migration | 6 | 1 | 16.7% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
 | P9 | QA & Accessibility | 7 | 0 | 0% |
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **81** | **66.9%** |
+| **All** | | **121** | **82** | **67.8%** |
 
 ## Detailed tracker
 
@@ -143,7 +143,7 @@
 
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
-| P7 | **P7-01** Importer | Parse Woo export; normalize names/sizes; map taxonomy; create products/variants; idempotent by source_id | Critical | P0-03, P0-06, P3-10 | Not Started | 0% |  |
+| P7 | `[x]` **P7-01** Importer | Parse Woo export; normalize names/sizes; map taxonomy; create products/variants; idempotent by source_id | Critical | P0-03, P0-06, P3-10 | Completed | 100% | Built universal WooCommerce catalog ingestion engine matching 01-PRD.md §11.3/§12.5 and 03-IMPLEMENTATION-PLAN.md §11: (1) surgical title & dimension normalizer (`surgical-normalizer.ts`) parsing metric millimeters, centimeters, and fractional/decimal inches to DIN specifications and detecting surgical eponym families; (2) taxonomy & facet mapper (`taxonomy-mapper.ts`) classifying raw categories into the 28 authentic categories and extracting 11 procurement facets; (3) core ingestion engine (`catalog-importer.ts`) supporting CSV and JSON data streams, collision detection, and idempotent upserts keyed by source_id; (4) administrative console (`AdminImporterPage.tsx`) at `/admin/importer` with drag-and-drop file upload, KPI cards, dry-run audit, tabs for normalized instruments/issues/categories, and commit actions; (5) headless Node CLI runner (`scripts/import-catalog.js`); verified with 17 unit & component tests in `catalog-importer.test.ts` and `AdminImporterPage.test.tsx` (752/752 full suite tests passing; 92/92 test files). |
 | P7 | **P7-02** Image pipeline | Fetch; trim; pad 4:5; background unify; AVIF/WebP; upload; alt-text suggestions | High | P7-01, P3-08 | Not Started | 0% | Risk R4 |
 | P7 | **P7-03** Dry runs & QA | Dry-run reports; duplicates/collisions; missing images; fix loop; 30-SKU spot check | High | P7-01 | Not Started | 0% |  |
 | P7 | **P7-04** Production import | Run against production; verify counts; snapshot | High | P7-03, P11-01 | Not Started | 0% |  |
@@ -248,3 +248,4 @@
 | 2026-10-10 | Completed P6-15: Audit log UI (AdminAuditPage with 4 KPI cards, 40px compact density table, multi-facet filters across entities, severity, operators, and action domains; AuditDiffModal with side-by-side JSONB diff inspection, IP/geolocation metadata, user-agent parsing, copy-to-clipboard; reactive store with multi-instance sync; and RFC-4180 CSV export) with 13 verified unit & component tests (701/701 overall tests passing). | Antigravity |
 | 2026-10-10 | Completed P6-16: PDF documents (official commercial proforma quotation PDF generator with SCCI credentials & Habib Metro bank instructions, warehouse packing slip & consignment manifest PDF generator with simulated barcode & COD manifest notice, client-side blob download utilities, WinAnsi text sanitization, multi-page layout engine, integrated direct triggers in quote & order detail pages and modals) with 21 verified unit & component tests (722/722 overall tests passing). | Antigravity |
 | 2026-10-10 | Completed P6-17: Quote → order conversion (ConvertQuoteToOrderModal with dual Domestic COD and International Export lanes, snapshotted price carrying, delivery zone fee & courier assignment, Incoterms 2020 preservation, bidirectional quote/order linking, and store synchronization) with 13 verified unit & component tests (735/735 overall tests passing). Phase 6 (Admin Panel) is now 100% COMPLETE. | Antigravity |
+| 2026-10-10 | Completed P7-01: Importer (Universal WooCommerce CSV/JSON ingestion engine, DIN metric & imperial dimension normalizer, 28-category taxonomy mapper, 11 procurement facet extractor, idempotent upsert engine by source_id, Admin console at /admin/importer, and Node ESM CLI runner) with 17 verified unit & component tests (752/752 overall tests passing). | Antigravity |

@@ -431,3 +431,27 @@ export {
   type PackingSlipPdfInput,
   type PackingSlipPdfItem,
 } from "./pdf";
+
+// Data Migration & Importer Module (P7-01)
+export {
+  AdminImporterPage,
+  executeCatalogImport,
+  normalizeProductRow,
+  parseCsvRows,
+  parseRawInput,
+  normalizeSurgicalName,
+  generateProductSlug,
+  extractInstrumentDimensions,
+  detectSurgicalFamily,
+  resolveOfficialCategory,
+  extractProcurementFacets,
+  OFFICIAL_CATEGORIES,
+  type RawWooCommerceRow,
+  type NormalizedProductRecord,
+  type ImportIssue,
+  type ImportBatchStats,
+  type ImportBatchResult,
+  type CategoryDefinition,
+  type DimensionExtraction,
+} from "./migration";
+
