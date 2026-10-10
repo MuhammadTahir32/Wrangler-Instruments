@@ -393,3 +393,19 @@ export {
   type LocationRecord,
   type ContentState,
 } from "./content";
+
+// Security Audit Trail Module (P6-15)
+export {
+  AdminAuditPage,
+  AuditDiffModal,
+  useAdminAuditLogStore,
+  createInitialAuditEntries,
+  loadAuditStateFromStorage,
+  saveAuditStateToStorage,
+  ADMIN_AUDIT_STORAGE_KEY,
+  SEVERITY_CONFIG,
+  type AuditLogEntry,
+  type AuditSeverity,
+  type AuditActionCategory,
+  type AuditLogState,
+} from "./audit";

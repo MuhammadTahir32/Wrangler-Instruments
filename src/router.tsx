@@ -91,6 +91,7 @@ import {
   adminInventoryRoute,
   adminCustomersRoute,
   adminContentRoute,
+  adminAuditRoute,
 } from "./routes/_admin";
 import { accountRoute } from "./routes/_account";
 import { authRoute, loginRoute, registerRoute } from "./routes/_auth";
@@ -171,6 +172,7 @@ const routeTree = rootRoute.addChildren([
     adminInventoryRoute,
     adminCustomersRoute,
     adminContentRoute,
+    adminAuditRoute,
   ]),
   accountRoute,
   authRoute,
