@@ -24,6 +24,8 @@ import {
   ShieldCheck,
   History,
   FileCheck,
+  Download,
+  Loader2,
 } from "lucide-react";
 import {
   AdminOrderStatus,
@@ -36,6 +38,7 @@ import {
   useAdminOrdersStore,
 } from "./admin-orders-store";
 import { OrderPackingSlipModal } from "./OrderPackingSlipModal";
+import { generatePackingSlipPdf, downloadPdfBlob } from "../pdf";
 import { useOptionalAdminToast } from "../feedback/AdminToastContext";
 import { useOptionalAdminAuth } from "../auth/admin-auth-store";
 
@@ -64,6 +67,7 @@ export function AdminOrderDetailPage({
 
   // Modals & form state
   const [isSlipModalOpen, setIsSlipModalOpen] = useState(false);
+  const [isDirectDownloadingSlip, setIsDirectDownloadingSlip] = useState(false);
   const [noteContent, setNoteContent] = useState("");
 
   // Courier edit state
@@ -248,6 +252,65 @@ export function AdminOrderDetailPage({
     toast?.showSuccessToast("Internal audit note added.");
   };
 
+  const handleDirectDownloadSlip = async () => {
+    if (!order) return;
+    try {
+      setIsDirectDownloadingSlip(true);
+      const totalUnits = order.items.reduce((acc, it) => acc + it.quantity, 0);
+      const courierPartner = COURIER_PARTNER_CONFIG[order.courier.partner];
+      const pdfBytes = await generatePackingSlipPdf({
+        orderNumber: order.orderNumber,
+        orderDate: order.createdAt,
+        deliveryZone: order.deliveryZone,
+        status: order.status,
+        customer: {
+          fullName: order.customer.fullName,
+          clinicOrHospital: order.customer.clinicOrHospital,
+          streetAddress: order.customer.streetAddress,
+          city: order.customer.city,
+          province: order.customer.province,
+          phone: order.customer.phone,
+        },
+        courier: {
+          partner: order.courier.partner,
+          partnerName: courierPartner?.name,
+          trackingNumber: order.courier.trackingNumber,
+          expectedDeliveryDate: order.courier.expectedDeliveryDate,
+        },
+        manifest: {
+          dimensionsCm: "28 x 20 x 10 cm",
+          tareWeightKg: 0.35,
+          grossWeightKg: Number((0.35 + totalUnits * 0.12).toFixed(2)),
+          totalUnits,
+          packageType: "Tamper-Evident Medical Pouch / Rigid Shipper",
+          qcInspector: "QA-SKT-04 (Passed)",
+          sterileBarrier: true,
+        },
+        items: order.items.map((item) => ({
+          sku: item.sku,
+          name: item.name,
+          quantity: item.quantity,
+          category: item.category,
+          batchNumber: `LOT-2026-${order.orderNumber.replace(/[^0-9]/g, "").slice(-4)}`,
+          sterileBarrier: true,
+        })),
+        pricing: {
+          subtotalPkr: order.subtotalPkr,
+          shippingFeePkr: order.shippingFeePkr,
+          totalPkr: order.totalPkr,
+          isCod: true,
+        },
+      });
+      downloadPdfBlob(pdfBytes, `Packing-Slip-${order.orderNumber}.pdf`);
+      toast?.showSuccessToast(`Downloaded Packing Slip for ${order.orderNumber}`);
+    } catch (err) {
+      console.error("Failed to generate packing slip PDF:", err);
+      toast?.showErrorToast("Failed to generate Packing Slip PDF.");
+    } finally {
+      setIsDirectDownloadingSlip(false);
+    }
+  };
+
   // WhatsApp link preparation
   const cleanPhone = order.customer.phone.replace(/[^0-9]/g, "");
   const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
@@ -332,6 +395,21 @@ export function AdminOrderDetailPage({
               <option value="cancelled">Cancelled</option>
             </select>
           </div>
+
+          {/* Download Packing Slip PDF */}
+          <button
+            type="button"
+            onClick={handleDirectDownloadSlip}
+            disabled={isDirectDownloadingSlip}
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-petrol-800 hover:bg-petrol-700 disabled:opacity-50 text-white font-semibold text-xs rounded shadow-sm transition-colors border border-petrol-600"
+          >
+            {isDirectDownloadingSlip ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5 text-gold-400" />
+            )}
+            <span>{isDirectDownloadingSlip ? "Generating..." : "Download Slip PDF"}</span>
+          </button>
 
           {/* Print Packing Slip */}
           <button

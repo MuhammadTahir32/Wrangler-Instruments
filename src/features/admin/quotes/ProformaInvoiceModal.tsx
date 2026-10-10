@@ -5,9 +5,11 @@
  * Strict TypeScript: Zero `any` policy
  */
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Printer,
+  Download,
+  Loader2,
   X,
   Building2,
   Globe2,
@@ -18,6 +20,8 @@ import {
   formatQuotePrice,
   CURRENCY_SYMBOLS,
 } from "./admin-quotes-store";
+import { generateProformaPdf, downloadPdfBlob } from "../pdf";
+import { useOptionalAdminToast } from "../feedback/AdminToastContext";
 
 export interface ProformaInvoiceModalProps {
   quote: AdminQuoteDossier | null;
@@ -30,6 +34,9 @@ export function ProformaInvoiceModal({
   isOpen,
   onClose,
 }: ProformaInvoiceModalProps): React.JSX.Element | null {
+  const toast = useOptionalAdminToast();
+  const [isDownloading, setIsDownloading] = useState(false);
+
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && isOpen) {
@@ -61,6 +68,30 @@ export function ProformaInvoiceModal({
     window.print();
   };
 
+  const handleDownload = async () => {
+    try {
+      setIsDownloading(true);
+      const pdfBytes = await generateProformaPdf({
+        proformaNumber,
+        issueDate: quote.proformaIssuedAt || quote.updatedAt,
+        quoteNumber: quote.quoteNumber,
+        buyer: quote.buyer,
+        commercialTerms: quote.commercialTerms,
+        items: quote.items,
+        subtotalFob: quote.subtotalFob,
+        freightAndInsurance: quote.freightAndInsurance,
+        totalQuotedValue: quote.totalQuotedValue,
+      });
+      downloadPdfBlob(pdfBytes, `${proformaNumber}.pdf`);
+      toast?.showSuccessToast(`Downloaded Proforma Invoice ${proformaNumber}.pdf`);
+    } catch (err) {
+      console.error("Failed to generate proforma PDF:", err);
+      toast?.showErrorToast("Failed to generate Proforma PDF. Please try again.");
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <div
       role="dialog"
@@ -84,11 +115,24 @@ export function ProformaInvoiceModal({
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={handleDownload}
+              disabled={isDownloading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-petrol-700 hover:bg-petrol-600 disabled:opacity-50 text-white transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-400"
+            >
+              {isDownloading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5 text-gold-400" />
+              )}
+              <span>{isDownloading ? "Generating..." : "Download PDF"}</span>
+            </button>
+            <button
+              type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-petrol-700 hover:bg-petrol-600 text-white transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-400"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-steel-800 hover:bg-steel-700 text-steel-200 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-400"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print Proforma PDF</span>
+              <span>Print</span>
             </button>
             <button
               type="button"

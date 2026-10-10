@@ -4,9 +4,11 @@
  * Strict TypeScript: Zero `any` policy
  */
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Printer,
+  Download,
+  Loader2,
   X,
   Building2,
   Phone,
@@ -21,6 +23,8 @@ import {
   COURIER_PARTNER_CONFIG,
   formatPkr,
 } from "./admin-orders-store";
+import { generatePackingSlipPdf, downloadPdfBlob } from "../pdf";
+import { useOptionalAdminToast } from "../feedback/AdminToastContext";
 
 export interface OrderPackingSlipModalProps {
   order: AdminOrder | null;
@@ -33,6 +37,9 @@ export function OrderPackingSlipModal({
   isOpen,
   onClose,
 }: OrderPackingSlipModalProps): React.JSX.Element | null {
+  const toast = useOptionalAdminToast();
+  const [isDownloading, setIsDownloading] = useState(false);
+
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && isOpen) {
@@ -54,6 +61,63 @@ export function OrderPackingSlipModal({
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleDownload = async () => {
+    try {
+      setIsDownloading(true);
+      const totalUnits = order.items.reduce((acc, it) => acc + it.quantity, 0);
+      const pdfBytes = await generatePackingSlipPdf({
+        orderNumber: order.orderNumber,
+        orderDate: order.createdAt,
+        deliveryZone: order.deliveryZone,
+        status: order.status,
+        customer: {
+          fullName: order.customer.fullName,
+          clinicOrHospital: order.customer.clinicOrHospital,
+          streetAddress: order.customer.streetAddress,
+          city: order.customer.city,
+          province: order.customer.province,
+          phone: order.customer.phone,
+        },
+        courier: {
+          partner: order.courier.partner,
+          partnerName: courierConfig.name,
+          trackingNumber: order.courier.trackingNumber,
+          expectedDeliveryDate: order.courier.expectedDeliveryDate,
+        },
+        manifest: {
+          dimensionsCm: "28 x 20 x 10 cm",
+          tareWeightKg: 0.35,
+          grossWeightKg: Number((0.35 + totalUnits * 0.12).toFixed(2)),
+          totalUnits,
+          packageType: "Tamper-Evident Medical Pouch / Rigid Shipper",
+          qcInspector: "QA-SKT-04 (Passed)",
+          sterileBarrier: true,
+        },
+        items: order.items.map((item) => ({
+          sku: item.sku,
+          name: item.name,
+          quantity: item.quantity,
+          category: item.category,
+          batchNumber: `LOT-2026-${order.orderNumber.replace(/[^0-9]/g, "").slice(-4)}`,
+          sterileBarrier: true,
+        })),
+        pricing: {
+          subtotalPkr: order.subtotalPkr,
+          shippingFeePkr: order.shippingFeePkr,
+          totalPkr: order.totalPkr,
+          isCod: true,
+        },
+      });
+      downloadPdfBlob(pdfBytes, `Packing-Slip-${order.orderNumber}.pdf`);
+      toast?.showSuccessToast(`Downloaded Packing Slip for ${order.orderNumber}`);
+    } catch (err) {
+      console.error("Failed to generate packing slip PDF:", err);
+      toast?.showErrorToast("Failed to generate Packing Slip PDF. Please try again.");
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   return (
@@ -79,11 +143,24 @@ export function OrderPackingSlipModal({
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={handleDownload}
+              disabled={isDownloading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-petrol-700 hover:bg-petrol-600 disabled:opacity-50 text-white transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-400"
+            >
+              {isDownloading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5 text-gold-400" />
+              )}
+              <span>{isDownloading ? "Generating..." : "Download PDF"}</span>
+            </button>
+            <button
+              type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-petrol-700 hover:bg-petrol-600 text-white transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-400"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-steel-800 hover:bg-steel-700 text-steel-200 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-400"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print Slip</span>
+              <span>Print</span>
             </button>
             <button
               type="button"

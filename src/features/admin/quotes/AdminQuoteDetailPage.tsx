@@ -21,6 +21,8 @@ import {
   AlertCircle,
   FileSpreadsheet,
   UserCheck,
+  Download,
+  Loader2,
 } from "lucide-react";
 import {
   QuotePipelineStage,
@@ -33,6 +35,7 @@ import {
   AdminQuoteLineItem,
 } from "./admin-quotes-store";
 import { ProformaInvoiceModal } from "./ProformaInvoiceModal";
+import { generateProformaPdf, downloadPdfBlob } from "../pdf";
 import { useOptionalAdminToast } from "../feedback/AdminToastContext";
 import { useOptionalAdminAuth } from "../auth/admin-auth-store";
 
@@ -63,6 +66,7 @@ export function AdminQuoteDetailPage({
 
   // Modal state
   const [isProformaModalOpen, setIsProformaModalOpen] = useState(false);
+  const [isDirectDownloading, setIsDirectDownloading] = useState(false);
 
   // Line item pricing local state
   const [itemsPricing, setItemsPricing] = useState<AdminQuoteLineItem[]>(
@@ -196,6 +200,32 @@ export function AdminQuoteDetailPage({
     toast?.showSuccessToast(`Proforma Invoice ${pNumber} generated successfully.`);
   };
 
+  const handleDirectDownloadPdf = async () => {
+    if (!quote) return;
+    try {
+      setIsDirectDownloading(true);
+      const pNumber = generateProformaInvoice(quote.id);
+      const pdfBytes = await generateProformaPdf({
+        proformaNumber: pNumber,
+        issueDate: quote.proformaIssuedAt || new Date().toISOString(),
+        quoteNumber: quote.quoteNumber,
+        buyer: quote.buyer,
+        commercialTerms: quote.commercialTerms,
+        items: quote.items,
+        subtotalFob: quote.subtotalFob,
+        freightAndInsurance: quote.freightAndInsurance,
+        totalQuotedValue: quote.totalQuotedValue,
+      });
+      downloadPdfBlob(pdfBytes, `${pNumber}.pdf`);
+      toast?.showSuccessToast(`Downloaded Proforma Invoice ${pNumber}.pdf`);
+    } catch (err) {
+      console.error("Failed to generate proforma PDF:", err);
+      toast?.showErrorToast("Failed to generate Proforma PDF.");
+    } finally {
+      setIsDirectDownloading(false);
+    }
+  };
+
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!replyMessage.trim()) return;
@@ -303,7 +333,22 @@ export function AdminQuoteDetailPage({
             </select>
           </div>
 
-          {/* Generate / View Proforma PDF */}
+          {/* Download Proforma PDF */}
+          <button
+            type="button"
+            onClick={handleDirectDownloadPdf}
+            disabled={isDirectDownloading}
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-petrol-800 hover:bg-petrol-700 disabled:opacity-50 text-white font-semibold text-xs rounded shadow-sm transition-colors border border-petrol-600"
+          >
+            {isDirectDownloading ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5 text-gold-400" />
+            )}
+            <span>{isDirectDownloading ? "Generating PDF..." : "Download Proforma PDF"}</span>
+          </button>
+
+          {/* Generate / View Proforma Modal */}
           <button
             type="button"
             onClick={handleGenerateProforma}

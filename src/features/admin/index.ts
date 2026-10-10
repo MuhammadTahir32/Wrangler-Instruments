@@ -409,3 +409,20 @@ export {
   type AuditActionCategory,
   type AuditLogState,
 } from "./audit";
+
+// PDF Documents Module (P6-16)
+export {
+  generateProformaPdf,
+  generatePackingSlipPdf,
+  downloadPdfBlob,
+  openPdfBlobInNewTab,
+  formatPdfCurrency,
+  formatPdfDate,
+  sanitizePdfText,
+  PDF_COLORS,
+  A4_DIMENSIONS,
+  type ProformaPdfInput,
+  type ProformaPdfItem,
+  type PackingSlipPdfInput,
+  type PackingSlipPdfItem,
+} from "./pdf";
