@@ -19,9 +19,9 @@ describe("Admin Products Store Unit Tests (P6-03)", () => {
   });
 
   describe("createInitialAdminProducts()", () => {
-    it("seeds all 140 authentic instruments from sample catalog", () => {
+    it("seeds all 183 authentic instruments from sample catalog", () => {
       const initial = createInitialAdminProducts();
-      expect(initial.length).toBe(140);
+      expect(initial.length).toBe(183);
 
       // Verify structure of first item
       const first = initial[0];
@@ -42,7 +42,7 @@ describe("Admin Products Store Unit Tests (P6-03)", () => {
 
       expect(activeCount).toBe(120);
       expect(draftCount).toBe(15);
-      expect(archivedCount).toBe(5);
+      expect(archivedCount).toBe(48);
     });
   });
 
@@ -100,7 +100,7 @@ describe("Admin Products Store Unit Tests (P6-03)", () => {
     it("generates initial catalog when localStorage is empty", () => {
       expect(window.localStorage.getItem(ADMIN_PRODUCTS_STORAGE_KEY)).toBeNull();
       const loaded = loadAdminProducts();
-      expect(loaded.length).toBe(140);
+      expect(loaded.length).toBe(183);
       expect(window.localStorage.getItem(ADMIN_PRODUCTS_STORAGE_KEY)).not.toBeNull();
     });
   });

@@ -1,6 +1,6 @@
-/**
+﻿/**
  * Calibrated Surgical Recommendation & Affinity Engine
- * Wrangler Surgical Instruments · P5-12
+ * Wrangler Surgical Instruments Â· P5-12
  *
  * Provides:
  * 1. Multi-facet similarity matching (Category, Clinical Grade, Length Proximity, Curvature, Metallurgy)
@@ -93,145 +93,145 @@ interface ClinicalAffinityEntry {
  * Pre-calibrated surgical pairings for core catalog items
  */
 const CLINICAL_AFFINITY_DICTIONARY: Record<string, ClinicalAffinityEntry> = {
-  // WR-101-120: Adson Tissue Forceps 120mm (1x2 Teeth)
-  "WR-101-120": {
+  // WR-TF-001: Adson Tissue Forceps 120mm (1x2 Teeth)
+  "WR-TF-001": {
     procedureTitle: "Tissue Dissection & Primary Wound Closure Suite",
     procedureCategory: "Plastic, ENT & Reconstructive Surgery",
     description:
       "Gold-standard 3-instrument clinical tray pairing micro-toothed tissue grasping with curved soft-tissue dissection and TC-reinforced needle drive.",
     companionSkus: [
       {
-        sku: "WR-204-145",
+        sku: "WR-SS-001",
         reason: "Primary Dissection: Curved Metzenbaum Dissecting Scissors 145mm",
       },
       {
-        sku: "WR-305-180",
+        sku: "WR-NH-001",
         reason: "Precision Closure: Mayo-Hegar Needle Holder 180mm TC Gold",
       },
     ],
   },
 
-  // WR-204-145: Metzenbaum Dissecting Scissors 145mm Curved
-  "WR-204-145": {
+  // WR-SS-001: Metzenbaum Dissecting Scissors 145mm Curved
+  "WR-SS-001": {
     procedureTitle: "General Soft-Tissue Dissection & Ligation Set",
     procedureCategory: "General, Gynecological & Thoracic Surgery",
     description:
       "Triple-forged curved dissecting scissors paired with calibrated 1x2 tissue forceps and heavy needle holder for deep cavity dissection.",
     companionSkus: [
       {
-        sku: "WR-101-120",
+        sku: "WR-TF-001",
         reason: "Counter-Traction: Adson Tissue Forceps 120mm (1x2 Teeth)",
       },
       {
-        sku: "WR-305-180",
+        sku: "WR-NH-001",
         reason: "Cavity Closure: Mayo-Hegar Needle Holder 180mm TC Gold",
       },
     ],
   },
 
-  // WR-305-180: Mayo-Hegar Needle Holder 180mm TC Gold
-  "WR-305-180": {
+  // WR-NH-001: Mayo-Hegar Needle Holder 180mm TC Gold
+  "WR-NH-001": {
     procedureTitle: "Operating Theatre Suture & Ligation Station",
     procedureCategory: "Cardiovascular, General & Orthopedic Surgery",
     description:
       "Tungsten carbide reinforced needle driver paired with tissue forceps and curved surgical shears for secure continuous and interrupted suturing.",
     companionSkus: [
       {
-        sku: "WR-101-120",
+        sku: "WR-TF-001",
         reason: "Tissue Alignment: Adson Tissue Forceps 120mm",
       },
       {
-        sku: "WR-204-145",
+        sku: "WR-SS-001",
         reason: "Suture Trimming: Metzenbaum Dissecting Scissors 145mm",
       },
     ],
   },
 
-  // WR-410-180: Alexander Mastoid Chisel 180mm (6mm Width)
-  "WR-410-180": {
+  // WR-CO-001: Alexander Mastoid Chisel 180mm (6mm Width)
+  "WR-CO-001": {
     procedureTitle: "Orthopedic Osteotomy & Bone Exposure Suite",
     procedureCategory: "Orthopedic, Spine & ENT Mastoidectomy",
     description:
       "Calibrated 6mm mastoid chisel paired with double-ended Freer periosteal elevator and self-retaining 3x4 retractor for controlled bone sculpting.",
     companionSkus: [
       {
-        sku: "WR-802-180",
+        sku: "WR-PE-001",
         reason: "Periosteal Reflection: Freer Periosteal Elevator 180mm",
       },
       {
-        sku: "WR-715-130",
+        sku: "WR-SR-001",
         reason: "Surgical Retraction: Weitlaner Self-Retaining Retractor 130mm",
       },
     ],
   },
 
-  // WR-512-200: Cantabra TiAlN Coated Bipolar Forceps 200mm Bayonet
-  "WR-512-200": {
+  // WR-IA-001: Cantabra TiAlN Coated Bipolar Forceps 200mm Bayonet
+  "WR-IA-001": {
     procedureTitle: "Neurosurgical Micro-Hemostasis Suite",
     procedureCategory: "Neurosurgery & Cranial Micro-Intervention",
     description:
       "Non-stick TiAlN coagulation bayonet forceps combined with micro tissue forceps and calibrated scalpel handle for precision deep dissection.",
     companionSkus: [
       {
-        sku: "WR-101-120",
+        sku: "WR-TF-001",
         reason: "Micro Manipulation: Adson Tissue Forceps 120mm",
       },
       {
-        sku: "WR-601-140",
+        sku: "WR-SC-001",
         reason: "Incision Planning: SUSI Scalpel Handle #3 with Ruler",
       },
     ],
   },
 
-  // WR-601-140: SUSI Single-Use Surgical Scalpel Handle #3
-  "WR-601-140": {
+  // WR-SC-001: SUSI Single-Use Surgical Scalpel Handle #3
+  "WR-SC-001": {
     procedureTitle: "Outpatient Minor Surgery & Excision Set",
     procedureCategory: "Emergency, Dermatology & OPD Minor Surgery",
     description:
       "Gamma-sterile scalpel handle with metric millimeter ruler paired with tissue grasping forceps and dissecting shears for sterile excision.",
     companionSkus: [
       {
-        sku: "WR-101-120",
+        sku: "WR-TF-001",
         reason: "Skin Flap Eversion: Adson Tissue Forceps 120mm",
       },
       {
-        sku: "WR-204-145",
+        sku: "WR-SS-001",
         reason: "Undermining Margin: Metzenbaum Dissecting Scissors 145mm",
       },
     ],
   },
 
-  // WR-715-130: Weitlaner Self-Retaining Retractor 130mm (3x4 Blunt)
-  "WR-715-130": {
+  // WR-SR-001: Weitlaner Self-Retaining Retractor 130mm (3x4 Blunt)
+  "WR-SR-001": {
     procedureTitle: "Deep Cavity Exposure & Surgical Field Retraction",
     procedureCategory: "Spine, Vascular & Orthopedic Surgery",
     description:
       "Self-retaining ratchet retractor paired with curved dissecting scissors and bone chisel for hands-free operative visualization.",
     companionSkus: [
       {
-        sku: "WR-204-145",
+        sku: "WR-SS-001",
         reason: "Tissue Cleavage: Metzenbaum Dissecting Scissors 145mm",
       },
       {
-        sku: "WR-410-180",
+        sku: "WR-CO-001",
         reason: "Bone Preparation: Alexander Mastoid Chisel 180mm",
       },
     ],
   },
 
-  // WR-802-180: Freer Periosteal Elevator 180mm Double-Ended
-  "WR-802-180": {
+  // WR-PE-001: Freer Periosteal Elevator 180mm Double-Ended
+  "WR-PE-001": {
     procedureTitle: "Subperiosteal Preparation & Exposure Station",
     procedureCategory: "Oral, Maxillofacial & Orthopedic Surgery",
     description:
       "Double-ended sharp/blunt Freer periosteal elevator paired with mastoid osteotome chisel and self-retaining retractor for atraumatic flap raising.",
     companionSkus: [
       {
-        sku: "WR-410-180",
+        sku: "WR-CO-001",
         reason: "Cortical Resection: Alexander Mastoid Chisel 180mm",
       },
       {
-        sku: "WR-715-130",
+        sku: "WR-SR-001",
         reason: "Tissue Field Clearance: Weitlaner Retractor 130mm",
       },
     ],
@@ -303,10 +303,10 @@ export function calculateSimilarityScore(
     const diff = Math.abs(candidate.length_mm - target.length_mm);
     if (diff <= 15) {
       score += 20;
-      reasons.push(`Close Length Dimension (±${diff} mm)`);
+      reasons.push(`Close Length Dimension (Â±${diff} mm)`);
     } else if (diff <= 35) {
       score += 12;
-      reasons.push(`Length Proximity (±${diff} mm)`);
+      reasons.push(`Length Proximity (Â±${diff} mm)`);
     } else {
       const targetBracket =
         target.length_mm <= 130 ? "compact" : target.length_mm <= 180 ? "mid" : "long";
@@ -695,3 +695,4 @@ export async function fetchCoQuotedProductsFromSupabase(
     return null;
   }
 }
+

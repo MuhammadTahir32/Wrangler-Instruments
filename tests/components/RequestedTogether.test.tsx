@@ -42,7 +42,7 @@ vi.mock("@tanstack/react-router", () => ({
 
 describe("Requested Together & Related Instruments Component Suite (P5-12)", () => {
   const allItems = getCompleteCatalogItems();
-  const sampleForceps = allItems.find((i) => i.sku === "WR-101-120")!;
+  const sampleForceps = allItems.find((i) => i.sku === "WR-TF-001")!;
   const sampleBundle = getCoQuotedBundle(sampleForceps, allItems);
   const sampleRelated = getRelatedProductsByFacets(sampleForceps, allItems, 4);
 
