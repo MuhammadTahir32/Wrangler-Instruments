@@ -354,3 +354,19 @@ export {
 } from "./inventory";
 
 
+
+// Customers & CRM Module (P6-13)
+export {
+  AdminCustomersPage,
+  CustomerDetailDrawer,
+  useAdminCustomersStore,
+  createInitialCustomers,
+  loadCustomersFromStorage,
+  saveCustomersToStorage,
+  ADMIN_CUSTOMERS_STORAGE_KEY,
+  type CustomerRecord,
+  type CustomerSegment,
+  type CustomerAddress,
+  type CustomerCrmNote,
+  type CustomerState,
+} from "./customers";

@@ -22,6 +22,7 @@ import {
   AdminTeamPage,
   AdminDashboardPage,
   AdminInventoryPage,
+  AdminCustomersPage,
 } from "@/features/admin";
 
 export const adminRoute = createRoute({
@@ -109,6 +110,12 @@ export const adminInventoryRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: "inventory",
   component: AdminInventoryPage,
+});
+
+export const adminCustomersRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "customers",
+  component: AdminCustomersPage,
 });
 
 function AdminProductsRouteComponent(): React.JSX.Element {
