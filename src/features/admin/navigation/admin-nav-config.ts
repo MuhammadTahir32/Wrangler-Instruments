@@ -19,6 +19,7 @@ import {
   Settings,
   Key,
   Activity,
+  BookOpen,
 } from "lucide-react";
 import type { StaffMemberProfile } from "../auth/admin-auth-store";
 import { checkStaffPermission } from "../auth/admin-auth-store";
@@ -152,6 +153,15 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         icon: UploadCloud,
         permission: "catalog.write",
         description: "Batch import products, attributes, and stock tiers",
+      },
+      {
+        id: "content",
+        label: "Content & Editorial CMS",
+        href: "/admin/content",
+        icon: BookOpen,
+        permission: "catalog.read",
+        description: "Clinical guides, pages, site blocks, vouchers & facilities",
+        shortcut: "G then K",
       },
     ],
   },

@@ -370,3 +370,26 @@ export {
   type CustomerCrmNote,
   type CustomerState,
 } from "./customers";
+
+// Content & Editorial Module (P6-14)
+export {
+  AdminContentPage,
+  ArticleEditorDrawer,
+  PageEditorDrawer,
+  SiteBlockModal,
+  PromotionModal,
+  LocationModal,
+  useAdminContentStore,
+  createInitialContentState,
+  loadContentStateFromStorage,
+  saveContentStateToStorage,
+  ADMIN_CONTENT_STORAGE_KEY,
+  ARTICLE_CATEGORY_CONFIG,
+  type ArticleRecord,
+  type ArticleCategory,
+  type PageRecord,
+  type SiteBlockRecord,
+  type PromotionRecord,
+  type LocationRecord,
+  type ContentState,
+} from "./content";
