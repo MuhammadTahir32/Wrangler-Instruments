@@ -331,3 +331,26 @@ export {
   type DashboardState,
 } from "./dashboard";
 
+// Inventory & Warehouse Module (P6-12)
+export {
+  AdminInventoryPage,
+  StockAdjustmentModal,
+  useAdminInventoryStore,
+  createInitialInventoryState,
+  loadInventoryStateFromStorage,
+  saveInventoryStateToStorage,
+  computeStockHealth,
+  ADMIN_INVENTORY_STORAGE_KEY,
+  LOCATION_CONFIG,
+  REASON_CONFIG,
+  type InventoryItem,
+  type InventoryMovement,
+  type InventoryLocationCode,
+  type StockHealthStatus,
+  type MovementReason,
+  type InventoryState,
+  type AdjustStockInput,
+  type StockAdjustmentModalProps,
+} from "./inventory";
+
+

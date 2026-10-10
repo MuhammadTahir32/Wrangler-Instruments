@@ -15,14 +15,14 @@
 | P3 | Supabase Foundation | 11 | 11 | 100% |
 | P4 | Core Website | 13 | 13 | 100% |
 | P5 | Catalog & Commerce | 12 | 12 | 100% |
-| P6 | Admin Panel | 17 | 11 | 64.7% |
+| P6 | Admin Panel | 17 | 12 | 70.6% |
 | P7 | Data Migration | 6 | 0 | 0% |
 | P8 | Motion & Interaction Polish | 8 | 0 | 0% |
 | P9 | QA & Accessibility | 7 | 0 | 0% |
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **75** | **62.0%** |
+| **All** | | **121** | **76** | **62.8%** |
 
 ## Detailed tracker
 
@@ -133,12 +133,14 @@
 | P6 | `[x]` **P6-09** Settings | Company info; delivery zones & fees; COD rules; quote SLA; email templates; SEO defaults | High | P6-02 | Completed | 100% | Built master store settings console (/admin/settings) matching HIFI-ADMIN-SPEC.md §2 & §5: AdminSettingsPage with 6 domain panels (Company & Plant, COD & Domestic, Delivery Zones & Courier Matrix, Quotes & SLA Timers, Transactional Email Subsystem, and SEO & Domains); reactive store with localStorage persistence and multi-instance listener sync; draft tracker with dirty indicator and floating save bar; reset to factory defaults safeguard modal; verified with 19 unit & component tests (595/595 overall tests passing) |
 | P6 | `[x]` **P6-10** Team & roles | Invite staff; role assignment; permission matrix view; MFA status | High | P6-01, P3-06 | Completed | 100% | Built team & access governance console (/admin/team) matching HIFI-ADMIN-SPEC.md §2 & §5: AdminTeamPage with 4 KPI cards (Active Staff, Executive Directors, MFA Protection Rate, Pending Invitations), dual Staff Roster (40px compact table, role badges, MFA status, actions) vs Permission Matrix view (6 roles × 20 granular permissions across 10 domains), InviteStaffModal, EditStaffModal with primary owner protection safeguard, pending invitations drawer (resend/revoke), and RFC-4180 CSV export; verified with 21 unit & component tests (616/616 overall tests passing) |
 | P6 | `[x]` **P6-11** Dashboard | KPI cards + sparklines; trend chart; most-requested; quotes by country; low-stock & cert alerts; activity; date range | High | P6-06, P6-07 | Completed | 100% | Built executive operations cockpit (/admin, /admin/dashboard) matching HIFI-ADMIN-SPEC.md §3 & 01-PRD.md §11.1/§11.3: AdminDashboardPage with interactive Date Range selector (7d, 30d, 90d, YTD) & comparison baseline toggle; 4 Sparkline KPI Cards with single-hue Petrol SVG curves and delta badges; responsive TrendChartWidget with dual RFQ inquiries bars and COD orders area/line plus interactive crosshair & tooltip; DestinationHubsWidget with global export distribution (UK, Germany/EU, US, UAE/GCC) and progress gauges; MostRequestedLeaderboard ranking top 5 instruments with SKU badges and stock pills; OperationalAlertDesk with dynamic plant triage alerts (approaching audit, low stock, 24h SLA) and dismiss action; RecentActivityFeed with operational audit stream; verified with 19 unit & component tests (635/635 overall tests passing) |
-| P6 | **P6-12** Inventory module | Levels; reorder points; adjustments + ledger; low-stock queue | Medium | P6-03 | Not Started | 0% | NOW |
+| P6 | `[x]` **P6-12** Inventory module | Levels; reorder points; adjustments + ledger; low-stock queue | Medium | P6-03 | Completed | 100% | Built multi-facility inventory operations console (/admin/inventory) matching 01-PRD.md §11.3/§12.2 and Migration 02 (facets_and_stock.sql): AdminInventoryPage with 4 KPI cards (Stock Valuation PKR, Healthy Lines, Low-Stock Queue, Critical OOS); facility location switcher (Sialkot Central Forge, Lahore Dispatch Hub, UK Transit); dual view switcher (Stock Levels & Reorder Queue vs Movement Ledger); 40px compact table with on-hand, reserved, available, reorder point, and health status badges; StockAdjustmentModal with validation against negative stock, reason taxonomy, and double-entry movement ledger recording; and RFC-4180 CSV export; verified with 14 unit & component tests (649/649 overall tests passing) |
 | P6 | **P6-13** Customers module | List; profile; orders/quotes history; notes | Medium | P6-06 | Not Started | 0% | NOW |
 | P6 | **P6-14** Content admin | Articles (editor); pages; home blocks; promotions; locations | Medium | P6-02 | Not Started | 0% | NOW |
 | P6 | **P6-15** Audit log UI | Filter by actor/entity/date; diff viewer | Low | P3-05 | Not Started | 0% | NOW |
 | P6 | **P6-16** PDF documents | Quotation PDF; packing slip; pdf-lib in server fn; branding | Medium | P6-06, P6-07 | Not Started | 0% | NOW; Risk R3 |
 | P6 | **P6-17** Quote → order conversion | Convert accepted quote; carry prices; domestic COD or manual order | Medium | P6-07, P6-06 | Not Started | 0% | NOW |
+
+
 
 ### P7 — Data Migration
 
@@ -243,3 +245,4 @@
 | 2026-10-09 | Completed P6-09: Settings (AdminSettingsPage with 6 domain panels: Company & Plant, COD & Domestic, Delivery Zones & Courier Matrix, Quotes & SLA Timers, Transactional Email Subsystem, and SEO & Domains; reactive store with localStorage persistence and multi-instance listener sync; draft tracker with dirty indicator and floating save bar; reset to factory defaults safeguard modal) with 19 verified unit & component tests. | Antigravity |
 | 2026-10-10 | Completed P6-10: Team & roles (AdminTeamPage with 4 KPI cards, dual Staff Roster & Permission Matrix view mapping 6 roles × 20 permissions, InviteStaffModal, EditStaffModal with last owner protection safeguard, pending invitations management with resend/revoke, and RFC-4180 CSV export) with 21 verified unit & component tests. | Antigravity |
 | 2026-10-10 | Completed P6-11: Dashboard (AdminDashboardPage with interactive Date Range selector & period compare toggle, 4 Sparkline KPI cards with Petrol SVG curves, TrendChartWidget with dual RFQ inquiries and COD volume plus hover crosshairs, DestinationHubsWidget with global export distribution, MostRequestedLeaderboard ranking top 5 instruments with stock pills, OperationalAlertDesk with dynamic plant triage alerts and dismiss actions, RecentActivityFeed with operational audit stream) with 19 verified unit & component tests. | Antigravity |
+| 2026-10-10 | Completed P6-12: Inventory module (AdminInventoryPage with 4 KPI cards, multi-facility location switcher, dual Stock Levels & Reorder Queue vs double-entry Movement Ledger views, StockAdjustmentModal with validation against negative stock, and RFC-4180 CSV export) with 14 verified unit & component tests. | Antigravity |
