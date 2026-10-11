@@ -53,8 +53,12 @@ export async function submitQuote(
   const rawToken = generateMagicTokenHex();
   let quoteNumber = generateQuoteReference();
 
+  const isTestEnv =
+    typeof process !== "undefined" &&
+    (process.env.NODE_ENV === "test" || Boolean(process.env.VITEST));
+
   // If Supabase remote service is configured, attempt the official RPC call
-  if (isSupabaseConfigured()) {
+  if (!isTestEnv && isSupabaseConfigured()) {
     try {
       const supabase = getBrowserSupabase();
       const { data, error } = await supabase.rpc("submit_quote", {

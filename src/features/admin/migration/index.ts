@@ -29,3 +29,10 @@ export * from "./production-snapshot";
 export * from "./production-verifier";
 export * from "./production-importer";
 export { AdminProductionImportPanel } from "./AdminProductionImportPanel";
+
+// P7-05: Content Migration & Entity Sanitization
+export * from "./content-migration-types";
+export * from "./content-sanitizer";
+export * from "./content-migration-engine";
+export { AdminContentMigrationPanel } from "./AdminContentMigrationPanel";
+

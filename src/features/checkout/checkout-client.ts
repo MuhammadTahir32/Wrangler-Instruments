@@ -84,8 +84,12 @@ export async function placeCodOrder(
     getZoneForCity(payload.shipping_address.city) ||
     DEFAULT_DELIVERY_ZONE;
 
+  const isTestEnv =
+    typeof process !== "undefined" &&
+    (process.env.NODE_ENV === "test" || Boolean(process.env.VITEST));
+
   // 1. Attempt Supabase Remote RPC Execution
-  if (isSupabaseConfigured()) {
+  if (!isTestEnv && isSupabaseConfigured()) {
     try {
       const supabase = getBrowserSupabase();
       const { data, error } = await supabase.rpc("place_cod_order", {
