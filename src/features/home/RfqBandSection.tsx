@@ -22,27 +22,28 @@ export function RfqBandSection(): React.JSX.Element {
       id="rfq-intake"
       surface="petrol"
       indexNumber="09 / 09"
+      className="min-h-0 lg:h-[96svh] lg:min-h-[96svh]"
       eyebrow={
-        <Reveal variant="fade" delay={0.05}>
+        <Reveal variant="fade" delay={0.05} className="pt-[5px]">
           <Eyebrow index="09" variant="tungsten">
             DIRECT FACTORY QUOTATION & RFQ INTAKE
           </Eyebrow>
         </Reveal>
       }
       peek={
-        <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-white/80">
+        <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-white/80 w-full pb-1 mb-[5px]">
           <div>Sambrial Road, Sialkot Works · M.M. Alam Road, Lahore Logistics</div>
           <div>Response SLA: 24 Hours for Complete Tender Dossiers</div>
         </div>
       }
     >
-      <div className="max-w-4xl mx-auto text-center space-y-6">
+      <div className="max-w-4xl mx-auto text-center space-y-4 sm:space-y-5">
         <Reveal variant="up" delay={0.1}>
-          <div className="space-y-3">
+          <div className="space-y-2.5 sm:space-y-3 pt-[5px]">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-heading text-white tracking-tight">
               Equip Your Theatres Directly from the Sialkot Forge.
             </h2>
-            <p className="text-base sm:text-lg text-[var(--color-petrol-100)] max-w-2xl mx-auto font-light leading-relaxed">
+            <p className="text-sm sm:text-base md:text-lg text-[var(--color-petrol-100)] max-w-2xl mx-auto font-light leading-relaxed">
               Upload your instrument Bill of Quantities (BOQ), tender schedule, or custom OEM drawing. Receive factory-direct pricing with validated CE MDR conformity.
             </p>
           </div>

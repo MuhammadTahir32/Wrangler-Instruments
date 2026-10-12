@@ -89,15 +89,16 @@ export function ComplianceSection(): React.JSX.Element {
       id="compliance"
       surface="sunken"
       indexNumber="04 / 09"
+      className="min-h-0 lg:h-[96svh] lg:min-h-[96svh]"
       eyebrow={
-        <Reveal variant="fade" delay={0.05}>
+        <Reveal variant="fade" delay={0.05} className="pt-[5px]">
           <Eyebrow index="04" variant="petrol">
             VERIFIABLE REGULATORY REGISTRATIONS
           </Eyebrow>
         </Reveal>
       }
       peek={
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono text-[var(--text-muted)] w-full">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-xs font-mono text-[var(--text-muted)] w-full pb-1 mb-[5px]">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[var(--color-petrol-600)]" />
             <span>Notified Body Audited · Technical Documentation Files (TDF) Available</span>
@@ -112,9 +113,9 @@ export function ComplianceSection(): React.JSX.Element {
         </div>
       }
     >
-      <div className="space-y-4 lg:space-y-5">
+      <div className="space-y-3.5 lg:space-y-4">
         <Reveal variant="up" delay={0.1}>
-          <div className="max-w-2xl space-y-1 sm:space-y-1.5">
+          <div className="max-w-2xl space-y-1 sm:space-y-1.5 pt-[5px]">
             <h2 className="text-2xl sm:text-3xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
               Audited Quality, Documented by Law.
             </h2>
@@ -125,7 +126,7 @@ export function ComplianceSection(): React.JSX.Element {
         </Reveal>
 
         {/* 3x2 Grid of Regulatory Badge Cards with 60ms Stagger */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
           {VERIFIABLE_CERTIFICATES.map((cert, idx) => (
             <Reveal key={cert.certificateNumber} variant="up" delay={0.15 + (idx % 3) * 0.06} className="h-full">
               <CertTag

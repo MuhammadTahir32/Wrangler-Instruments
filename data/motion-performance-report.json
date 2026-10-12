@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-12T15:59:14.437Z",
+  "timestamp": "2026-10-12T16:20:24.022Z",
   "status": "PASS",
   "longTaskViolations": 0,
   "clsWarnings": 0,
@@ -41,7 +41,7 @@
       "compositorOnly": true,
       "clsSafe": true,
       "reducedMotionSupported": true,
-      "domNodeEstimate": 298
+      "domNodeEstimate": 300
     },
     {
       "id": "05",
@@ -68,7 +68,7 @@
       "compositorOnly": true,
       "clsSafe": true,
       "reducedMotionSupported": true,
-      "domNodeEstimate": 250
+      "domNodeEstimate": 252
     },
     {
       "id": "08",
@@ -77,7 +77,7 @@
       "compositorOnly": true,
       "clsSafe": true,
       "reducedMotionSupported": true,
-      "domNodeEstimate": 220
+      "domNodeEstimate": 222
     }
   ]
 }
