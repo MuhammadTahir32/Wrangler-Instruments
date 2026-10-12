@@ -61,15 +61,16 @@ export function ExportSection(): React.JSX.Element {
       id="export"
       surface="dark"
       indexNumber="06 / 09"
+      className="h-[96svh]"
       eyebrow={
-        <Reveal variant="fade" delay={0.05}>
+        <Reveal variant="fade" delay={0.05} className="pt-[5px]">
           <Eyebrow index="06" variant="tungsten">
             GLOBAL SUPPLY CORRIDORS & LOGISTICS
           </Eyebrow>
         </Reveal>
       }
       peek={
-        <div className="flex items-center justify-between text-xs font-mono text-[var(--color-steel-400)]">
+        <div className="flex items-center justify-between text-xs font-mono text-[var(--color-steel-400)] w-full pb-1 mb-[5px]">
           <div>Incoterms 2020: FOB Karachi / CIF London, Frankfurt, New York</div>
           <a
             href="/export-logistics"
@@ -81,10 +82,10 @@ export function ExportSection(): React.JSX.Element {
         </div>
       }
     >
-      <div className="space-y-4 xl:space-y-6">
+      <div className="space-y-2.5 sm:space-y-3 lg:space-y-3.5">
         {/* Section Headline */}
         <Reveal variant="up" delay={0.1}>
-          <div className="max-w-2xl space-y-1.5">
+          <div className="max-w-2xl space-y-1 sm:space-y-1.5 pt-[5px]">
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading text-white tracking-tight">
               From Sialkot to 42 Healthcare Markets.
             </h2>
@@ -103,7 +104,7 @@ export function ExportSection(): React.JSX.Element {
         </Reveal>
 
         {/* 4 Interactive Flight Corridor Cards in Balanced Horizontal Row */}
-        <div className="space-y-2">
+        <div className="space-y-1.5 sm:space-y-2">
           <div className="flex items-center justify-between">
             <div className="eyebrow text-[var(--color-tungsten-400)] text-[10px]">
               ESTABLISHED AIR & SEA CORRIDORS
@@ -113,7 +114,7 @@ export function ExportSection(): React.JSX.Element {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
             {EXPORT_CORRIDORS.map((corridor) => {
               const isSelected = activeCorridorId === corridor.id;
 
@@ -124,13 +125,13 @@ export function ExportSection(): React.JSX.Element {
                   onClick={() => setActiveCorridorId(corridor.id)}
                   onMouseEnter={() => setActiveCorridorId(corridor.id)}
                   data-testid={`corridor-card-${corridor.id}`}
-                  className={`w-full text-left p-3 rounded-sm transition-all duration-200 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-petrol-500)] ${
+                  className={`w-full text-left p-2.5 sm:p-3 rounded-sm transition-all duration-200 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-petrol-500)] ${
                     isSelected
                       ? "bg-[var(--color-ink-800)]/90 border border-[var(--color-petrol-500)] shadow-lg shadow-[rgba(0,168,150,0.1)]"
                       : "bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-steel-600)] hover:bg-[var(--color-ink-850)]"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1 mb-1.5">
+                  <div className="flex items-center justify-between gap-1 mb-1">
                     <div className="flex items-center gap-1.5 truncate">
                       <span
                         className={`w-1.5 h-1.5 rounded-full shrink-0 ${
@@ -146,7 +147,7 @@ export function ExportSection(): React.JSX.Element {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[var(--color-steel-400)] mb-1">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-[var(--color-steel-400)] mb-0.5">
                     <span className="truncate">{corridor.hub}</span>
                     <span className="text-[var(--color-petrol-400)] font-semibold shrink-0">
                       {corridor.leadTime}

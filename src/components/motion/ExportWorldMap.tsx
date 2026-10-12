@@ -115,17 +115,18 @@ export function ExportWorldMap({
   const activeHub = EXPORT_DESTINATIONS.find((h) => h.id === activeHubId);
 
   const handleSelect = (id: string) => {
+    setHoveredHubId(id);
     onSelectCorridor?.(id);
   };
 
   return (
     <LazyMotionRoot>
       <div
-        className={`relative w-full rounded-sm bg-[var(--color-ink-950)] border border-[var(--color-ink-800)] p-4 sm:p-6 overflow-hidden shadow-2xl ${className}`}
+        className={`relative w-full rounded-sm bg-[var(--color-ink-950)] border border-[var(--color-ink-800)] p-3 sm:p-4 overflow-hidden shadow-2xl ${className}`}
         data-testid="export-world-map"
       >
         {/* Radar Map Header HUD */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-ink-800)]/80 pb-3 mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--color-ink-800)]/80 pb-2 mb-2 sm:mb-2.5">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2.5 w-2.5">
               {!prefersReducedMotion && (
@@ -154,10 +155,11 @@ export function ExportWorldMap({
         </div>
 
         {/* SVG World Radar Display */}
-        <div className="relative w-full aspect-[16/9] sm:aspect-[2.1/1] select-none">
+        <div className="relative w-full h-[180px] sm:h-[210px] lg:h-[230px] xl:h-[250px] select-none flex items-center justify-center">
           <svg
             viewBox="0 0 800 380"
-            className="w-full h-full"
+            className="w-full h-full object-contain"
+            preserveAspectRatio="xMidYMid meet"
             aria-label="Interactive world export map showing flight corridors from Sialkot"
             role="img"
           >
@@ -228,7 +230,7 @@ export function ExportWorldMap({
               const pathD = `M ${SIALKOT_ORIGIN.x} ${SIALKOT_ORIGIN.y} Q ${dest.arcControlX} ${dest.arcControlY} ${dest.x} ${dest.y}`;
 
               return (
-                <g key={dest.id} className="cursor-pointer" onClick={() => handleSelect(dest.id)}>
+                <g key={dest.id} className="pointer-events-none">
                   {/* Subtle Background Arc Track */}
                   <path
                     d={pathD}
@@ -268,7 +270,7 @@ export function ExportWorldMap({
             })}
 
             {/* Sialkot Origin Beacon (32.49° N, 74.52° E) */}
-            <g transform={`translate(${SIALKOT_ORIGIN.x}, ${SIALKOT_ORIGIN.y})`}>
+            <g transform={`translate(${SIALKOT_ORIGIN.x}, ${SIALKOT_ORIGIN.y})`} className="pointer-events-none">
               {/* Radar Sonar Rings */}
               {!prefersReducedMotion && (
                 <>
@@ -278,7 +280,7 @@ export function ExportWorldMap({
                     stroke="var(--color-tungsten-400)"
                     strokeWidth="1"
                     opacity="0.4"
-                    className="animate-ping"
+                    className="animate-ping pointer-events-none"
                   />
                   <circle
                     r="20"
@@ -286,6 +288,7 @@ export function ExportWorldMap({
                     stroke="var(--color-tungsten-400)"
                     strokeWidth="0.5"
                     opacity="0.2"
+                    className="pointer-events-none"
                   />
                 </>
               )}
@@ -344,6 +347,13 @@ export function ExportWorldMap({
                     }
                   }}
                 >
+                  {/* Invisible Hitbox covering dot and badge to prevent edge gaps */}
+                  <circle
+                    r="22"
+                    fill="transparent"
+                    className="cursor-pointer"
+                  />
+
                   {/* Outer Pulse when active */}
                   {isSelected && !prefersReducedMotion && (
                     <circle
@@ -351,7 +361,7 @@ export function ExportWorldMap({
                       fill="none"
                       stroke="var(--color-petrol-400)"
                       strokeWidth="1.5"
-                      className="animate-ping"
+                      className="animate-ping pointer-events-none"
                       opacity="0.6"
                     />
                   )}
@@ -362,11 +372,11 @@ export function ExportWorldMap({
                     fill={isSelected ? "var(--color-petrol-400)" : "#1B2A2F"}
                     stroke={isSelected ? "#FFFFFF" : "var(--color-petrol-600)"}
                     strokeWidth="1.5"
-                    className="transition-all duration-200"
+                    className="transition-all duration-200 pointer-events-none"
                   />
 
                   {/* Airport Code Badge */}
-                  <g transform="translate(-16, -18)">
+                  <g transform="translate(-16, -18)" className="pointer-events-none">
                     <rect
                       x="0"
                       y="0"
@@ -396,8 +406,8 @@ export function ExportWorldMap({
         </div>
 
         {/* Interactive Active Corridor Inspection Strip */}
-        <div className="mt-4 pt-3 border-t border-[var(--color-ink-800)]/80">
-          <AnimatePresence>
+        <div className="mt-2.5 pt-2 border-t border-[var(--color-ink-800)]/80">
+          <AnimatePresence mode="wait">
             {activeHub ? (
               <m.div
                 key={activeHub.id}
@@ -405,7 +415,7 @@ export function ExportWorldMap({
                 animate={{ opacity: 1, y: 0 }}
                 exit={shouldAnimate ? { opacity: 0, y: -4 } : undefined}
                 transition={{ duration: shouldAnimate ? 0.15 : 0 }}
-                className="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[var(--color-ink-900)] p-3 rounded-sm border border-[var(--color-petrol-800)] text-xs font-mono"
+                className="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-[var(--color-ink-900)] p-2 sm:p-2.5 rounded-sm border border-[var(--color-petrol-800)] text-xs font-mono"
               >
                 <div>
                   <span className="text-[10px] text-[var(--color-steel-400)] block">

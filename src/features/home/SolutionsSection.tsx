@@ -151,15 +151,16 @@ export function SolutionsSection(): React.JSX.Element {
       id="solutions"
       surface="light"
       indexNumber="05 / 09"
+      className="h-[96svh]"
       eyebrow={
-        <Reveal variant="fade" delay={0.05}>
+        <Reveal variant="fade" delay={0.05} className="pt-[5px]">
           <Eyebrow index="05" variant="petrol">
             CLINICAL PROCUREMENT LANES
           </Eyebrow>
         </Reveal>
       }
       peek={
-        <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
+        <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)] w-full pb-1 mb-[5px]">
           <div>Domestic COD in Pakistan · Global Sea/Air Freight for Hospitals</div>
           <a
             href="/solutions"
@@ -171,13 +172,13 @@ export function SolutionsSection(): React.JSX.Element {
         </div>
       }
     >
-      <div className="space-y-8">
+      <div className="space-y-3 lg:space-y-4">
         <Reveal variant="up" delay={0.1}>
-          <div className="max-w-2xl space-y-2">
-            <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
+          <div className="max-w-2xl space-y-1 sm:space-y-1.5 pt-[5px]">
+            <h2 className="text-2xl sm:text-3xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
               Engineered for Every Clinical Theatre.
             </h2>
-            <p className="text-base text-[var(--text-muted)] font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] font-light leading-relaxed">
               Whether your facility requires sterile disposable kits to bypass central decontamination or heavy-duty reusable sets for trauma theaters.
             </p>
           </div>
@@ -185,12 +186,12 @@ export function SolutionsSection(): React.JSX.Element {
 
         {/* Tab Controls (WAI-ARIA 1.2 Tabs Pattern + Framer Shared-Layout Pill) */}
         <LazyMotionRoot>
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div
               role="tablist"
               aria-label="Clinical procurement solutions lanes"
               aria-orientation="horizontal"
-              className="relative flex flex-wrap items-center gap-2 border-b border-[var(--border-default)] pb-4"
+              className="relative flex flex-wrap items-center gap-2 border-b border-[var(--border-default)] pb-2.5 sm:pb-3"
             >
               {SOLUTIONS_DATA.map((lane, idx) => {
                 const isSelected = lane.id === activeLaneId;
@@ -209,7 +210,7 @@ export function SolutionsSection(): React.JSX.Element {
                     onClick={() => setActiveLaneId(lane.id)}
                     onKeyDown={(e) => handleKeyDown(e, idx)}
                     data-testid={`solutions-tab-${lane.id}`}
-                    className={`relative px-4 py-2.5 rounded-sm text-xs font-semibold tracking-wide uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-petrol-600)] focus-visible:ring-offset-2 ${
+                    className={`relative px-3.5 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-petrol-600)] focus-visible:ring-offset-2 ${
                       isSelected
                         ? "text-white"
                         : "bg-[var(--color-steel-100)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--color-steel-200)]"
@@ -295,29 +296,29 @@ export function SolutionsSection(): React.JSX.Element {
                   duration: shouldAnimate ? 0.25 : 0,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[var(--surface)] p-6 sm:p-8 border border-[var(--border-default)] rounded-none shadow-sm"
+                className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center bg-[var(--surface)] p-4 sm:p-5 lg:p-6 border border-[var(--border-default)] rounded-none shadow-sm"
               >
                 {/* Specimen Plate on the Left (5 cols) */}
                 <div className="lg:col-span-5 flex justify-center">
-                  <div className="w-full max-w-sm">
+                  <div className="w-full max-w-[210px] sm:max-w-[230px] lg:max-w-[250px]">
                     <Plate
                       aspectRatio="4/5"
                       sku={activeLane.sku}
                       dimension={activeLane.dimension}
                       className="bg-[var(--color-steel-50)] border-[var(--border-default)] shadow-sm"
                     >
-                      <div className="flex flex-col items-center justify-center p-4 text-center space-y-3">
-                        <div className="w-24 h-24 rounded-full bg-[var(--color-petrol-50)] border border-[var(--color-petrol-200)] flex items-center justify-center">
+                      <div className="flex flex-col items-center justify-center p-3 text-center space-y-2">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[var(--color-petrol-50)] border border-[var(--color-petrol-200)] flex items-center justify-center">
                           {activeLane.id === "electrosurgery" ? (
-                            <Zap className="w-10 h-10 text-[var(--color-tungsten-700)]" />
+                            <Zap className="w-7 h-7 sm:w-8 sm:h-8 text-[var(--color-tungsten-700)]" />
                           ) : (
-                            <Sparkles className="w-10 h-10 text-[var(--color-petrol-600)]" />
+                            <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-[var(--color-petrol-600)]" />
                           )}
                         </div>
-                        <h4 className="text-sm font-bold font-heading text-[var(--text-primary)]">
+                        <h4 className="text-xs sm:text-sm font-bold font-heading text-[var(--text-primary)]">
                           {activeLane.name}
                         </h4>
-                        <p className="text-xs font-mono text-[var(--color-petrol-600)]">
+                        <p className="text-[11px] font-mono text-[var(--color-petrol-600)]">
                           {activeLane.tagline}
                         </p>
                       </div>
@@ -326,21 +327,21 @@ export function SolutionsSection(): React.JSX.Element {
                 </div>
 
                 {/* Technical Specifications Table on the Right (7 cols) */}
-                <div className="lg:col-span-7 space-y-5">
+                <div className="lg:col-span-7 space-y-3 sm:space-y-4">
                   <div>
-                    <div className="eyebrow text-[var(--color-tungsten-700)] text-xs mb-1">
+                    <div className="eyebrow text-[var(--color-tungsten-700)] text-[11px] mb-0.5">
                       LANE METRICS & COMPLIANCE
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold font-heading text-[var(--text-primary)]">
+                    <h3 className="text-lg sm:text-xl font-bold font-heading text-[var(--text-primary)]">
                       {activeLane.name}
                     </h3>
-                    <p className="text-xs text-[var(--text-muted)] mt-1">
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
                       Recommended for: {activeLane.target}
                     </p>
                   </div>
 
                   {/* Spec Matrix List */}
-                  <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
+                  <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-2 text-xs">
                     <div className="spec-row">
                       <span className="font-mono text-[var(--text-muted)]">REGULATORY DEVICE CLASS</span>
                       <span className="font-semibold text-[var(--text-primary)]">{activeLane.deviceClass}</span>
@@ -366,10 +367,10 @@ export function SolutionsSection(): React.JSX.Element {
                     </div>
                   </div>
 
-                  <div className="pt-2">
+                  <div className="pt-1">
                     <a
                       href={activeLane.ctaLink}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-sm focus-visible"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-sm focus-visible"
                     >
                       <span>Request Quotation for {activeLane.name}</span>
                       <ArrowRight className="w-3.5 h-3.5" />

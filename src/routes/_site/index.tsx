@@ -48,6 +48,13 @@ export function HomePage(): React.JSX.Element {
       {/* Frame 06: Global Supply Corridors & World Radar */}
       <ExportSection />
 
+      {/* Frame 06 / Frame 07 Calibrated Engineering Divider */}
+      <div
+        role="separator"
+        aria-label="Frame 06 and Frame 07 Divider"
+        className="w-full h-[2px] bg-gradient-to-r from-[var(--color-ink-950)] via-[var(--color-tungsten-500)]/60 to-[var(--color-ink-950)] relative z-20"
+      />
+
       {/* Frame 07: OEM & Private Label Program */}
       <OemSection />
 

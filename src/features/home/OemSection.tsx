@@ -54,16 +54,9 @@ export function OemSection(): React.JSX.Element {
     <SectionFrame
       id="oem"
       surface="dark"
-      indexNumber="07 / 09"
-      eyebrow={
-        <Reveal variant="fade" delay={0.05}>
-          <Eyebrow index="07" variant="tungsten">
-            CONTRACT MANUFACTURING & OEM PROGRAM
-          </Eyebrow>
-        </Reveal>
-      }
+      className="h-[96svh]"
       peek={
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono text-[var(--color-steel-400)] w-full">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono text-[var(--color-steel-400)] w-full pb-1 mb-[5px]">
           <div>Confidentiality Assured: Bilateral NDA Pre-Executed Before Tooling Blueprints</div>
           <a
             href="/solutions/private-label"
@@ -75,11 +68,19 @@ export function OemSection(): React.JSX.Element {
         </div>
       }
     >
-      <div className="space-y-6 lg:space-y-8">
+      <div className="space-y-3.5 sm:space-y-4 lg:space-y-5">
         {/* Section Headline & Capabilities Overview */}
         <Reveal variant="up" delay={0.1}>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4">
+            <div className="max-w-2xl space-y-1.5 pt-[5px]">
+              <div className="flex items-center justify-between text-xs font-mono mb-1.5">
+                <Eyebrow index="07" variant="tungsten">
+                  CONTRACT MANUFACTURING & OEM PROGRAM
+                </Eyebrow>
+                <span className="text-[var(--color-steel-400)] opacity-80 font-mono text-xs">
+                  FRAME 07 / 09
+                </span>
+              </div>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading text-white tracking-tight">
                 Private-Label & Custom Surgical Forging.
               </h2>
@@ -89,7 +90,7 @@ export function OemSection(): React.JSX.Element {
             </div>
 
             {/* Quick Trust Badges */}
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono shrink-0">
               <span className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] text-[var(--color-steel-300)]">
                 <Shield className="w-3.5 h-3.5 text-[var(--color-tungsten-400)]" />
                 <span>NDA Protected</span>
@@ -107,7 +108,7 @@ export function OemSection(): React.JSX.Element {
         </Reveal>
 
         {/* 4-Step OEM Workflow Cards in Responsive 4-Column Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
           {OEM_WORKFLOW.map((item, idx) => {
             const Icon = item.icon;
             const isHovered = activeOemStep === item.step;
@@ -118,16 +119,16 @@ export function OemSection(): React.JSX.Element {
                   onMouseEnter={() => setActiveOemStep(item.step)}
                   onMouseLeave={() => setActiveOemStep(null)}
                   data-testid={`oem-step-${item.step}`}
-                  className={`h-full p-4 sm:p-5 rounded-sm border transition-all duration-200 cursor-pointer flex flex-col justify-between ${
+                  className={`h-full p-3 sm:p-3.5 rounded-sm border transition-all duration-200 cursor-pointer flex flex-col justify-between ${
                     isHovered
                       ? "bg-[var(--color-ink-850)] border-[var(--color-tungsten-700)] shadow-lg shadow-[rgba(210,169,58,0.08)] -translate-y-0.5"
                       : "bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-steel-600)]"
                   }`}
                 >
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
                       <div
-                        className={`w-9 h-9 rounded-sm border flex items-center justify-center transition-colors ${
+                        className={`w-8 h-8 rounded-sm border flex items-center justify-center transition-colors ${
                           isHovered
                             ? "bg-[var(--color-petrol-900)] border-[var(--color-petrol-600)] text-white"
                             : "bg-[var(--color-ink-950)] border-[var(--color-ink-800)] text-[var(--color-petrol-400)]"
@@ -158,7 +159,7 @@ export function OemSection(): React.JSX.Element {
                     </p>
                   </div>
 
-                  <div className="pt-3 mt-3 border-t border-[var(--color-ink-800)]/80 flex items-center justify-between text-[10px] font-mono text-[var(--color-steel-400)]">
+                  <div className="pt-2.5 mt-2.5 border-t border-[var(--color-ink-800)]/80 flex items-center justify-between text-[10px] font-mono text-[var(--color-steel-400)]">
                     <span>QUALITY AUDIT ✓</span>
                     <span className="text-[var(--color-tungsten-400)]">VALIDATED</span>
                   </div>
@@ -170,7 +171,7 @@ export function OemSection(): React.JSX.Element {
 
         {/* Action Dock */}
         <Reveal variant="up" delay={0.35}>
-          <div className="p-4 rounded-sm bg-[var(--color-ink-900)]/90 border border-[var(--color-ink-800)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-3 sm:p-3.5 rounded-sm bg-[var(--color-ink-900)]/90 border border-[var(--color-ink-800)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="text-xs">
               <span className="font-semibold text-white">Have custom drawings or OEM specifications? </span>
               <span className="text-[var(--color-steel-400)]">Our metallurgical engineers review technical drawings within 24 hours.</span>
