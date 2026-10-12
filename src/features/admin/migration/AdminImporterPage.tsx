@@ -19,6 +19,7 @@ import {
   Layers,
   ShieldCheck,
   Download,
+  Globe2,
 } from "lucide-react";
 import {
   ImportBatchResult,
@@ -29,6 +30,7 @@ import { AdminImagePipelinePanel } from "./AdminImagePipelinePanel";
 import { AdminDryRunQaPanel } from "./AdminDryRunQaPanel";
 import { AdminProductionImportPanel } from "./AdminProductionImportPanel";
 import { AdminContentMigrationPanel } from "./AdminContentMigrationPanel";
+import { AdminRedirectMapPanel } from "./AdminRedirectMapPanel";
 import { useOptionalAdminToast } from "../feedback/AdminToastContext";
 import { useAdminProductsStore } from "../products/admin-products-store";
 
@@ -48,7 +50,14 @@ export function AdminImporterPage(): React.JSX.Element {
 
   const [rawText, setRawText] = useState<string>(SAMPLE_WOO_CSV);
   const [activeTab, setActiveTab] = useState<
-    "records" | "issues" | "categories" | "images" | "qa" | "production" | "content"
+    | "records"
+    | "issues"
+    | "categories"
+    | "images"
+    | "qa"
+    | "production"
+    | "content"
+    | "redirects"
   >("records");
   const [importResult, setImportResult] = useState<ImportBatchResult | null>(() =>
     executeCatalogImport(SAMPLE_WOO_CSV, { isDryRun: true })
@@ -408,6 +417,19 @@ export function AdminImporterPage(): React.JSX.Element {
               <FileText className="w-3.5 h-3.5 text-petrol-700" />
               <span>Content Migration & Entities (P7-05)</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("redirects")}
+              className={`px-3 py-2 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
+                activeTab === "redirects"
+                  ? "border-petrol-800 text-petrol-900 bg-white"
+                  : "border-transparent text-steel-600 hover:text-ink-950"
+              }`}
+            >
+              <Globe2 className="w-3.5 h-3.5 text-petrol-700" />
+              <span>301 Redirects & Edge (P7-06)</span>
+            </button>
           </div>
 
           {/* Tab Content */}
@@ -575,6 +597,8 @@ export function AdminImporterPage(): React.JSX.Element {
             )}
 
             {activeTab === "content" && <AdminContentMigrationPanel />}
+
+            {activeTab === "redirects" && <AdminRedirectMapPanel />}
           </div>
         </div>
       )}

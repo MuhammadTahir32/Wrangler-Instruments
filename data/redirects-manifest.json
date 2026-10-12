@@ -1,162 +1,149 @@
 {
-  "version": "1.0",
-  "generated_at": "2026-10-07",
+  "version": "2.0",
+  "generated_at": "2026-10-11",
+  "edge_runtime": "cloudflare_workers",
+  "default_status": 301,
+  "cache_control": "public, max-age=31536000, immutable",
   "redirects": [
     {
-      "from": "/mdr",
-      "to": "/solutions/single-use",
+      "from": "/about-us",
+      "to": "/company",
       "status": 301,
-      "reason": "Merged Single-Use SUSI & EU MDR regulatory compliance page"
+      "category": "corporate",
+      "reason": "Company overview and milestone ruler modernization"
     },
     {
-      "from": "/mdr-compliance",
-      "to": "/solutions/single-use",
+      "from": "/contact-us",
+      "to": "/contact",
       "status": 301,
-      "reason": "MDR alias redirect"
+      "category": "corporate",
+      "reason": "Contact route modernization"
     },
     {
       "from": "/quality-assurance",
       "to": "/quality",
       "status": 301,
+      "category": "corporate",
       "reason": "Quality Assurance hub URL modernization"
     },
     {
       "from": "/certificates",
       "to": "/quality/certifications",
       "status": 301,
-      "reason": "Moved under Quality hub with verifiable records"
+      "category": "corporate",
+      "reason": "Moved under Quality hub with verifiable database records"
     },
     {
       "from": "/r-d",
       "to": "/quality/research-development",
       "status": 301,
-      "reason": "Moved under Quality hub"
+      "category": "corporate",
+      "reason": "R&D moved under Quality & Engineering hub"
     },
     {
       "from": "/research-and-development",
       "to": "/quality/research-development",
       "status": 301,
-      "reason": "Long-form alias"
+      "category": "corporate",
+      "reason": "Long-form alias for R&D hub"
     },
     {
-      "from": "/about-us",
-      "to": "/company",
+      "from": "/mdr",
+      "to": "/solutions/single-use",
       "status": 301,
-      "reason": "Company overview and milestone ruler"
+      "category": "corporate",
+      "reason": "Merged Single-Use SUSI & EU MDR regulatory compliance page"
     },
     {
-      "from": "/contact-us",
-      "to": "/contact",
+      "from": "/mdr-compliance",
+      "to": "/solutions/single-use",
       "status": 301,
-      "reason": "Contact route modernization"
+      "category": "corporate",
+      "reason": "MDR compliance alias"
     },
     {
       "from": "/sustainability",
       "to": "/company/sustainability",
       "status": 301,
+      "category": "csr_education",
       "reason": "Sustainability moved under Company corporate hub"
     },
     {
       "from": "/sustainability/ethical-manufacturing",
       "to": "/company/responsibility/ethical-manufacturing",
       "status": 301,
-      "reason": "CSR commitment page"
+      "category": "csr_education",
+      "reason": "CSR ethical manufacturing commitment page"
     },
     {
       "from": "/sustainability/child-labour-csr",
       "to": "/company/responsibility/child-labour-policy",
       "status": 301,
+      "category": "csr_education",
       "reason": "CSR anti-child-labour compliance policy"
     },
     {
       "from": "/sustainability/breast-cancer-awareness",
       "to": "/company/responsibility/breast-cancer-awareness",
       "status": 301,
-      "reason": "Community health initiative"
+      "category": "csr_education",
+      "reason": "Community health initiative policy route"
     },
     {
       "from": "/sustainability/how-electrosurgery-works",
       "to": "/resources/how-electrosurgery-works",
       "status": 301,
-      "reason": "Content taxonomy fix: educational clinical guide moved from CSR to Resources"
+      "category": "csr_education",
+      "reason": "Content taxonomy bug fix: clinical education guide moved to Resources Hub"
     },
     {
       "from": "/sustainability/types-of-surgical-instruments",
       "to": "/resources/types-of-surgical-instruments",
       "status": 301,
-      "reason": "Content taxonomy fix: core instrument guide moved from CSR to Resources"
+      "category": "csr_education",
+      "reason": "Content taxonomy bug fix: instrument taxonomy guide moved to Resources Hub"
     },
     {
       "from": "/sustainability/care-sterilization-of-equipment",
       "to": "/resources/care-sterilization-of-equipment",
       "status": 301,
-      "reason": "Content taxonomy fix: sterilization guide moved from CSR to Resources"
+      "category": "csr_education",
+      "reason": "Content taxonomy bug fix: sterilization guide moved to Resources Hub"
     },
     {
       "from": "/wishlist",
       "to": "/quote",
       "status": 301,
-      "reason": "Retail pattern deprecated; redirected to B2B Quote Basket"
+      "category": "retail_deprecation",
+      "reason": "Retail pattern deprecated: redirected to B2B Quote Basket"
     },
     {
       "from": "/book-appointment",
       "to": "/quote",
       "status": 301,
-      "reason": "Retail pattern replaced by Request Quote"
+      "category": "retail_deprecation",
+      "reason": "Retail pattern replaced by official Request for Quotation (RFQ)"
     },
     {
-      "from": "/product-category/forceps",
-      "to": "/categories/forceps",
+      "from": "/cart",
+      "to": "/basket",
       "status": 301,
-      "reason": "WooCommerce category prefix removed"
+      "category": "retail_deprecation",
+      "reason": "Standardized shopping cart path to surgical basket"
     },
     {
-      "from": "/product-category/scissors-shears",
-      "to": "/categories/scissors-shears",
+      "from": "/product-category/:slug",
+      "to": "/categories/:slug",
       "status": 301,
-      "reason": "WooCommerce category prefix removed"
-    },
-    {
-      "from": "/product-category/needle-holders",
-      "to": "/categories/needle-holders",
-      "status": 301,
-      "reason": "WooCommerce category prefix removed"
-    },
-    {
-      "from": "/product-category/retractors",
-      "to": "/categories/retractors",
-      "status": 301,
-      "reason": "WooCommerce category prefix removed"
-    },
-    {
-      "from": "/product-category/chisel-osteotome",
-      "to": "/categories/chisel-osteotome",
-      "status": 301,
-      "reason": "WooCommerce category prefix removed"
-    },
-    {
-      "from": "/product-category/knives-scalpel",
-      "to": "/categories/knives-scalpel",
-      "status": 301,
-      "reason": "WooCommerce category prefix removed"
-    },
-    {
-      "from": "/product-category/elevators",
-      "to": "/categories/elevators",
-      "status": 301,
-      "reason": "WooCommerce category prefix removed"
-    },
-    {
-      "from": "/product-category/biopsy-instruments",
-      "to": "/categories/biopsy-instruments",
-      "status": 301,
-      "reason": "WooCommerce category prefix removed"
+      "category": "categories",
+      "reason": "Eliminates redundant WooCommerce /product-category/ slug prefix"
     },
     {
       "from": "/product/:slug",
       "to": "/products/:slug",
       "status": 301,
-      "reason": "Standardized plural products path"
+      "category": "products",
+      "reason": "Standardizes singular legacy product paths to plural /products/:slug"
     }
   ]
 }
