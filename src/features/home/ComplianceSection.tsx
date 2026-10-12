@@ -112,22 +112,22 @@ export function ComplianceSection(): React.JSX.Element {
         </div>
       }
     >
-      <div className="space-y-8">
+      <div className="space-y-4 lg:space-y-5">
         <Reveal variant="up" delay={0.1}>
-          <div className="max-w-2xl space-y-2">
-            <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
+          <div className="max-w-2xl space-y-1 sm:space-y-1.5">
+            <h2 className="text-2xl sm:text-3xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
               Audited Quality, Documented by Law.
             </h2>
-            <p className="text-base text-[var(--text-muted)] font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] font-light leading-relaxed">
               Healthcare procurement mandates concrete verification. Our surgical manufacturing facility in Sialkot operates under strict third-party audited quality control systems. Click or tap any card to inspect audited scope.
             </p>
           </div>
         </Reveal>
 
         {/* 3x2 Grid of Regulatory Badge Cards with 60ms Stagger */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
           {VERIFIABLE_CERTIFICATES.map((cert, idx) => (
-            <Reveal key={cert.certificateNumber} variant="up" delay={0.15 + (idx % 3) * 0.06}>
+            <Reveal key={cert.certificateNumber} variant="up" delay={0.15 + (idx % 3) * 0.06} className="h-full">
               <CertTag
                 name={cert.name}
                 authority={cert.authority}
