@@ -8,7 +8,8 @@ import {
   CraftSection,
   ComplianceSection,
   SolutionsSection,
-  ExportOemSection,
+  ExportSection,
+  OemSection,
   ResourcesSection,
   RfqBandSection,
 } from "@/features/home";
@@ -44,13 +45,16 @@ export function HomePage(): React.JSX.Element {
       {/* Frame 05: Clinical Solutions Comparison Lanes */}
       <SolutionsSection />
 
-      {/* Frame 06: Global Supply Corridors & OEM Program */}
-      <ExportOemSection />
+      {/* Frame 06: Global Supply Corridors & World Radar */}
+      <ExportSection />
 
-      {/* Frame 07: Technical Guides & Metallurgy Knowledge Base */}
+      {/* Frame 07: OEM & Private Label Program */}
+      <OemSection />
+
+      {/* Frame 08: Technical Guides & Metallurgy Knowledge Base */}
       <ResourcesSection />
 
-      {/* Frame 08: Direct RFQ Intake Conversion Strip */}
+      {/* Frame 09: Direct RFQ Intake Conversion Strip */}
       <RfqBandSection />
     </div>
   );

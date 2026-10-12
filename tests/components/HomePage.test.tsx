@@ -6,6 +6,8 @@ import {
   CraftSection,
   ComplianceSection,
   SolutionsSection,
+  ExportSection,
+  OemSection,
   ExportOemSection,
   ResourcesSection,
   RfqBandSection,
@@ -108,9 +110,9 @@ describe("Home Page Static Build Suite (P4-03)", () => {
     });
   });
 
-  describe("<ExportOemSection /> (Section 06)", () => {
-    it("renders export corridors and OEM private label workflow", () => {
-      render(<ExportOemSection />);
+  describe("<ExportSection /> (Section 06)", () => {
+    it("renders export corridors and world radar stage", () => {
+      render(<ExportSection />);
 
       expect(
         screen.getByRole("heading", {
@@ -121,12 +123,30 @@ describe("Home Page Static Build Suite (P4-03)", () => {
 
       expect(screen.getAllByText(/London Heathrow/i)[0]).toBeInTheDocument();
       expect(screen.getAllByText(/Frankfurt/i)[0]).toBeInTheDocument();
-      expect(screen.getByText("Custom Laser Etching")).toBeInTheDocument();
-      expect(screen.getByText("Cleanroom Pouching")).toBeInTheDocument();
+      expect(screen.getByTestId("corridor-card-uk")).toBeInTheDocument();
     });
   });
 
-  describe("<ResourcesSection /> (Section 07)", () => {
+  describe("<OemSection /> (Section 07)", () => {
+    it("renders OEM private label 4-step workflow and consultation action", () => {
+      render(<OemSection />);
+
+      expect(
+        screen.getByRole("heading", {
+          level: 2,
+          name: /Private-Label & Custom Surgical Forging/i,
+        })
+      ).toBeInTheDocument();
+
+      expect(screen.getByText("Custom Laser Etching")).toBeInTheDocument();
+      expect(screen.getByText("Cleanroom Pouching")).toBeInTheDocument();
+      expect(screen.getByText("UDI Barcode Serialization")).toBeInTheDocument();
+      expect(screen.getByText("Export Customs & Logistics")).toBeInTheDocument();
+      expect(screen.getByText(/Consult with OEM Lead/i)).toBeInTheDocument();
+    });
+  });
+
+  describe("<ResourcesSection /> (Section 08)", () => {
     it("renders technical guides with reading time and tags", () => {
       render(<ResourcesSection />);
 
@@ -144,7 +164,7 @@ describe("Home Page Static Build Suite (P4-03)", () => {
     });
   });
 
-  describe("<RfqBandSection /> (Section 08)", () => {
+  describe("<RfqBandSection /> (Section 09)", () => {
     it("renders email intake form and handles submission", () => {
       render(<RfqBandSection />);
 

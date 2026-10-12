@@ -3,6 +3,8 @@ export { RangeSection } from "./RangeSection";
 export { CraftSection } from "./CraftSection";
 export { ComplianceSection } from "./ComplianceSection";
 export { SolutionsSection } from "./SolutionsSection";
+export { ExportSection } from "./ExportSection";
+export { OemSection } from "./OemSection";
 export { ExportOemSection } from "./ExportOemSection";
 export { ResourcesSection } from "./ResourcesSection";
 export { RfqBandSection } from "./RfqBandSection";

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-12T11:46:11.974Z",
+  "timestamp": "2026-10-12T14:03:50.289Z",
   "status": "PASS",
   "longTaskViolations": 0,
   "clsWarnings": 0,
@@ -59,7 +59,7 @@
       "compositorOnly": true,
       "clsSafe": true,
       "reducedMotionSupported": true,
-      "domNodeEstimate": 578
+      "domNodeEstimate": 42
     },
     {
       "id": "07",

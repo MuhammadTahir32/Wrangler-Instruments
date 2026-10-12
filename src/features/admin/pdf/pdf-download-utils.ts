@@ -31,7 +31,9 @@ export function downloadPdfBlob(bytes: Uint8Array, filename: string): void {
 
   // Clean up resource
   window.setTimeout(() => {
-    window.document.body.removeChild(anchor);
+    if (anchor.parentNode) {
+      anchor.parentNode.removeChild(anchor);
+    }
     window.URL.revokeObjectURL(objectUrl);
   }, 1000);
 }

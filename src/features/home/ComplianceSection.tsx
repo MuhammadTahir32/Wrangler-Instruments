@@ -88,7 +88,7 @@ export function ComplianceSection(): React.JSX.Element {
     <SectionFrame
       id="compliance"
       surface="sunken"
-      indexNumber="04 / 08"
+      indexNumber="04 / 09"
       eyebrow={
         <Reveal variant="fade" delay={0.05}>
           <Eyebrow index="04" variant="petrol">

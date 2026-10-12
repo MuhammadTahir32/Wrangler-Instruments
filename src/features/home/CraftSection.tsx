@@ -96,7 +96,7 @@ export function CraftSection(): React.JSX.Element {
       storyEyebrow="MANUFACTURING METALLURGY · SIALKOT, PAKISTAN"
       storyTitle="Triple-Forged Martensitic Craft."
       storyDescription="Surgical instruments cannot flex or lose blade alignment during surgery. Our four-stage manufacturing protocol guarantees lifetime integrity."
-      sectionIndex="03 / 08"
+      sectionIndex="03 / 09"
       surface="dark"
       pinDistance="+=2400"
       peek={

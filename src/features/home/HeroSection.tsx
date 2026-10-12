@@ -17,7 +17,7 @@ export function HeroSection(): React.JSX.Element {
     <SectionFrame
       id="hero"
       surface="dark"
-      indexNumber="01 / 08"
+      indexNumber="01 / 09"
       eyebrow={
         <Reveal variant="fade" delay={0.05}>
           <Eyebrow index="01" variant="tungsten">

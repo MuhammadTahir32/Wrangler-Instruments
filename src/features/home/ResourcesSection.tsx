@@ -42,10 +42,10 @@ export function ResourcesSection(): React.JSX.Element {
     <SectionFrame
       id="resources"
       surface="light"
-      indexNumber="07 / 08"
+      indexNumber="08 / 09"
       eyebrow={
         <Reveal variant="fade" delay={0.05}>
-          <Eyebrow index="07" variant="petrol">
+          <Eyebrow index="08" variant="petrol">
             TECHNICAL DOSSIERS & CLINICAL GUIDES
           </Eyebrow>
         </Reveal>

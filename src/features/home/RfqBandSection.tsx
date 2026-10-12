@@ -21,10 +21,10 @@ export function RfqBandSection(): React.JSX.Element {
     <SectionFrame
       id="rfq-intake"
       surface="petrol"
-      indexNumber="08 / 08"
+      indexNumber="09 / 09"
       eyebrow={
         <Reveal variant="fade" delay={0.05}>
-          <Eyebrow index="08" variant="tungsten">
+          <Eyebrow index="09" variant="tungsten">
             DIRECT FACTORY QUOTATION & RFQ INTAKE
           </Eyebrow>
         </Reveal>

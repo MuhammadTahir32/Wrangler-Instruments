@@ -102,7 +102,7 @@ export function RangeSection(): React.JSX.Element {
     <SectionFrame
       id="range"
       surface="light"
-      indexNumber="02 / 08"
+      indexNumber="02 / 09"
       eyebrow={
         <Eyebrow index="02" variant="petrol">
           MASTER SPECIMEN INDEX · 28 CATEGORIES

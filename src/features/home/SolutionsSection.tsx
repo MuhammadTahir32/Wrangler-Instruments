@@ -150,7 +150,7 @@ export function SolutionsSection(): React.JSX.Element {
     <SectionFrame
       id="solutions"
       surface="light"
-      indexNumber="05 / 08"
+      indexNumber="05 / 09"
       eyebrow={
         <Reveal variant="fade" delay={0.05}>
           <Eyebrow index="05" variant="petrol">
