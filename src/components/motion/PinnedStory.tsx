@@ -49,7 +49,7 @@ export function PinnedStory({
   id = "craft-story",
   steps,
   className = "",
-  pinDistance = "+=2400",
+  pinDistance = "+=320",
   storyEyebrow = "MANUFACTURING METALLURGY · SIALKOT, PAKISTAN",
   storyTitle = "Triple-Forged Martensitic Craft.",
   storyDescription = "Surgical instruments cannot flex or lose blade alignment during surgery. Our four-stage manufacturing protocol guarantees lifetime integrity.",
@@ -79,7 +79,7 @@ export function PinnedStory({
           gsap.to(panel, {
             opacity: 1,
             y: 0,
-            duration: 0.35,
+            duration: 0.16,
             ease: "power2.out",
             pointerEvents: "auto",
             overwrite: "auto",
@@ -87,8 +87,8 @@ export function PinnedStory({
         } else {
           gsap.to(panel, {
             opacity: 0,
-            y: i < targetIndex ? -16 : 16,
-            duration: 0.25,
+            y: i < targetIndex ? -10 : 10,
+            duration: 0.14,
             ease: "power2.in",
             pointerEvents: "none",
             overwrite: "auto",
@@ -104,6 +104,7 @@ export function PinnedStory({
     (index: number) => {
       const clampedIndex = Math.max(0, Math.min(steps.length - 1, index));
       setActiveStepIndex(clampedIndex);
+      setScrollProgress(clampedIndex / (steps.length - 1 || 1));
       onStepChange?.(clampedIndex);
       transitionToPanel(clampedIndex);
 
@@ -111,7 +112,7 @@ export function PinnedStory({
         const container = containerRef.current;
         const totalSteps = steps.length;
         // Parse pinDistance numeric value
-        const rawDistance = parseFloat(pinDistance.replace(/[^0-9.]/g, "")) || 2400;
+        const rawDistance = parseFloat(pinDistance.replace(/[^0-9.]/g, "")) || 320;
         const targetScroll =
           container.offsetTop + (clampedIndex / (totalSteps - 1 || 1)) * (rawDistance * 0.9);
 
@@ -187,7 +188,7 @@ export function PinnedStory({
         start: "top top",
         end: pinDistance,
         pin: pinFrame,
-        scrub: 0.5,
+        scrub: 0.1,
         anticipatePin: 1,
         onUpdate: (self) => {
           const progress = self.progress;
@@ -375,11 +376,11 @@ export function PinnedStory({
 
       <div
         ref={pinFrameRef}
-        className="w-full h-screen min-h-[96svh] overflow-hidden flex flex-col justify-between relative bg-inherit"
+        className="w-full h-[96svh] min-h-[96svh] overflow-hidden flex flex-col justify-between relative bg-inherit"
       >
-        <div className="container-page relative h-full flex flex-col justify-between py-8 sm:py-10">
+        <div className="container-page relative h-full flex flex-col justify-between pt-9 sm:pt-11 pb-7 sm:pb-8">
           {/* Top Frame Header & Calibrated Progress Ruler */}
-          <header className={`border-b ${borderSubtleClass} pb-4 space-y-3`}>
+          <header className={`border-b ${borderSubtleClass} pt-[5px] pb-3.5 space-y-3`}>
             {/* Eyebrow & Meta */}
             <div className="flex items-center justify-between text-xs font-mono">
               <span className="text-[var(--color-tungsten-400)] font-semibold tracking-wider">
@@ -464,11 +465,12 @@ export function PinnedStory({
                 <div
                   className="h-full bg-[var(--color-tungsten-400)] transition-all duration-150 ease-out"
                   style={{
-                    width: `${Math.max(
-                      10,
-                      scrollProgress > 0
-                        ? scrollProgress * 100
-                        : ((activeStepIndex + 1) / steps.length) * 100
+                    width: `${Math.min(
+                      100,
+                      Math.max(
+                        0,
+                        scrollProgress * 100
+                      )
                     )}%`,
                   }}
                 />
@@ -578,7 +580,7 @@ export function PinnedStory({
           </main>
 
           {/* Bottom Footnote & Calibration Bar */}
-          <footer className={`border-t ${borderSubtleClass} pt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono ${textMutedClass}`}>
+          <footer className={`border-t ${borderSubtleClass} pt-2.5 pb-1 mb-[5px] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono ${textMutedClass}`}>
             <div className="flex items-center gap-4">
               <span>SCROLL TO ADVANCE CALIBRATION</span>
               <span>·</span>

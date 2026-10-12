@@ -98,7 +98,7 @@ export function CraftSection(): React.JSX.Element {
       storyDescription="Surgical instruments cannot flex or lose blade alignment during surgery. Our four-stage manufacturing protocol guarantees lifetime integrity."
       sectionIndex="03 / 09"
       surface="dark"
-      pinDistance="+=2400"
+      pinDistance="+=320"
       peek={
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono text-[var(--color-steel-400)] w-full">
           <div>Traceable Heat Numbers · 100% Visual Comparator Inspection</div>
