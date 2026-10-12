@@ -12,11 +12,23 @@ export interface MotionCapabilities {
  * to govern GSAP and Motion execution safely across devices.
  */
 export function useMotion(): MotionCapabilities {
-  const [capabilities, setCapabilities] = useState<MotionCapabilities>({
-    prefersReducedMotion: false,
-    isDesktop: true,
-    isMobile: false,
-    canAnimate: true,
+  const [capabilities, setCapabilities] = useState<MotionCapabilities>(() => {
+    if (typeof window === "undefined" || !window.matchMedia) {
+      return {
+        prefersReducedMotion: false,
+        isDesktop: true,
+        isMobile: false,
+        canAnimate: true,
+      };
+    }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const desktop = window.matchMedia("(min-width: 1024px)").matches;
+    return {
+      prefersReducedMotion: reduced,
+      isDesktop: desktop,
+      isMobile: !desktop,
+      canAnimate: !reduced,
+    };
   });
 
   useEffect(() => {
