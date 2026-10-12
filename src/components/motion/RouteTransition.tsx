@@ -86,37 +86,23 @@ export function RouteTransition({
   const lenisRef = useRef(lenis);
   lenisRef.current = lenis;
 
-  const prevPathnameRef = useRef<string>(currentPathname);
   const [announcement, setAnnouncement] = useState<string>("");
 
   useEffect(() => {
-    const isNavigation = prevPathnameRef.current !== currentPathname;
-    prevPathnameRef.current = currentPathname;
-
-    if (!isNavigation && announcement) {
-      return;
-    }
-
-    // 1. Lenis & Window scroll-to-top reset
+    // 1. Lenis & Window scroll-to-top reset on client-side route navigation
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
     } else if (typeof window !== "undefined") {
       window.scrollTo(0, 0);
     }
 
-    // 2. ScrollTrigger lifecycle: kill old triggers to eliminate orphan scrubbers and memory leaks
-    if (typeof window !== "undefined" && ScrollTrigger) {
-      const activeTriggers = ScrollTrigger.getAll();
-      activeTriggers.forEach((trigger) => trigger.kill());
-    }
-
-    // 3. Screen Reader Announcement
+    // 2. Screen Reader Announcement
     const resolvedTitle =
       ROUTE_ANNOUNCEMENT_NAMES[currentPathname] ||
       (typeof document !== "undefined" && document.title ? document.title : `Page: ${currentPathname}`);
     setAnnouncement(`Navigated to ${resolvedTitle}`);
 
-    // 4. Focus Management (Shift focus cleanly to main-content landmark)
+    // 3. Focus Management (Shift focus cleanly to main-content landmark)
     if (typeof document !== "undefined") {
       const mainContent = document.getElementById("main-content");
       if (mainContent) {
@@ -124,7 +110,7 @@ export function RouteTransition({
       }
     }
 
-    // 5. Post-mount ScrollTrigger refresh after DOM settles
+    // 4. Post-mount ScrollTrigger refresh after DOM settles for new route layout
     const refreshTimer = setTimeout(() => {
       if (typeof window !== "undefined" && ScrollTrigger) {
         ScrollTrigger.refresh();
@@ -152,23 +138,23 @@ export function RouteTransition({
         {announcement}
       </div>
 
-      {/* Calibrated Outlet Transition */}
-      <AnimatePresence mode="popLayout" initial={false}>
+      {/* Calibrated Outlet Transition (Pure Opacity crossfade - NO transform containing block) */}
+      <AnimatePresence initial={false}>
         <m.div
           key={currentPathname}
           initial={
             shouldAnimate
-              ? { opacity: 0, y: 6 }
+              ? { opacity: 0 }
               : false
           }
-          animate={{ opacity: 1, y: 0 }}
+          animate={{ opacity: 1 }}
           exit={
             shouldAnimate
-              ? { opacity: 0, y: -6 }
+              ? { opacity: 0 }
               : undefined
           }
           transition={{
-            duration: shouldAnimate ? 0.18 : 0,
+            duration: shouldAnimate ? 0.15 : 0,
             ease: [0.16, 1, 0.3, 1],
           }}
           className={`w-full ${className}`}

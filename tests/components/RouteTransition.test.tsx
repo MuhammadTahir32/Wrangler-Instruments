@@ -103,13 +103,7 @@ describe("RouteTransition Component Suite (P8-08)", () => {
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
-  it("cleans up active ScrollTrigger instances on route change and schedules a refresh", () => {
-    const mockKill1 = vi.fn();
-    const mockKill2 = vi.fn();
-    const mockTrigger1 = { kill: mockKill1 } as unknown as globalThis.ScrollTrigger;
-    const mockTrigger2 = { kill: mockKill2 } as unknown as globalThis.ScrollTrigger;
-
-    const getAllSpy = vi.spyOn(ScrollTrigger, "getAll").mockReturnValue([mockTrigger1, mockTrigger2]);
+  it("schedules ScrollTrigger.refresh on mount and route change without killing child triggers", () => {
     const refreshSpy = vi.spyOn(ScrollTrigger, "refresh").mockImplementation(() => {});
 
     render(
@@ -120,13 +114,9 @@ describe("RouteTransition Component Suite (P8-08)", () => {
       </LazyMotionRoot>
     );
 
-    expect(getAllSpy).toHaveBeenCalled();
-    expect(mockKill1).toHaveBeenCalled();
-    expect(mockKill2).toHaveBeenCalled();
-
-    // Advance timers for the post-mount refresh timer (60ms)
+    // Advance timers for the mount refresh timer (100ms)
     act(() => {
-      vi.advanceTimersByTime(65);
+      vi.advanceTimersByTime(110);
     });
 
     expect(refreshSpy).toHaveBeenCalled();
@@ -155,8 +145,7 @@ describe("RouteTransition Component Suite (P8-08)", () => {
   });
 
   it("updates announcement and triggers lifecycle resets when pathname changes", () => {
-    const mockKill = vi.fn();
-    vi.spyOn(ScrollTrigger, "getAll").mockReturnValue([{ kill: mockKill } as unknown as globalThis.ScrollTrigger]);
+    const refreshSpy = vi.spyOn(ScrollTrigger, "refresh").mockImplementation(() => {});
 
     const { rerender } = render(
       <LazyMotionRoot>
@@ -181,7 +170,11 @@ describe("RouteTransition Component Suite (P8-08)", () => {
 
     expect(announcer).toHaveTextContent("Navigated to Procurement Basket");
     expect(mockScrollTo).toHaveBeenCalledTimes(2);
-    expect(mockKill).toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(70);
+    });
+    expect(refreshSpy).toHaveBeenCalled();
   });
 
   it("suppresses animation duration under prefers-reduced-motion", () => {
