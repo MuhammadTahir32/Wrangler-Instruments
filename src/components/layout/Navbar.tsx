@@ -2,8 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
   FileSpreadsheet,
+  LogIn,
   Menu,
+  Package,
   Search,
+  ShieldCheck,
   User,
 } from "lucide-react";
 import { PRIMARY_NAV_LINKS } from "./nav-data";
@@ -31,6 +34,34 @@ export function Navbar({
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+
+  // Close account dropdown on outside click or Escape
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent): void => {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(e.target as Node)
+      ) {
+        setIsAccountMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") {
+        setIsAccountMenuOpen(false);
+      }
+    };
+
+    if (isAccountMenuOpen) {
+      document.addEventListener("mousedown", handleOutsideClick);
+      document.addEventListener("keydown", handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isAccountMenuOpen]);
 
   useEffect(() => {
     const handleScroll = (): void => {
@@ -166,10 +197,10 @@ export function Navbar({
       >
         <div className="container-page flex items-center justify-between gap-4">
           {/* Brand Mark Landmark */}
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-6 xl:gap-8 min-w-0">
             <a
               href="/"
-              className="flex items-center focus-visible rounded-sm group"
+              className="flex items-center shrink-0 focus-visible rounded-sm group"
               aria-label="Wrangler Surgical Instruments - Home"
             >
               <img
@@ -184,7 +215,7 @@ export function Navbar({
               ref={navRef}
               onMouseLeave={handleNavMouseLeave}
               aria-label="Primary Navigation"
-              className="relative hidden lg:flex items-center gap-1 xl:gap-2 p-0.5 rounded-sm"
+              className="relative hidden lg:flex items-center gap-0.5 xl:gap-2 p-0.5 rounded-sm whitespace-nowrap"
             >
               {/* Dynamic Following Hover Shadow Pill */}
               <div
@@ -217,9 +248,9 @@ export function Navbar({
                         handleTabHover(e);
                       }}
                       onMouseLeave={handleCloseMegaMenuWithDelay}
-                      className={`group relative z-10 inline-flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase transition-all duration-200 focus-visible ${
+                      className={`group relative z-10 inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase transition-all duration-200 focus-visible whitespace-nowrap shrink-0 ${
                         isMegaMenuOpen
-                          ? "text-[var(--color-petrol-300)] bg-[var(--color-petrol-800)]/80 border border-[var(--color-petrol-400)]/50 shadow-[0_4px_14px_rgba(0,0,0,0.4),0_0_10px_rgba(53,151,166,0.3)]"
+                          ? "text-[var(--color-petrol-300)]"
                           : "text-[var(--color-steel-200)] hover:text-white"
                       }`}
                     >
@@ -252,7 +283,7 @@ export function Navbar({
                       handleImmediateCloseMegaMenu();
                       handleTabHover(e);
                     }}
-                    className="relative z-10 px-3 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase text-[var(--color-steel-200)] hover:text-white transition-colors focus-visible"
+                    className="relative z-10 px-2.5 xl:px-3 py-2 rounded-sm text-xs font-semibold tracking-wide uppercase text-[var(--color-steel-200)] hover:text-white transition-colors focus-visible whitespace-nowrap shrink-0"
                   >
                     {link.label}
                   </a>
@@ -262,13 +293,13 @@ export function Navbar({
           </div>
 
           {/* Action Utilities & CTAs */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Quick Search Shortcut Trigger */}
             <button
               type="button"
               onClick={handleSearchClick}
               aria-label="Search catalog (Press ⌘K)"
-              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-petrol-500)]/50 hover:shadow-[0_2px_12px_rgba(53,151,166,0.25)] text-xs text-[var(--color-steel-400)] hover:text-white transition-all focus-visible"
+              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-petrol-500)]/50 hover:shadow-[0_2px_12px_rgba(53,151,166,0.25)] text-xs text-[var(--color-steel-400)] hover:text-white transition-all focus-visible whitespace-nowrap shrink-0"
             >
               <Search className="w-3.5 h-3.5 text-[var(--color-petrol-400)]" />
               <span className="hidden md:inline font-mono text-[11px]">Search...</span>
@@ -283,7 +314,7 @@ export function Navbar({
                 type="button"
                 onClick={onOpenBasket}
                 aria-label={`View RFQ dossier with ${basketCount} items`}
-                className="relative min-h-[44px] min-w-[44px] p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-tungsten-500)]/50 hover:shadow-[0_2px_12px_rgba(210,169,58,0.25)] text-[var(--color-steel-200)] hover:text-white transition-all flex items-center justify-center gap-2 focus-visible cursor-pointer"
+                className="relative min-h-[44px] min-w-[44px] p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-tungsten-500)]/50 hover:shadow-[0_2px_12px_rgba(210,169,58,0.25)] text-[var(--color-steel-200)] hover:text-white transition-all flex items-center justify-center gap-2 focus-visible cursor-pointer whitespace-nowrap shrink-0"
               >
                 <FileSpreadsheet className="w-4 h-4 text-[var(--color-tungsten-400)]" />
                 <span className="hidden sm:inline font-mono text-xs uppercase tracking-wider">
@@ -300,7 +331,7 @@ export function Navbar({
               <a
                 href="/basket"
                 aria-label={`View RFQ dossier with ${basketCount} items`}
-                className="relative min-h-[44px] min-w-[44px] p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-tungsten-500)]/50 hover:shadow-[0_2px_12px_rgba(210,169,58,0.25)] text-[var(--color-steel-200)] hover:text-white transition-all flex items-center justify-center gap-2 focus-visible"
+                className="relative min-h-[44px] min-w-[44px] p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-tungsten-500)]/50 hover:shadow-[0_2px_12px_rgba(210,169,58,0.25)] text-[var(--color-steel-200)] hover:text-white transition-all flex items-center justify-center gap-2 focus-visible whitespace-nowrap shrink-0"
               >
                 <FileSpreadsheet className="w-4 h-4 text-[var(--color-tungsten-400)]" />
                 <span className="hidden sm:inline font-mono text-xs uppercase tracking-wider">
@@ -315,20 +346,77 @@ export function Navbar({
               </a>
             )}
 
-            {/* Customer Account Trigger */}
-            <a
-              href="/account"
-              aria-label="Customer Account Portal"
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-petrol-500)]/50 text-xs text-[var(--color-steel-300)] hover:text-white transition-all focus-visible"
-            >
-              <User className="w-3.5 h-3.5 text-[var(--color-petrol-400)]" />
-              <span className="hidden xl:inline font-mono text-[11px] uppercase tracking-wider">Account</span>
-            </a>
+            {/* Customer Account Dropdown Trigger & Menu */}
+            <div ref={accountMenuRef} className="relative hidden sm:block shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsAccountMenuOpen((prev) => !prev)}
+                aria-expanded={isAccountMenuOpen}
+                aria-haspopup="menu"
+                aria-label="Customer Account and Portals Menu"
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm border transition-all focus-visible whitespace-nowrap shrink-0 text-xs ${
+                  isAccountMenuOpen
+                    ? "bg-[var(--color-ink-900)] border-[var(--color-petrol-500)] text-white shadow-[0_2px_12px_rgba(53,151,166,0.25)]"
+                    : "bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border-[var(--color-ink-800)] hover:border-[var(--color-petrol-500)]/50 text-[var(--color-steel-300)] hover:text-white"
+                }`}
+              >
+                <User className="w-3.5 h-3.5 text-[var(--color-petrol-400)]" />
+                <span className="hidden xl:inline font-mono text-[11px] uppercase tracking-wider">Account</span>
+                <ChevronDown
+                  className={`w-3 h-3 text-[var(--color-steel-400)] transition-transform duration-200 ${
+                    isAccountMenuOpen ? "rotate-180 text-[var(--color-petrol-300)]" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {/* Account Dropdown Menu */}
+              {isAccountMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Account Portals"
+                  data-testid="account-dropdown-menu"
+                  className="absolute right-0 top-full mt-2 w-48 bg-[var(--color-ink-950)] border border-[var(--color-ink-800)] rounded-sm shadow-2xl p-1.5 z-50 text-xs space-y-1"
+                >
+                  <a
+                    role="menuitem"
+                    href="/account"
+                    onClick={() => setIsAccountMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-xs text-[var(--color-steel-200)] hover:text-white hover:bg-[var(--color-ink-900)] transition-colors focus-visible"
+                  >
+                    <Package className="w-3.5 h-3.5 text-[var(--color-petrol-400)] shrink-0" />
+                    <span className="font-mono text-xs whitespace-nowrap">My Orders</span>
+                  </a>
+
+                  <a
+                    role="menuitem"
+                    href="/admin"
+                    onClick={() => setIsAccountMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-xs text-[var(--color-steel-200)] hover:text-white hover:bg-[var(--color-ink-900)] transition-colors focus-visible"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-tungsten-400)] shrink-0" />
+                    <span className="font-mono text-xs whitespace-nowrap">Admin Panel</span>
+                  </a>
+
+                  <div className="border-t border-[var(--color-ink-800)] my-1" />
+
+                  <a
+                    role="menuitem"
+                    href="/login"
+                    onClick={() => setIsAccountMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-xs text-[var(--color-steel-200)] hover:text-white hover:bg-[var(--color-ink-900)] transition-colors focus-visible"
+                  >
+                    <LogIn className="w-3.5 h-3.5 text-[var(--color-steel-400)] shrink-0" />
+                    <span className="font-mono text-xs whitespace-nowrap">Login</span>
+                  </a>
+                </div>
+              )}
+            </div>
 
             {/* Primary Action Button */}
             <a
               href="/quote"
-              className="hidden md:inline-flex items-center justify-center px-4 py-2 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] hover:shadow-[0_4px_16px_rgba(11,98,114,0.45)] text-white text-xs font-semibold tracking-wider uppercase transition-all shadow-sm focus-visible"
+              className="hidden md:inline-flex items-center justify-center px-4 py-2 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] hover:shadow-[0_4px_16px_rgba(11,98,114,0.45)] text-white text-xs font-semibold tracking-wider uppercase transition-all shadow-sm focus-visible whitespace-nowrap shrink-0"
             >
               Request Quote
             </a>
@@ -338,7 +426,7 @@ export function Navbar({
               type="button"
               onClick={() => setIsMobileNavOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden min-h-[44px] min-w-[44px] p-2 rounded-sm text-[var(--color-steel-200)] hover:text-white hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] transition-colors flex items-center justify-center focus-visible"
+              className="lg:hidden min-h-[44px] min-w-[44px] p-2 rounded-sm text-[var(--color-steel-200)] hover:text-white hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] transition-colors flex items-center justify-center focus-visible shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
