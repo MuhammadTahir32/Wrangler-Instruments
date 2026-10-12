@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Calibrated Surgical Recommendation & Affinity Engine
  * Wrangler Surgical Instruments Â· P5-12
  *
@@ -630,69 +630,77 @@ export async function fetchCoQuotedProductsFromSupabase(
     return null;
   }
 
-  try {
-    // 1. Fetch quote_ids containing this instrument SKU
-    const { data: quoteRows, error: quoteErr } = await supabase
-      .from("quote_items")
-      .select("quote_id")
-      .eq("sku", skuOrId);
+  const queryPromise = (async (): Promise<CatalogProductView[] | null> => {
+    try {
+      // 1. Fetch quote_ids containing this instrument SKU
+      const { data: quoteRows, error: quoteErr } = await supabase
+        .from("quote_items")
+        .select("quote_id")
+        .eq("sku", skuOrId);
 
-    if (quoteErr || !quoteRows || quoteRows.length === 0) {
+      if (quoteErr || !quoteRows || quoteRows.length === 0) {
+        return null;
+      }
+
+      const quoteIds = Array.from(
+        new Set(
+          quoteRows
+            .map((r: { quote_id: string }) => r.quote_id)
+            .filter((id: string) => Boolean(id)),
+        ),
+      );
+
+      if (quoteIds.length === 0) {
+        return null;
+      }
+
+      // 2. Fetch other instruments in those same quote dossiers
+      const { data: companionRows, error: compErr } = await supabase
+        .from("quote_items")
+        .select("sku")
+        .in("quote_id", quoteIds)
+        .neq("sku", skuOrId);
+
+      if (compErr || !companionRows || companionRows.length === 0) {
+        return null;
+      }
+
+      // Count frequency of each companion SKU
+      const frequencies: Record<string, number> = {};
+      for (const row of companionRows as Array<{ sku: string }>) {
+        frequencies[row.sku] = (frequencies[row.sku] || 0) + 1;
+      }
+
+      // Sort by frequency descending
+      const sortedSkus = Object.keys(frequencies)
+        .sort((a, b) => (frequencies[b] ?? 0) - (frequencies[a] ?? 0))
+        .slice(0, limit);
+
+      if (sortedSkus.length === 0) {
+        return null;
+      }
+
+      // 3. Hydrate against products table
+      const { data: productsData, error: prodErr } = await supabase
+        .from("catalog_search_view")
+        .select("*")
+        .in("sku", sortedSkus);
+
+      if (prodErr || !productsData || productsData.length === 0) {
+        return null;
+      }
+
+      return productsData as unknown as CatalogProductView[];
+    } catch (err) {
+      console.warn("fetchCoQuotedProductsFromSupabase failed, falling back to local affinity:", err);
       return null;
     }
+  })();
 
-    const quoteIds = Array.from(
-      new Set(
-        quoteRows
-          .map((r: { quote_id: string }) => r.quote_id)
-          .filter((id: string) => Boolean(id)),
-      ),
-    );
+  const timeoutPromise = new Promise<null>((resolve) =>
+    setTimeout(() => resolve(null), 1500)
+  );
 
-    if (quoteIds.length === 0) {
-      return null;
-    }
-
-    // 2. Fetch other instruments in those same quote dossiers
-    const { data: companionRows, error: compErr } = await supabase
-      .from("quote_items")
-      .select("sku")
-      .in("quote_id", quoteIds)
-      .neq("sku", skuOrId);
-
-    if (compErr || !companionRows || companionRows.length === 0) {
-      return null;
-    }
-
-    // Count frequency of each companion SKU
-    const frequencies: Record<string, number> = {};
-    for (const row of companionRows as Array<{ sku: string }>) {
-      frequencies[row.sku] = (frequencies[row.sku] || 0) + 1;
-    }
-
-    // Sort by frequency descending
-    const sortedSkus = Object.keys(frequencies)
-      .sort((a, b) => (frequencies[b] ?? 0) - (frequencies[a] ?? 0))
-      .slice(0, limit);
-
-    if (sortedSkus.length === 0) {
-      return null;
-    }
-
-    // 3. Hydrate against products table
-    const { data: productsData, error: prodErr } = await supabase
-      .from("catalog_search_view")
-      .select("*")
-      .in("sku", sortedSkus);
-
-    if (prodErr || !productsData || productsData.length === 0) {
-      return null;
-    }
-
-    return productsData as unknown as CatalogProductView[];
-  } catch (err) {
-    console.warn("fetchCoQuotedProductsFromSupabase failed, falling back to local affinity:", err);
-    return null;
-  }
+  return Promise.race([queryPromise, timeoutPromise]);
 }
 

@@ -197,7 +197,7 @@ export function Navbar({
       >
         <div className="container-page flex items-center justify-between gap-4">
           {/* Brand Mark Landmark */}
-          <div className="flex items-center gap-6 xl:gap-8 min-w-0">
+          <div className="flex items-center gap-4 xl:gap-6 min-w-0">
             <a
               href="/"
               className="flex items-center shrink-0 focus-visible rounded-sm group"
@@ -215,12 +215,12 @@ export function Navbar({
               ref={navRef}
               onMouseLeave={handleNavMouseLeave}
               aria-label="Primary Navigation"
-              className="relative hidden lg:flex items-center gap-0.5 xl:gap-2 p-0.5 rounded-sm whitespace-nowrap"
+              className="relative hidden lg:flex items-center gap-0.5 xl:gap-2 p-0.5 rounded-sm whitespace-nowrap mr-3 lg:mr-4 xl:mr-6"
             >
               {/* Dynamic Following Hover Shadow Pill */}
               <div
                 data-testid="nav-hover-shadow-pill"
-                className="absolute top-1 bottom-1 rounded-sm pointer-events-none transition-all duration-200 ease-out bg-[var(--color-petrol-800)]/75 border border-[var(--color-petrol-400)]/40 shadow-[0_4px_16px_rgba(0,0,0,0.5),0_0_12px_rgba(53,151,166,0.35)] backdrop-blur-sm"
+                className="absolute top-1 bottom-1 rounded-sm pointer-events-none transition-all duration-200 ease-out bg-[var(--color-petrol-800)]/75 border border-[var(--color-petrol-400)]/40 shadow-[0_2px_8px_rgba(0,0,0,0.4),0_0_6px_rgba(53,151,166,0.25)] backdrop-blur-sm"
                 style={{
                   left: hoverIndicator ? `${hoverIndicator.left}px` : "0px",
                   width: hoverIndicator ? `${hoverIndicator.width}px` : "0px",
@@ -293,13 +293,13 @@ export function Navbar({
           </div>
 
           {/* Action Utilities & CTAs */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-3 lg:ml-4">
             {/* Quick Search Shortcut Trigger */}
             <button
               type="button"
               onClick={handleSearchClick}
               aria-label="Search catalog (Press ⌘K)"
-              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-petrol-500)]/50 hover:shadow-[0_2px_12px_rgba(53,151,166,0.25)] text-xs text-[var(--color-steel-400)] hover:text-white transition-all focus-visible whitespace-nowrap shrink-0"
+              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-sm bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-[var(--color-ink-800)] hover:border-[var(--color-petrol-500)]/50 hover:shadow-[0_2px_8px_rgba(53,151,166,0.25)] text-xs text-[var(--color-steel-400)] hover:text-white transition-all focus-visible whitespace-nowrap shrink-0"
             >
               <Search className="w-3.5 h-3.5 text-[var(--color-petrol-400)]" />
               <span className="hidden md:inline font-mono text-[11px]">Search...</span>
