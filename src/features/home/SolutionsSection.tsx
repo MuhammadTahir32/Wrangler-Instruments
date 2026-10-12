@@ -1,12 +1,32 @@
-import React, { useState } from "react";
-import { ArrowRight, Check, Sparkles, Zap } from "lucide-react";
+import React, { useState, useRef } from "react";
+import { ArrowRight, Check, Sparkles, Zap, ChevronLeft, ChevronRight } from "lucide-react";
 import { Eyebrow, Plate, SectionFrame } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
+import { useMotion } from "@/components/motion/useMotion";
+import { LazyMotionRoot } from "@/components/motion/LazyMotionRoot";
+import { m, AnimatePresence } from "motion/react";
 
-const SOLUTIONS_DATA = [
+export interface SolutionLaneItem {
+  id: "susi" | "reusable" | "electrosurgery";
+  name: string;
+  badgeShort: string;
+  tagline: string;
+  deviceClass: string;
+  alloy: string;
+  sterilization: string;
+  cycles: string;
+  liability: string;
+  target: string;
+  sku: string;
+  dimension: string;
+  ctaLink: string;
+}
+
+export const SOLUTIONS_DATA: SolutionLaneItem[] = [
   {
     id: "susi",
     name: "Single-Use (SUSI) Sterile Sets",
+    badgeShort: "Class Is",
     tagline: "Pre-Sterilized · Zero Reprocessing Cost",
     deviceClass: "MDR Class Is (Sterile)",
     alloy: "AISI 410 / 420 Surgical Stainless",
@@ -21,6 +41,7 @@ const SOLUTIONS_DATA = [
   {
     id: "reusable",
     name: "Triple-Forged Reusable Sets",
+    badgeShort: "Class Ir",
     tagline: "Class Ir · 500+ Autoclave Lifetime",
     deviceClass: "MDR Class Ir (Reusable Surgical)",
     alloy: "German AISI 420 Martensitic Steel",
@@ -35,6 +56,7 @@ const SOLUTIONS_DATA = [
   {
     id: "electrosurgery",
     name: "Cantabra Electrosurgery Series",
+    badgeShort: "Class IIb",
     tagline: "Non-Stick High-Frequency Coagulation",
     deviceClass: "MDR Class IIb (Active Device)",
     alloy: "TiAlN Ceramic Coated Titanium Alloy",
@@ -51,13 +73,78 @@ const SOLUTIONS_DATA = [
 const DEFAULT_LANE = SOLUTIONS_DATA[1]!;
 
 /**
- * Section 05: Solutions Comparison Lanes
+ * Section 05: Solutions Comparison Lanes (P8-04)
  * Allows hospital procurement teams to compare Single-Use, Reusable, and Electrosurgery.
+ *
+ * Features:
+ * - Framer Motion shared-layout animated pill (layoutId="activeSolutionsTabPill")
+ * - Content crossfade with AnimatePresence
+ * - WAI-ARIA 1.2 compliant tabs pattern (role="tablist", role="tab", role="tabpanel")
+ * - Roving tabindex keyboard navigation (ArrowLeft/Right/Home/End)
+ * - Touch swipe gesture detection on mobile viewports
+ * - Reduced-motion safety (instant non-sliding pill and opacity swap)
  */
 export function SolutionsSection(): React.JSX.Element {
-  const [activeLaneId, setActiveLaneId] = useState("reusable");
-  const activeLane =
-    SOLUTIONS_DATA.find((l) => l.id === activeLaneId) ?? DEFAULT_LANE;
+  const { canAnimate, prefersReducedMotion } = useMotion();
+  const [activeLaneId, setActiveLaneId] = useState<"susi" | "reusable" | "electrosurgery">("reusable");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const touchStartXRef = useRef<number | null>(null);
+
+  const activeIndex = SOLUTIONS_DATA.findIndex((l) => l.id === activeLaneId);
+  const activeLane = SOLUTIONS_DATA[activeIndex] ?? DEFAULT_LANE;
+  const shouldAnimate = canAnimate && !prefersReducedMotion;
+
+  // Keyboard Roving Tabindex Handler
+  const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
+    let nextIndex = index;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      nextIndex = (index + 1) % SOLUTIONS_DATA.length;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      nextIndex = (index - 1 + SOLUTIONS_DATA.length) % SOLUTIONS_DATA.length;
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      e.preventDefault();
+      nextIndex = SOLUTIONS_DATA.length - 1;
+    } else {
+      return;
+    }
+
+    const targetLane = SOLUTIONS_DATA[nextIndex];
+    if (targetLane) {
+      setActiveLaneId(targetLane.id);
+      tabRefs.current[nextIndex]?.focus();
+    }
+  };
+
+  // Touch Swipe Gesture Handlers (Left/Right)
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.changedTouches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const touchEndX = e.changedTouches[0]?.clientX ?? 0;
+    const deltaX = touchEndX - touchStartXRef.current;
+    touchStartXRef.current = null;
+
+    if (Math.abs(deltaX) > 40) {
+      if (deltaX < 0) {
+        // Swiped left -> next lane
+        const nextIndex = (activeIndex + 1) % SOLUTIONS_DATA.length;
+        const nextLane = SOLUTIONS_DATA[nextIndex];
+        if (nextLane) setActiveLaneId(nextLane.id);
+      } else {
+        // Swiped right -> previous lane
+        const prevIndex = (activeIndex - 1 + SOLUTIONS_DATA.length) % SOLUTIONS_DATA.length;
+        const prevLane = SOLUTIONS_DATA[prevIndex];
+        if (prevLane) setActiveLaneId(prevLane.id);
+      }
+    }
+  };
 
   return (
     <SectionFrame
@@ -96,110 +183,205 @@ export function SolutionsSection(): React.JSX.Element {
           </div>
         </Reveal>
 
-        {/* Tab Controls */}
-        <div className="flex flex-wrap gap-2 border-b border-[var(--border-default)] pb-4">
-          {SOLUTIONS_DATA.map((lane) => {
-            const isSelected = lane.id === activeLaneId;
-            return (
-              <button
-                key={lane.id}
-                type="button"
-                onClick={() => setActiveLaneId(lane.id)}
-                className={`px-4 py-2.5 rounded-sm text-xs font-semibold tracking-wide uppercase transition-all ${
-                  isSelected
-                    ? "bg-[var(--color-petrol-600)] text-white shadow-sm"
-                    : "bg-[var(--color-steel-100)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--color-steel-200)]"
-                }`}
-              >
-                {lane.name}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Active Lane Presentation (Split Comparison Grid) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[var(--surface)] p-6 sm:p-8 border border-[var(--border-default)] rounded-none shadow-sm">
-          {/* Specimen Plate on the Left (5 cols) */}
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="w-full max-w-sm">
-              <Plate
-                aspectRatio="4/5"
-                sku={activeLane.sku}
-                dimension={activeLane.dimension}
-                className="bg-[var(--color-steel-50)] border-[var(--border-default)]"
-              >
-                <div className="flex flex-col items-center justify-center p-4 text-center space-y-3">
-                  <div className="w-24 h-24 rounded-full bg-[var(--color-petrol-50)] border border-[var(--color-petrol-200)] flex items-center justify-center">
-                    {activeLane.id === "electrosurgery" ? (
-                      <Zap className="w-10 h-10 text-[var(--color-tungsten-700)]" />
-                    ) : (
-                      <Sparkles className="w-10 h-10 text-[var(--color-petrol-600)]" />
+        {/* Tab Controls (WAI-ARIA 1.2 Tabs Pattern + Framer Shared-Layout Pill) */}
+        <LazyMotionRoot>
+          <div className="space-y-3">
+            <div
+              role="tablist"
+              aria-label="Clinical procurement solutions lanes"
+              aria-orientation="horizontal"
+              className="relative flex flex-wrap items-center gap-2 border-b border-[var(--border-default)] pb-4"
+            >
+              {SOLUTIONS_DATA.map((lane, idx) => {
+                const isSelected = lane.id === activeLaneId;
+                return (
+                  <button
+                    key={lane.id}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
+                    id={`solutions-tab-${lane.id}`}
+                    role="tab"
+                    aria-selected={isSelected}
+                    aria-controls={`solutions-tabpanel-${lane.id}`}
+                    tabIndex={isSelected ? 0 : -1}
+                    type="button"
+                    onClick={() => setActiveLaneId(lane.id)}
+                    onKeyDown={(e) => handleKeyDown(e, idx)}
+                    data-testid={`solutions-tab-${lane.id}`}
+                    className={`relative px-4 py-2.5 rounded-sm text-xs font-semibold tracking-wide uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-petrol-600)] focus-visible:ring-offset-2 ${
+                      isSelected
+                        ? "text-white"
+                        : "bg-[var(--color-steel-100)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--color-steel-200)]"
+                    }`}
+                  >
+                    {/* Shared Layout Animated Pill */}
+                    {isSelected && (
+                      <m.span
+                        layoutId={shouldAnimate ? "activeSolutionsTabPill" : undefined}
+                        className="absolute inset-0 bg-[var(--color-petrol-600)] rounded-sm shadow-sm"
+                        transition={{
+                          duration: shouldAnimate ? 0.3 : 0,
+                          ease: [0.76, 0, 0.24, 1],
+                        }}
+                      />
                     )}
-                  </div>
-                  <h4 className="text-sm font-bold font-heading text-[var(--text-primary)]">
-                    {activeLane.name}
-                  </h4>
-                  <p className="text-xs font-mono text-[var(--color-petrol-600)]">
-                    {activeLane.tagline}
-                  </p>
-                </div>
-              </Plate>
+                    {/* Text Label & Badge */}
+                    <span className="relative z-10 flex items-center gap-2">
+                      <span>{lane.name}</span>
+                      <span
+                        className={`text-[10px] font-mono px-1.5 py-0.2 rounded transition-colors ${
+                          isSelected
+                            ? "bg-[var(--color-petrol-700)] text-white"
+                            : "bg-[var(--color-steel-200)] text-[var(--text-muted)]"
+                        }`}
+                      >
+                        {lane.badgeShort}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Mobile Swipe Cue & Dots (visible on touch / mobile viewports) */}
+            <div className="flex sm:hidden items-center justify-between text-[11px] font-mono text-[var(--text-muted)] px-1">
+              <span className="flex items-center gap-1 text-[var(--color-tungsten-700)]">
+                <ChevronLeft className="w-3 h-3" />
+                <span>Swipe card to change lane</span>
+                <ChevronRight className="w-3 h-3" />
+              </span>
+              <div className="flex items-center gap-1.5">
+                {SOLUTIONS_DATA.map((l, i) => (
+                  <span
+                    key={l.id}
+                    className={`w-1.5 h-1.5 rounded-full transition-all ${
+                      i === activeIndex
+                        ? "bg-[var(--color-petrol-600)] w-3"
+                        : "bg-[var(--border-default)]"
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Technical Specifications Table on the Right (7 cols) */}
-          <div className="lg:col-span-7 space-y-5">
-            <div>
-              <div className="eyebrow text-[var(--color-tungsten-700)] text-xs mb-1">
-                LANE METRICS & COMPLIANCE
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold font-heading text-[var(--text-primary)]">
-                {activeLane.name}
-              </h3>
-              <p className="text-xs text-[var(--text-muted)] mt-1">
-                Recommended for: {activeLane.target}
-              </p>
-            </div>
-
-            {/* Spec Matrix List */}
-            <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
-              <div className="spec-row">
-                <span className="font-mono text-[var(--text-muted)]">REGULATORY DEVICE CLASS</span>
-                <span className="font-semibold text-[var(--text-primary)]">{activeLane.deviceClass}</span>
-              </div>
-              <div className="spec-row">
-                <span className="font-mono text-[var(--text-muted)]">METALLURGY ALLOY</span>
-                <span className="font-semibold text-[var(--text-primary)]">{activeLane.alloy}</span>
-              </div>
-              <div className="spec-row">
-                <span className="font-mono text-[var(--text-muted)]">STERILIZATION PROTOCOL</span>
-                <span className="font-semibold text-[var(--text-primary)]">{activeLane.sterilization}</span>
-              </div>
-              <div className="spec-row">
-                <span className="font-mono text-[var(--text-muted)]">REPROCESSING LIFESPAN</span>
-                <span className="font-semibold text-[var(--text-primary)]">{activeLane.cycles}</span>
-              </div>
-              <div className="spec-row">
-                <span className="font-mono text-[var(--text-muted)]">THEATRE BENEFIT</span>
-                <span className="font-semibold text-[var(--color-petrol-700)] flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-[var(--color-success-solid)]" />
-                  <span>{activeLane.liability}</span>
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <a
-                href={activeLane.ctaLink}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-sm focus-visible"
+          {/* Active Lane Presentation (Tabpanel with Content Crossfade & Touch Swiping) */}
+          <div
+            role="tabpanel"
+            id={`solutions-tabpanel-${activeLane.id}`}
+            aria-labelledby={`solutions-tab-${activeLane.id}`}
+            tabIndex={0}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            data-testid="solutions-tabpanel"
+            className="outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-petrol-600)] rounded-sm"
+          >
+            <AnimatePresence>
+              <m.div
+                key={activeLane.id}
+                initial={
+                  shouldAnimate
+                    ? { opacity: 0, y: 8 }
+                    : false
+                }
+                animate={{ opacity: 1, y: 0 }}
+                exit={
+                  shouldAnimate
+                    ? { opacity: 0, y: -8 }
+                    : undefined
+                }
+                transition={{
+                  duration: shouldAnimate ? 0.25 : 0,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[var(--surface)] p-6 sm:p-8 border border-[var(--border-default)] rounded-none shadow-sm"
               >
-                <span>Request Quotation for {activeLane.name}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-            </div>
+                {/* Specimen Plate on the Left (5 cols) */}
+                <div className="lg:col-span-5 flex justify-center">
+                  <div className="w-full max-w-sm">
+                    <Plate
+                      aspectRatio="4/5"
+                      sku={activeLane.sku}
+                      dimension={activeLane.dimension}
+                      className="bg-[var(--color-steel-50)] border-[var(--border-default)] shadow-sm"
+                    >
+                      <div className="flex flex-col items-center justify-center p-4 text-center space-y-3">
+                        <div className="w-24 h-24 rounded-full bg-[var(--color-petrol-50)] border border-[var(--color-petrol-200)] flex items-center justify-center">
+                          {activeLane.id === "electrosurgery" ? (
+                            <Zap className="w-10 h-10 text-[var(--color-tungsten-700)]" />
+                          ) : (
+                            <Sparkles className="w-10 h-10 text-[var(--color-petrol-600)]" />
+                          )}
+                        </div>
+                        <h4 className="text-sm font-bold font-heading text-[var(--text-primary)]">
+                          {activeLane.name}
+                        </h4>
+                        <p className="text-xs font-mono text-[var(--color-petrol-600)]">
+                          {activeLane.tagline}
+                        </p>
+                      </div>
+                    </Plate>
+                  </div>
+                </div>
+
+                {/* Technical Specifications Table on the Right (7 cols) */}
+                <div className="lg:col-span-7 space-y-5">
+                  <div>
+                    <div className="eyebrow text-[var(--color-tungsten-700)] text-xs mb-1">
+                      LANE METRICS & COMPLIANCE
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-bold font-heading text-[var(--text-primary)]">
+                      {activeLane.name}
+                    </h3>
+                    <p className="text-xs text-[var(--text-muted)] mt-1">
+                      Recommended for: {activeLane.target}
+                    </p>
+                  </div>
+
+                  {/* Spec Matrix List */}
+                  <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
+                    <div className="spec-row">
+                      <span className="font-mono text-[var(--text-muted)]">REGULATORY DEVICE CLASS</span>
+                      <span className="font-semibold text-[var(--text-primary)]">{activeLane.deviceClass}</span>
+                    </div>
+                    <div className="spec-row">
+                      <span className="font-mono text-[var(--text-muted)]">METALLURGY ALLOY</span>
+                      <span className="font-semibold text-[var(--text-primary)]">{activeLane.alloy}</span>
+                    </div>
+                    <div className="spec-row">
+                      <span className="font-mono text-[var(--text-muted)]">STERILIZATION PROTOCOL</span>
+                      <span className="font-semibold text-[var(--text-primary)]">{activeLane.sterilization}</span>
+                    </div>
+                    <div className="spec-row">
+                      <span className="font-mono text-[var(--text-muted)]">REPROCESSING LIFESPAN</span>
+                      <span className="font-semibold text-[var(--text-primary)]">{activeLane.cycles}</span>
+                    </div>
+                    <div className="spec-row">
+                      <span className="font-mono text-[var(--text-muted)]">THEATRE BENEFIT</span>
+                      <span className="font-semibold text-[var(--color-petrol-700)] flex items-center gap-1">
+                        <Check className="w-3.5 h-3.5 text-[var(--color-success-solid)]" />
+                        <span>{activeLane.liability}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2">
+                    <a
+                      href={activeLane.ctaLink}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-sm focus-visible"
+                    >
+                      <span>Request Quotation for {activeLane.name}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              </m.div>
+            </AnimatePresence>
           </div>
-        </div>
+        </LazyMotionRoot>
       </div>
     </SectionFrame>
   );
 }
+

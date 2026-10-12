@@ -100,7 +100,7 @@ describe("Home Page Static Build Suite (P4-03)", () => {
       ).toBeInTheDocument();
 
       // Switch to Single-Use
-      const susiTab = screen.getByRole("button", { name: /Single-Use/i });
+      const susiTab = screen.getByRole("tab", { name: /Single-Use/i });
       fireEvent.click(susiTab);
 
       expect(screen.getByText(/MDR Class Is \(Sterile\)/i)).toBeInTheDocument();
@@ -119,7 +119,7 @@ describe("Home Page Static Build Suite (P4-03)", () => {
         })
       ).toBeInTheDocument();
 
-      expect(screen.getByText(/London Heathrow/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/London Heathrow/i)[0]).toBeInTheDocument();
       expect(screen.getAllByText(/Frankfurt/i)[0]).toBeInTheDocument();
       expect(screen.getByText("Custom Laser Etching")).toBeInTheDocument();
       expect(screen.getByText("Cleanroom Pouching")).toBeInTheDocument();

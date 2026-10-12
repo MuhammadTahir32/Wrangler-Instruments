@@ -6,3 +6,4 @@ export * from "./SplitHeading";
 export * from "./PinnedStory";
 export * from "./CursorFollowPlate";
 export * from "./LazyMotionRoot";
+export * from "./ExportWorldMap";
