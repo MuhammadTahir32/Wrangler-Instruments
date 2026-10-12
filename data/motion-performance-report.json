@@ -1,0 +1,83 @@
+{
+  "timestamp": "2026-10-12T09:30:36.186Z",
+  "status": "PASS",
+  "longTaskViolations": 0,
+  "clsWarnings": 0,
+  "singleRafValid": true,
+  "lazyMotionOptimized": true,
+  "sectionsAudited": 8,
+  "sections": [
+    {
+      "id": "01",
+      "name": "HeroSection.tsx",
+      "section": "Hero Sequence & Plate Settle",
+      "compositorOnly": true,
+      "clsSafe": true,
+      "reducedMotionSupported": true,
+      "domNodeEstimate": 318
+    },
+    {
+      "id": "02",
+      "name": "RangeSection.tsx",
+      "section": "Range Index & Cursor Follow Plate",
+      "compositorOnly": true,
+      "clsSafe": true,
+      "reducedMotionSupported": true,
+      "domNodeEstimate": 610
+    },
+    {
+      "id": "03",
+      "name": "CraftSection.tsx",
+      "section": "Pinned Craft Story & Metallurgy",
+      "compositorOnly": true,
+      "clsSafe": true,
+      "reducedMotionSupported": true,
+      "domNodeEstimate": 234
+    },
+    {
+      "id": "04",
+      "name": "ComplianceSection.tsx",
+      "section": "Certificate Wall 3D Evidence Tags",
+      "compositorOnly": true,
+      "clsSafe": true,
+      "reducedMotionSupported": true,
+      "domNodeEstimate": 298
+    },
+    {
+      "id": "05",
+      "name": "SolutionsSection.tsx",
+      "section": "Solutions Procurement Lanes Tabs",
+      "compositorOnly": true,
+      "clsSafe": true,
+      "reducedMotionSupported": true,
+      "domNodeEstimate": 776
+    },
+    {
+      "id": "06",
+      "name": "ExportOemSection.tsx",
+      "section": "Export Radar Map & Flight Arcs",
+      "compositorOnly": true,
+      "clsSafe": true,
+      "reducedMotionSupported": true,
+      "domNodeEstimate": 578
+    },
+    {
+      "id": "07",
+      "name": "ResourcesSection.tsx",
+      "section": "Clinical Resources Editorial Cards",
+      "compositorOnly": true,
+      "clsSafe": true,
+      "reducedMotionSupported": true,
+      "domNodeEstimate": 250
+    },
+    {
+      "id": "08",
+      "name": "RfqBandSection.tsx",
+      "section": "Rapid RFQ Intake Strip & Footer",
+      "compositorOnly": true,
+      "clsSafe": true,
+      "reducedMotionSupported": true,
+      "domNodeEstimate": 220
+    }
+  ]
+}

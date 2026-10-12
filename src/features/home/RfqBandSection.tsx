@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ArrowRight, CheckCircle2, FileSpreadsheet, Send } from "lucide-react";
 import { Eyebrow, SectionFrame } from "@/components/patterns";
+import { Reveal } from "@/components/motion/Reveal";
 
 /**
  * Section 08: Rapid RFQ Conversion Strip
@@ -22,9 +23,11 @@ export function RfqBandSection(): React.JSX.Element {
       surface="petrol"
       indexNumber="08 / 08"
       eyebrow={
-        <Eyebrow index="08" variant="tungsten">
-          DIRECT FACTORY QUOTATION & RFQ INTAKE
-        </Eyebrow>
+        <Reveal variant="fade" delay={0.05}>
+          <Eyebrow index="08" variant="tungsten">
+            DIRECT FACTORY QUOTATION & RFQ INTAKE
+          </Eyebrow>
+        </Reveal>
       }
       peek={
         <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-white/80">
@@ -34,14 +37,16 @@ export function RfqBandSection(): React.JSX.Element {
       }
     >
       <div className="max-w-4xl mx-auto text-center space-y-6">
-        <div className="space-y-3">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-heading text-white tracking-tight">
-            Equip Your Theatres Directly from the Sialkot Forge.
-          </h2>
-          <p className="text-base sm:text-lg text-[var(--color-petrol-100)] max-w-2xl mx-auto font-light leading-relaxed">
-            Upload your instrument Bill of Quantities (BOQ), tender schedule, or custom OEM drawing. Receive factory-direct pricing with validated CE MDR conformity.
-          </p>
-        </div>
+        <Reveal variant="up" delay={0.1}>
+          <div className="space-y-3">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-heading text-white tracking-tight">
+              Equip Your Theatres Directly from the Sialkot Forge.
+            </h2>
+            <p className="text-base sm:text-lg text-[var(--color-petrol-100)] max-w-2xl mx-auto font-light leading-relaxed">
+              Upload your instrument Bill of Quantities (BOQ), tender schedule, or custom OEM drawing. Receive factory-direct pricing with validated CE MDR conformity.
+            </p>
+          </div>
+        </Reveal>
 
         {/* Rapid Conversion Input Bar */}
         <div className="pt-2 max-w-xl mx-auto">
