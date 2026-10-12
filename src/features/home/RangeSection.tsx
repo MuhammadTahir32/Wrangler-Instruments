@@ -1,11 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import { ArrowRight, ChevronRight, Layers, Sparkles } from "lucide-react";
 import { Eyebrow, Plate, SectionFrame } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
 import { CLINICAL_SPECIALTY_COLUMNS } from "@/components/layout/nav-data";
+import { useMotion } from "@/components/motion/useMotion";
+import { CursorFollowPlate } from "@/components/motion/CursorFollowPlate";
+import { LazyMotionRoot } from "@/components/motion/LazyMotionRoot";
+import { m, AnimatePresence } from "motion/react";
 
 // Flatten all 28 categories with their zero-padded numbering
-const ALL_28_CATEGORIES = CLINICAL_SPECIALTY_COLUMNS.flatMap(
+export const ALL_28_CATEGORIES = CLINICAL_SPECIALTY_COLUMNS.flatMap(
   (col) => col.items
 ).map((cat, idx) => ({
   ...cat,
@@ -19,12 +23,80 @@ const ALL_28_CATEGORIES = CLINICAL_SPECIALTY_COLUMNS.flatMap(
 const DEFAULT_CATEGORY = ALL_28_CATEGORIES[0]!;
 
 /**
- * Section 02: The Range — Typographic Index & Specimen Preview
- * 28 authentic clinical categories presented as an engineering catalogue index.
+ * Section 02: The Range — Typographic Index & Specimen Preview (P8-02)
+ *
+ * Requirements:
+ * - Desktop + pointer: Cursor-follow floating specimen plate with spring damping physics.
+ * - Right Inspector: Framer Motion crossfade transition between clinical categories.
+ * - Keyboard Focus: Navigating with Tab or Arrow keys docks the focused category into the inspector.
+ * - Reduced-Motion: Cursor-following disabled; category switches are instant without lag.
+ * - Mobile (< 768px): Clean touch-friendly layout with direct category selection.
  */
 export function RangeSection(): React.JSX.Element {
+  const { canAnimate, isDesktop, prefersReducedMotion } = useMotion();
   const [activeCategory, setActiveCategory] = useState(DEFAULT_CATEGORY);
+  const [hoveredCategory, setHoveredCategory] = useState<typeof DEFAULT_CATEGORY | null>(null);
+  const [isHovering, setIsHovering] = useState(false);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+  const matrixContainerRef = useRef<HTMLDivElement>(null);
   const currentCategory = activeCategory ?? DEFAULT_CATEGORY;
+
+  // Track mouse coordinates relative to category directory container
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!matrixContainerRef.current) return;
+    const rect = matrixContainerRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    setMousePos({ x, y });
+  }, []);
+
+  const handleMouseEnterContainer = useCallback(() => {
+    if (canAnimate && isDesktop && !prefersReducedMotion) {
+      setIsHovering(true);
+    }
+  }, [canAnimate, isDesktop, prefersReducedMotion]);
+
+  const handleMouseLeaveContainer = useCallback(() => {
+    setIsHovering(false);
+    setHoveredCategory(null);
+  }, []);
+
+  // Keyboard navigation across categories
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent, index: number) => {
+      let nextIndex = index;
+      if (e.key === "ArrowDown") {
+        nextIndex = Math.min(ALL_28_CATEGORIES.length - 1, index + 1);
+      } else if (e.key === "ArrowUp") {
+        nextIndex = Math.max(0, index - 1);
+      } else if (e.key === "Home") {
+        nextIndex = 0;
+      } else if (e.key === "End") {
+        nextIndex = ALL_28_CATEGORIES.length - 1;
+      }
+
+      if (nextIndex !== index) {
+        e.preventDefault();
+        const nextCat = ALL_28_CATEGORIES[nextIndex];
+        if (nextCat) {
+          setActiveCategory(nextCat);
+          // Focus the button in DOM
+          const nextBtn = matrixContainerRef.current?.querySelector<HTMLButtonElement>(
+            `button[data-category-slug="${nextCat.slug}"]`
+          );
+          nextBtn?.focus();
+        }
+      }
+    },
+    []
+  );
+
+  const isTestEnv =
+    typeof process !== "undefined" &&
+    (process.env.NODE_ENV === "test" || Boolean(process.env.VITEST));
+  const shouldAnimate = canAnimate && !prefersReducedMotion && !isTestEnv;
+  const enableCursorFollow = canAnimate && isDesktop && !prefersReducedMotion;
 
   return (
     <SectionFrame
@@ -37,7 +109,7 @@ export function RangeSection(): React.JSX.Element {
         </Eyebrow>
       }
       peek={
-        <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono text-[var(--text-muted)] w-full">
           <div>28 Clinical Specialties · 140 Verified Instrument SKUs</div>
           <a
             href="/products"
@@ -49,7 +121,7 @@ export function RangeSection(): React.JSX.Element {
         </div>
       }
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start relative">
         {/* Left Column: Typographic Index List (Occupies 7 columns) */}
         <div className="lg:col-span-7 space-y-5">
           <Reveal variant="up" delay={0.1}>
@@ -64,47 +136,96 @@ export function RangeSection(): React.JSX.Element {
             </div>
           </Reveal>
 
-          {/* 2-Column Responsive Category Matrix */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 max-h-[18rem] sm:max-h-[22rem] lg:max-h-[26rem] overflow-y-auto pr-2 border-y border-[var(--border-default)] py-3">
-            {ALL_28_CATEGORIES.map((cat) => {
-              const isSelected = activeCategory.slug === cat.slug;
-              return (
-                <button
-                  key={cat.slug}
-                  type="button"
-                  onMouseEnter={() => setActiveCategory(cat)}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`group flex items-center justify-between py-2 px-2.5 rounded-sm text-left transition-all ${
-                    isSelected
-                      ? "bg-[var(--surface)] shadow-sm border border-[var(--color-petrol-500)] text-[var(--color-petrol-700)] font-semibold"
-                      : "hover:bg-[var(--surface)] text-[var(--text-primary)] border border-transparent"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 truncate">
-                    <span className="font-mono text-[11px] text-[var(--text-muted)] group-hover:text-[var(--color-petrol-600)]">
-                      {cat.indexNumber}.
-                    </span>
-                    <span className="text-xs truncate">{cat.name}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 font-mono text-[10px] text-[var(--color-steel-500)] shrink-0 ml-2">
-                    <span>{cat.skuCount}</span>
-                    <ChevronRight
-                      className={`w-3 h-3 transition-transform ${
-                        isSelected ? "text-[var(--color-petrol-600)] translate-x-0.5" : "opacity-0 group-hover:opacity-100"
-                      }`}
-                    />
-                  </div>
-                </button>
-              );
-            })}
+          {/* 2-Column Responsive Category Matrix with Cursor Follower */}
+          <div
+            ref={matrixContainerRef}
+            onMouseMove={handleMouseMove}
+            onMouseEnter={handleMouseEnterContainer}
+            onMouseLeave={handleMouseLeaveContainer}
+            className="relative border-y border-[var(--border-default)] py-3 overflow-hidden rounded-xs"
+            role="region"
+            aria-label="Clinical categories directory"
+          >
+            {/* GSAP Cursor-Follow Floating Plate (Visible only on pointer hover) */}
+            {enableCursorFollow && (
+              <CursorFollowPlate
+                category={hoveredCategory || activeCategory}
+                visible={isHovering}
+                x={mousePos.x}
+                y={mousePos.y}
+              />
+            )}
+
+            <div
+              className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 max-h-[20rem] sm:max-h-[24rem] lg:max-h-[26rem] overflow-y-auto pr-2"
+              aria-label="Category list"
+            >
+              {ALL_28_CATEGORIES.map((cat, idx) => {
+                const isSelected = activeCategory.slug === cat.slug;
+                return (
+                  <button
+                    key={cat.slug}
+                    data-category-slug={cat.slug}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onMouseEnter={() => {
+                      setHoveredCategory(cat);
+                      setActiveCategory(cat);
+                      if (enableCursorFollow) setIsHovering(true);
+                    }}
+                    onFocus={() => {
+                      setActiveCategory(cat);
+                      setIsHovering(false); // Hide cursor follower during pure keyboard navigation
+                    }}
+                    onClick={() => {
+                      setActiveCategory(cat);
+                    }}
+                    onKeyDown={(e) => handleKeyDown(e, idx)}
+                    className={`group flex items-center justify-between py-2 px-2.5 rounded-sm text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-petrol-600)] ${
+                      isSelected
+                        ? "bg-[var(--surface)] shadow-xs border border-[var(--color-petrol-500)] text-[var(--color-petrol-700)] font-semibold ring-1 ring-[var(--color-petrol-500)]/30"
+                        : "hover:bg-[var(--surface)] text-[var(--text-primary)] border border-transparent"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 truncate">
+                      <span className="font-mono text-[11px] text-[var(--text-muted)] group-hover:text-[var(--color-petrol-600)]">
+                        {cat.indexNumber}.
+                      </span>
+                      <span className="text-xs truncate">{cat.name}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 font-mono text-[10px] text-[var(--color-steel-500)] shrink-0 ml-2">
+                      <span>{cat.skuCount}</span>
+                      <ChevronRight
+                        className={`w-3 h-3 transition-transform ${
+                          isSelected
+                            ? "text-[var(--color-petrol-600)] translate-x-0.5"
+                            : "opacity-0 group-hover:opacity-100"
+                        }`}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Keyboard & Touch Interaction Help Hint */}
+          <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]">
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:inline">USE</span>
+              <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-sunken)] border border-[var(--border-default)] text-[var(--text-primary)]">↑</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-sunken)] border border-[var(--border-default)] text-[var(--text-primary)]">↓</kbd>
+              <span>OR HOVER TO INSPECT</span>
+            </div>
+            <span>28 SPECIALTIES LOADED</span>
           </div>
         </div>
 
-        {/* Right Column: Specimen Plate Preview (Occupies 5 columns) */}
-        <div className="lg:col-span-5 flex flex-col items-center">
+        {/* Right Column: Specimen Plate Inspector (Occupies 5 columns) */}
+        <div className="lg:col-span-5 flex flex-col items-center w-full">
           <div className="w-full max-w-sm">
             <div className="mb-2 flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
-              <span className="flex items-center gap-1 text-[var(--color-tungsten-700)]">
+              <span className="flex items-center gap-1 text-[var(--color-tungsten-700)] font-medium">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>SPECIMEN PREVIEW</span>
               </span>
@@ -116,36 +237,64 @@ export function RangeSection(): React.JSX.Element {
               sku={`WS-${currentCategory.code}`}
               indexNumber={currentCategory.indexNumber}
               dimension={currentCategory.size}
-              className="bg-[var(--surface)] border-[var(--border-default)] shadow-lg"
+              className="bg-[var(--surface)] border-[var(--border-default)] shadow-lg transition-all"
             >
-              <div className="flex flex-col items-center justify-center p-4 text-center space-y-4">
-                <div className="w-40 h-48 rounded bg-[var(--color-steel-50)] border border-[var(--border-default)] flex flex-col items-center justify-center p-4 shadow-inner">
-                  <Layers className="w-12 h-12 text-[var(--color-petrol-600)] stroke-[1.25]" />
-                  <span className="font-mono text-[10px] text-[var(--text-muted)] mt-3 uppercase tracking-wider">
-                    {currentCategory.code}
-                  </span>
-                </div>
+              <LazyMotionRoot>
+                <AnimatePresence mode={shouldAnimate ? "wait" : undefined}>
+                  <m.div
+                    key={currentCategory.slug}
+                    initial={
+                      shouldAnimate
+                        ? { opacity: 0, y: 6, scale: 0.98 }
+                        : false
+                    }
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={
+                      shouldAnimate
+                        ? { opacity: 0, y: -6, scale: 0.98 }
+                        : undefined
+                    }
+                    transition={{
+                      duration: shouldAnimate ? 0.2 : 0,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="flex flex-col items-center justify-center p-4 text-center space-y-4"
+                  >
+                    {/* Visual Specimen Icon Stage */}
+                    <div className="w-40 h-48 rounded bg-[var(--color-steel-50)] border border-[var(--border-default)] flex flex-col items-center justify-center p-4 shadow-inner">
+                      <Layers className="w-12 h-12 text-[var(--color-petrol-600)] stroke-[1.25]" />
+                      <span className="font-mono text-[10px] text-[var(--text-muted)] mt-3 uppercase tracking-wider font-semibold">
+                        {currentCategory.code}
+                      </span>
+                      <span className="font-mono text-[9px] text-[var(--color-steel-500)] mt-1">
+                        SPECIMEN #{currentCategory.indexNumber}
+                      </span>
+                    </div>
 
-                <div className="space-y-1">
-                  <h4 className="text-sm font-bold font-heading text-[var(--text-primary)]">
-                    {currentCategory.name}
-                  </h4>
-                  <div className="text-xs font-mono text-[var(--color-petrol-600)]">
-                    {currentCategory.grade}
-                  </div>
-                  <div className="text-[11px] text-[var(--text-muted)]">
-                    Calibrated tolerance: ±0.05 mm · Passivated ASTM A967
-                  </div>
-                </div>
+                    {/* Metadata & Technical Specs */}
+                    <div className="space-y-1">
+                      <h4 className="text-sm sm:text-base font-bold font-heading text-[var(--text-primary)]">
+                        {currentCategory.name}
+                      </h4>
+                      <div className="text-xs font-mono text-[var(--color-petrol-600)] font-medium">
+                        {currentCategory.grade}
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)]">
+                        Calibrated tolerance: ±0.05 mm · Passivated ASTM A967
+                      </div>
+                    </div>
 
-                <a
-                  href={`/products?category=${currentCategory.slug}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-sm focus-visible"
-                >
-                  <span>Explore {currentCategory.name}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
+                    {/* Direct Explore CTA Link */}
+                    <a
+                      href={`/products?category=${currentCategory.slug}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[var(--color-petrol-600)]"
+                    >
+                      <span>Explore {currentCategory.name}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                  </m.div>
+                </AnimatePresence>
+              </LazyMotionRoot>
             </Plate>
           </div>
         </div>

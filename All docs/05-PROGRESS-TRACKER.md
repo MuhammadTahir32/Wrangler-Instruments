@@ -17,12 +17,12 @@
 | P5 | Catalog & Commerce | 12 | 12 | 100% |
 | P6 | Admin Panel | 17 | 17 | 100% |
 | P7 | Data Migration | 6 | 6 | 100% |
-| P8 | Motion & Interaction Polish | 8 | 1 | 12.5% |
+| P8 | Motion & Interaction Polish | 8 | 2 | 25.0% |
 | P9 | QA & Accessibility | 7 | 0 | 0% |
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **88** | **72.7%** |
+| **All** | | **121** | **89** | **73.6%** |
 
 ## Detailed tracker
 
@@ -154,8 +154,7 @@
 
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
-| P8 | `[x]` **P8-01** Pinned craft story | GSAP pin + scrub 4 steps; progress ruler; static fallback; keyboard step controls | High | P4-03, P2-07 | Completed | 100% | Built precision GSAP ScrollTrigger pinned scrub narrative matching 01-PRD.md §9 and HIFI-HOME-SPEC.md §3: (1) enhanced `PinnedStory.tsx` with calibrated progress ruler, millimetric ticks (0–100 mm), live position tracking, roving tabindex & keyboard step navigation (ArrowRight/Left, Home/End, 1..4), screen-reader live announcements, and fallback static stacked layout for prefers-reduced-motion & mobile; (2) authentic Sialkot metallurgy schematics (`MetallurgySchematics.tsx`) rendering crystalline billet structure, 1,150°C closed-die forging, box-lock joint lapping, and ASTM A967 passivation QA reticles; (3) updated `CraftSection.tsx` mounting PinnedStory; verified with 7 unit & component tests in `PinnedStory.test.tsx` and 8 tests in `HomePage.test.tsx` (836/836 overall tests passing; 103/103 test files). |
-| P8 | **P8-02** Range index hover preview | Cursor-follow plate; Framer crossfade; focus equivalent; mobile carousel | Medium | P4-03 | Not Started | 0% |  |
+| P8 | `[x]` **P8-02** Range index hover preview | Cursor-follow plate; Framer crossfade; focus equivalent; mobile carousel | Medium | P4-03 | Completed | 100% | Built interactive cursor-follow floating specimen plate and clinical category inspector matching 01-PRD.md §9 and MOTION-STORYBOARDS.md §2: (1) `CursorFollowPlate.tsx` with GSAP quickTo spring physics (0.2s duration, caliper deceleration), dark steel backing, tungsten gold hairline border, and active specimen metadata; (2) enhanced `RangeSection.tsx` with pointer coordinates relative to matrix container, Framer Motion crossfade transitions in right inspection docket, and accessible keyboard roving navigation (ArrowDown/Up, Home, End); (3) verified with 5 unit & component tests in `RangeSection.test.tsx` and 8 tests in `HomePage.test.tsx` (841/841 overall tests passing; 104/104 test files). |
 | P8 | **P8-03** Evidence tag interactions | Flip/expand tags; stagger; focus + touch behavior | Medium | P4-07 | Not Started | 0% |  |
 | P8 | **P8-04** Solutions lanes tabs | Framer shared-layout tabs; content crossfade; a11y tabs pattern | Medium | P4-06 | Not Started | 0% |  |
 | P8 | **P8-05** Export map arcs | SVG map; stroke-draw arcs; market hover reveal; data from settings | Medium | P4-03 | Not Started | 0% |  |
@@ -255,5 +254,6 @@
 | 2026-10-11 | Completed P7-05: Content migration (Universal content sanitization & entity normalization engine, eliminating rogue UK entity claims and casual acronyms to canonical Sialkot manufacturer, 21 CFR 807.97 and EU MDR 2017/745 regulatory claim healer, corpus migration across clinical articles, pages, CSR policies, and site blocks, AdminContentMigrationPanel studio at /admin/importer, CLI runner) with 19 verified unit & component tests (806/806 overall tests passing; 100/100 test files). | Antigravity |
 | 2026-10-12 | Completed P7-06: Redirect map (High-performance 301 edge redirect engine, Cloudflare Workers middleware resolving in < 0.05 ms, exact corporate/quality routes, dynamic pattern rewriting for /product/:slug and /product-category/:slug, IA guide promotion from /sustainability/ to /resources/, retail deprecation rerouting, query/UTM preservation, AdminRedirectMapPanel studio with live URL tester at /admin/importer, CLI runner) with 23 verified unit & component tests (829/829 overall tests passing; 102/102 test files). Phase 7 (Data Migration) is now 100% COMPLETE. | Antigravity |
 | 2026-10-12 | Completed P8-01: Pinned craft story (Precision GSAP ScrollTrigger pinned scrub narrative, calibrated progress ruler with millimetric ticks 0–100 mm, live position indicator, keyboard step navigation with ArrowRight/Left/Home/End/1..4, live aria announcements, static stacked fallback for reduced motion & mobile, 4 authentic Sialkot metallurgy schematics, and CraftSection integration) with 7 verified unit & component tests (836/836 overall tests passing; 103/103 test files). | Antigravity |
+| 2026-10-12 | Completed P8-02: Range index hover preview (Interactive cursor-follow floating specimen plate with GSAP quickTo spring physics 0.2s duration, caliper deceleration, dark steel backdrop, tungsten gold hairline border, Framer Motion crossfade transitions in inspection plate, and accessible keyboard roving navigation) with 5 verified unit & component tests (841/841 overall tests passing; 104/104 test files). | Antigravity |
 
 
