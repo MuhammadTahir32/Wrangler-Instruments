@@ -4,6 +4,7 @@ import { rootRoute } from "./__root";
 
 import { LenisProvider } from "../components/motion/LenisProvider";
 import { LazyMotionRoot } from "../components/motion/LazyMotionRoot";
+import { RouteTransition } from "../components/motion/RouteTransition";
 import { SkipLink, Navbar, Footer } from "../components/layout";
 import { BasketProvider, useBasket } from "@/features/basket/BasketContext";
 import { BasketDrawer } from "@/features/basket/BasketDrawer";
@@ -45,7 +46,9 @@ function SiteLayoutContent(): React.JSX.Element {
 
       {/* Main Landmark Area */}
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        <Outlet />
+        <RouteTransition>
+          <Outlet />
+        </RouteTransition>
       </main>
 
       {/* Calibrated Dual-Location Footer */}
