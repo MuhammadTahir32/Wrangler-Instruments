@@ -3,13 +3,17 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import { CertTag, Eyebrow, SectionFrame } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
 
-const VERIFIABLE_CERTIFICATES = [
+export const VERIFIABLE_CERTIFICATES = [
   {
     name: "ISO 13485:2016 Medical Quality",
     authority: "TÜV SÜD Product Service",
     certificateNumber: "MD-782910-PK",
     validUntil: "2027-11",
     status: "active" as const,
+    region: "GLOBAL",
+    scope:
+      "Design, drop forging, precision machining, nitric passivation, cleanroom packaging and distribution of manual reusable and sterile single-use surgical instruments.",
+    deviceClasses: ["Class I", "Class Ir", "Class Is", "Class IIa"],
     documentUrl: "/certificates/iso-13485-2016.pdf",
   },
   {
@@ -18,6 +22,10 @@ const VERIFIABLE_CERTIFICATES = [
     certificateNumber: "CE-MDR-004128",
     validUntil: "2028-05",
     status: "active" as const,
+    region: "EU",
+    scope:
+      "Reusable surgical instruments including scissors, hemostatic forceps, needle holders, retractors, and sterile SUSI instruments compliant with European Regulation (EU) 2017/745.",
+    deviceClasses: ["Class I Reusable", "Class Ir", "Class Is Sterile"],
     documentUrl: "/certificates/ce-mdr-certificate.pdf",
   },
   {
@@ -26,6 +34,10 @@ const VERIFIABLE_CERTIFICATES = [
     certificateNumber: "UKCA-9921-X",
     validUntil: "2027-09",
     status: "active" as const,
+    region: "UK",
+    scope:
+      "General and cardiovascular manual surgical hand instruments conformant with the UK Medical Device Regulations 2002 (SI 2002 No 618) for supply to NHS Trusts.",
+    deviceClasses: ["Class I Manual Surgical", "Class IIa Active"],
     documentUrl: "/certificates/ukca-declaration.pdf",
   },
   {
@@ -34,6 +46,10 @@ const VERIFIABLE_CERTIFICATES = [
     certificateNumber: "REG-3008912450",
     validUntil: "2026-12",
     status: "active" as const,
+    region: "US",
+    scope:
+      "Foreign Manufacturer Establishment Registration and medical device listing for manual surgical cutting, clamping, and grasping instruments under 21 CFR 878.4800.",
+    deviceClasses: ["Class I (510k Exempt)", "21 CFR 878.4800"],
     documentUrl: "/certificates/fda-device-listing.pdf",
   },
   {
@@ -42,6 +58,10 @@ const VERIFIABLE_CERTIFICATES = [
     certificateNumber: "ENV-55201",
     validUntil: "2027-04",
     status: "active" as const,
+    region: "GLOBAL",
+    scope:
+      "Environmental management of surgical forge floor operations, closed-loop chemical passivation effluent neutralization, and emission controls in Sambrial, Sialkot.",
+    deviceClasses: ["Environmental Facility Standard", "Zero Effluent Neutralization"],
     documentUrl: "/certificates/iso-14001-environmental.pdf",
   },
   {
@@ -50,13 +70,18 @@ const VERIFIABLE_CERTIFICATES = [
     certificateNumber: "NL-AR-0001-88",
     validUntil: "2028-01",
     status: "active" as const,
+    region: "EU",
+    scope:
+      "Designated European Authorized Representative mandate satisfying Article 11 of EU MDR 2017/745 for CE-marked medical devices exported into the European Economic Area.",
+    deviceClasses: ["EU MDR Legal Representation", "Article 11 Mandate"],
     documentUrl: "/certificates/ec-rep-agreement.pdf",
   },
 ];
 
 /**
- * Section 04: Evidence & Trust — Verifiable Certificates Wall
- * 6 verifiable regulatory credentials with live status dots and PDF links.
+ * Section 04: Evidence & Trust — Verifiable Certificates Wall (P8-03)
+ * 6 verifiable regulatory credentials with 3D flip card inspection, audited scope disclosure,
+ * pulsing compliance beacon, and direct PDF download links.
  */
 export function ComplianceSection(): React.JSX.Element {
   return (
@@ -72,7 +97,7 @@ export function ComplianceSection(): React.JSX.Element {
         </Reveal>
       }
       peek={
-        <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono text-[var(--text-muted)] w-full">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[var(--color-petrol-600)]" />
             <span>Notified Body Audited · Technical Documentation Files (TDF) Available</span>
@@ -94,21 +119,24 @@ export function ComplianceSection(): React.JSX.Element {
               Audited Quality, Documented by Law.
             </h2>
             <p className="text-base text-[var(--text-muted)] font-light leading-relaxed">
-              Healthcare procurement mandates concrete verification. Our surgical manufacturing facility in Sialkot operates under strict third-party audited quality control systems.
+              Healthcare procurement mandates concrete verification. Our surgical manufacturing facility in Sialkot operates under strict third-party audited quality control systems. Click or tap any card to inspect audited scope.
             </p>
           </div>
         </Reveal>
 
-        {/* 3x2 Grid of Regulatory Badge Cards */}
+        {/* 3x2 Grid of Regulatory Badge Cards with 60ms Stagger */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {VERIFIABLE_CERTIFICATES.map((cert, idx) => (
-            <Reveal key={cert.certificateNumber} variant="up" delay={0.15 + (idx % 3) * 0.08}>
+            <Reveal key={cert.certificateNumber} variant="up" delay={0.15 + (idx % 3) * 0.06}>
               <CertTag
                 name={cert.name}
                 authority={cert.authority}
                 certificateNumber={cert.certificateNumber}
                 validUntil={cert.validUntil}
                 status={cert.status}
+                region={cert.region}
+                scope={cert.scope}
+                deviceClasses={cert.deviceClasses}
                 documentUrl={cert.documentUrl}
               />
             </Reveal>
