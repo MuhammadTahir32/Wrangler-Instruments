@@ -102,14 +102,9 @@ export function RangeSection(): React.JSX.Element {
     <SectionFrame
       id="range"
       surface="light"
-      indexNumber="02 / 09"
-      eyebrow={
-        <Eyebrow index="02" variant="petrol">
-          MASTER SPECIMEN INDEX · 28 CATEGORIES
-        </Eyebrow>
-      }
+      className="min-h-0 lg:h-[96svh] lg:min-h-[96svh]"
       peek={
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono text-[var(--text-muted)] w-full">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-xs font-mono text-[var(--text-muted)] w-full py-0.5">
           <div>28 Clinical Specialties · 140 Verified Instrument SKUs</div>
           <a
             href="/products"
@@ -121,15 +116,18 @@ export function RangeSection(): React.JSX.Element {
         </div>
       }
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start relative">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative">
         {/* Left Column: Typographic Index List (Occupies 7 columns) */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 space-y-3.5 sm:space-y-4">
           <Reveal variant="up" delay={0.1}>
             <div className="space-y-2">
-              <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
+              <Eyebrow index="02" variant="petrol">
+                MASTER SPECIMEN INDEX · 28 CATEGORIES
+              </Eyebrow>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
                 The 28 Clinical Categories.
               </h2>
-              <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-xl">
+              <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-xl">
                 From delicate ophthalmic micro-calipers to heavy orthopedic bone rongeurs,
                 every instrument is engineered to exacting tolerances.
               </p>
@@ -142,7 +140,7 @@ export function RangeSection(): React.JSX.Element {
             onMouseMove={handleMouseMove}
             onMouseEnter={handleMouseEnterContainer}
             onMouseLeave={handleMouseLeaveContainer}
-            className="relative border-y border-[var(--border-default)] py-3 overflow-hidden rounded-xs"
+            className="relative border-y border-[var(--border-default)] py-2.5 overflow-hidden rounded-xs"
             role="region"
             aria-label="Clinical categories directory"
           >
@@ -157,7 +155,7 @@ export function RangeSection(): React.JSX.Element {
             )}
 
             <div
-              className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 max-h-[20rem] sm:max-h-[24rem] lg:max-h-[26rem] overflow-y-auto pr-2"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 xl:gap-x-6 gap-y-1 max-h-[16rem] sm:max-h-[18rem] lg:max-h-[19.5rem] overflow-y-auto pr-2"
               aria-label="Category list"
             >
               {ALL_28_CATEGORIES.map((cat, idx) => {
@@ -179,9 +177,12 @@ export function RangeSection(): React.JSX.Element {
                     }}
                     onClick={() => {
                       setActiveCategory(cat);
+                      if (!isTestEnv && typeof window !== "undefined") {
+                        window.location.href = `/products?category=${cat.slug}`;
+                      }
                     }}
                     onKeyDown={(e) => handleKeyDown(e, idx)}
-                    className={`group flex items-center justify-between py-2 px-2.5 rounded-sm text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-petrol-600)] ${
+                    className={`group flex items-center justify-between py-1.5 px-2.5 rounded-sm text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-petrol-600)] ${
                       isSelected
                         ? "bg-[var(--surface)] shadow-xs border border-[var(--color-petrol-500)] text-[var(--color-petrol-700)] font-semibold ring-1 ring-[var(--color-petrol-500)]/30"
                         : "hover:bg-[var(--surface)] text-[var(--text-primary)] border border-transparent"
@@ -223,7 +224,7 @@ export function RangeSection(): React.JSX.Element {
 
         {/* Right Column: Specimen Plate Inspector (Occupies 5 columns) */}
         <div className="lg:col-span-5 flex flex-col items-center w-full">
-          <div className="w-full max-w-sm">
+          <div className="w-full max-w-[280px] sm:max-w-[305px] xl:max-w-[325px]">
             <div className="mb-2 flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
               <span className="flex items-center gap-1 text-[var(--color-tungsten-700)] font-medium">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -258,28 +259,28 @@ export function RangeSection(): React.JSX.Element {
                       duration: shouldAnimate ? 0.2 : 0,
                       ease: [0.16, 1, 0.3, 1],
                     }}
-                    className="flex flex-col items-center justify-center p-4 text-center space-y-4"
+                    className="flex flex-col items-center justify-center p-3 sm:p-3.5 text-center space-y-3"
                   >
                     {/* Visual Specimen Icon Stage */}
-                    <div className="w-40 h-48 rounded bg-[var(--color-steel-50)] border border-[var(--border-default)] flex flex-col items-center justify-center p-4 shadow-inner">
-                      <Layers className="w-12 h-12 text-[var(--color-petrol-600)] stroke-[1.25]" />
-                      <span className="font-mono text-[10px] text-[var(--text-muted)] mt-3 uppercase tracking-wider font-semibold">
+                    <div className="w-32 h-36 sm:w-36 sm:h-40 rounded bg-[var(--color-steel-50)] border border-[var(--border-default)] flex flex-col items-center justify-center p-3 shadow-inner">
+                      <Layers className="w-10 h-10 text-[var(--color-petrol-600)] stroke-[1.25]" />
+                      <span className="font-mono text-[10px] text-[var(--text-muted)] mt-2 uppercase tracking-wider font-semibold">
                         {currentCategory.code}
                       </span>
-                      <span className="font-mono text-[9px] text-[var(--color-steel-500)] mt-1">
+                      <span className="font-mono text-[9px] text-[var(--color-steel-500)] mt-0.5">
                         SPECIMEN #{currentCategory.indexNumber}
                       </span>
                     </div>
 
                     {/* Metadata & Technical Specs */}
-                    <div className="space-y-1">
+                    <div className="space-y-0.5">
                       <h4 className="text-sm sm:text-base font-bold font-heading text-[var(--text-primary)]">
                         {currentCategory.name}
                       </h4>
                       <div className="text-xs font-mono text-[var(--color-petrol-600)] font-medium">
                         {currentCategory.grade}
                       </div>
-                      <div className="text-[11px] text-[var(--text-muted)]">
+                      <div className="text-[10px] sm:text-[11px] text-[var(--text-muted)]">
                         Calibrated tolerance: ±0.05 mm · Passivated ASTM A967
                       </div>
                     </div>
@@ -287,7 +288,7 @@ export function RangeSection(): React.JSX.Element {
                     {/* Direct Explore CTA Link */}
                     <a
                       href={`/products?category=${currentCategory.slug}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[var(--color-petrol-600)]"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[var(--color-petrol-600)]"
                     >
                       <span>Explore {currentCategory.name}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
