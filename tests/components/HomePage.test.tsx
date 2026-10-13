@@ -15,7 +15,7 @@ import {
 
 describe("Home Page Static Build Suite (P4-03)", () => {
   describe("<HeroSection /> (Section 01)", () => {
-    it("renders headline, technical specs, and Metzenbaum specimen plate", () => {
+    it("renders headline, technical specs, and CTAs", () => {
       render(<HeroSection />);
 
       expect(
@@ -27,8 +27,9 @@ describe("Home Page Static Build Suite (P4-03)", () => {
 
       expect(screen.getByText("German AISI 420")).toBeInTheDocument();
       expect(screen.getByText("500+ Cycles (134°C)")).toBeInTheDocument();
-      expect(screen.getByText("WS-METZ-145")).toBeInTheDocument();
-      expect(screen.getByText(/145 mm · 5.7 in/)).toBeInTheDocument();
+      expect(screen.getByText("±0.05 mm Precision")).toBeInTheDocument();
+      expect(screen.getByText("Request Quotation (RFQ)")).toBeInTheDocument();
+      expect(screen.getByText("Explore 28 Categories")).toBeInTheDocument();
     });
   });
 

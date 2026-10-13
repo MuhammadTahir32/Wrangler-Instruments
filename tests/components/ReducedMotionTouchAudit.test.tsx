@@ -106,10 +106,11 @@ describe("Reduced-Motion & Touch Parity Audit Suite (P8-07)", () => {
       vi.restoreAllMocks();
     });
 
-    it("renders Section 01 (Hero) with static Metzenbaum specimen plate", () => {
+    it("renders Section 01 (Hero) with static headline and CTAs under reduced motion", () => {
       render(<HeroSection />);
       expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
-      expect(screen.getByText("WS-METZ-145")).toBeInTheDocument();
+      expect(screen.getByText("German AISI 420")).toBeInTheDocument();
+      expect(screen.getByText("Request Quotation (RFQ)")).toBeInTheDocument();
     });
 
     it("renders Section 02 (Range) with static category selector and suppresses cursor follow plate", () => {

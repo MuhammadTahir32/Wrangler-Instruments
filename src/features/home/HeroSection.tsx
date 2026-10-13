@@ -3,14 +3,16 @@ import { ArrowRight, CheckCircle2, FileText, Layers } from "lucide-react";
 import { Eyebrow, SectionFrame } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitHeading } from "@/components/motion/SplitHeading";
-import { HeroMotionPlate } from "./HeroMotionPlate";
+import { Boxes } from "@/components/ui/background-boxes";
 
 /**
  * Section 01: Hero Frame — "Precision, Forged in Sialkot"
- * Asymmetric 12-column layout with orchestrated motion sequence:
+ * Full-viewport layout with orchestrated motion sequence:
+ * - Interactive Aceternity Background Boxes covering the full hero section edge-to-edge
+ * - Complete corner-to-corner coverage with zero empty corners
+ * - Transparent pointer-events pass-through allowing all boxes to be interactive
  * - Calibrated Blur Fade-In / Text Unblur on Title & Subheadings (0.9s-1.2s cubic-bezier)
  * - 150ms-200ms Staggered Entrance (Badge 50ms, Title 200ms, Subtitle 400ms, CTA 600ms, Specs 800ms)
- * - Specimen plate settle, 3D pointer tilt, and ruler draw (HeroMotionPlate)
  * - Ticker footer strip reveal (Reveal)
  */
 export function HeroSection(): React.JSX.Element {
@@ -18,10 +20,10 @@ export function HeroSection(): React.JSX.Element {
     <SectionFrame
       id="hero"
       surface="dark"
-      className="min-h-0 lg:h-[calc(100svh-4.5rem)] lg:min-h-[calc(100svh-4.5rem)]"
+      className="min-h-0 lg:h-[calc(100svh-4.5rem)] lg:min-h-[calc(100svh-4.5rem)] relative overflow-hidden"
       peek={
         <Reveal variant="fade" delay={0.5}>
-          <div className="flex flex-wrap items-center justify-between gap-4 text-[11px] font-mono text-[var(--color-steel-400)]">
+          <div className="flex flex-wrap items-center justify-between gap-4 text-[11px] font-mono text-[var(--color-steel-400)] relative z-20 pointer-events-auto">
             <div className="flex flex-wrap items-center gap-6">
               <span className="flex items-center gap-1.5 text-[var(--color-steel-200)]">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[var(--color-tungsten-400)]" />
@@ -48,102 +50,64 @@ export function HeroSection(): React.JSX.Element {
         </Reveal>
       }
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-14 items-center">
-        {/* Columns 1–7: Editorial Headline & Actions */}
-        <div className="lg:col-span-7 space-y-4 xl:space-y-5">
-          <div className="space-y-2.5">
-            <div className="animate-blur-in-badge">
-              <Eyebrow index="01" variant="tungsten">
-                SIALKOT, PAKISTAN · MEDICAL FORGE
-              </Eyebrow>
-            </div>
+      {/* Background Interactive Aceternity Boxes Grid (Full Section Edge-to-Edge) */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden z-0 pointer-events-auto">
+        <Boxes className="opacity-80" />
+      </div>
 
-            <SplitHeading
-              as="h1"
-              triggerOnScroll={false}
-              className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight leading-[1.08] text-white animate-blur-in-title"
-            >
-              Precision Instruments, Forged for Global Surgery.
-            </SplitHeading>
-
-            <p className="text-sm sm:text-base text-[var(--color-steel-300)] max-w-2xl font-light leading-relaxed animate-blur-in-subtitle">
-              Manufactured from German AISI 420 Martensitic Stainless Steel in Sialkot, Pakistan.
-              Supplying audited healthcare institutions and surgical distributors across the UK, Europe, and North America.
-            </p>
+      <div className="relative z-10 max-w-4xl space-y-5 lg:space-y-6 pointer-events-none">
+        <div className="space-y-3 pointer-events-none">
+          <div className="animate-blur-in-badge pointer-events-none">
+            <Eyebrow index="01" variant="tungsten">
+              SIALKOT, PAKISTAN · MEDICAL FORGE
+            </Eyebrow>
           </div>
 
-          {/* Action Button Cluster */}
-          <div className="flex flex-wrap items-center gap-3.5 pt-1 animate-blur-in-cta">
-            <a
-              href="/quote"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs sm:text-sm font-semibold tracking-wider uppercase transition-colors shadow-lg focus-visible"
-            >
-              <FileText className="w-4 h-4" />
-              <span>Request Quotation (RFQ)</span>
-              <ArrowRight className="w-4 h-4" />
-            </a>
-            <a
-              href="/products"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-sm bg-[var(--color-steel-50)] hover:bg-white text-[var(--color-ink-950)] text-xs sm:text-sm font-semibold tracking-wider uppercase transition-colors shadow-sm focus-visible"
-            >
-              <span>Explore 28 Categories</span>
-            </a>
-          </div>
+          <SplitHeading
+            as="h1"
+            triggerOnScroll={false}
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-[1.08] text-white animate-blur-in-title pointer-events-none"
+          >
+            Precision Instruments, Forged for Global Surgery.
+          </SplitHeading>
 
-          {/* Technical Metallurgy Spec Row */}
-          <div className="pt-4 sm:pt-5 border-t border-[var(--color-ink-800)] grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-[11px] sm:text-xs font-mono animate-blur-in-specs">
-            <div className="space-y-0.5">
-              <div className="text-[var(--color-tungsten-400)] font-semibold">ALLOY GRADE</div>
-              <div className="text-white">German AISI 420</div>
-            </div>
-            <div className="space-y-0.5">
-              <div className="text-[var(--color-tungsten-400)] font-semibold">AUTOCLAVE LIFE</div>
-              <div className="text-white">500+ Cycles (134°C)</div>
-            </div>
-            <div className="space-y-0.5">
-              <div className="text-[var(--color-tungsten-400)] font-semibold">TOLERANCE</div>
-              <div className="text-white">±0.05 mm Precision</div>
-            </div>
-          </div>
+          <p className="text-sm sm:text-base md:text-lg text-[var(--color-steel-300)] max-w-2xl font-light leading-relaxed animate-blur-in-subtitle pointer-events-none">
+            Manufactured from German AISI 420 Martensitic Stainless Steel in Sialkot, Pakistan.
+            Supplying audited healthcare institutions and surgical distributors across the UK, Europe, and North America.
+          </p>
         </div>
 
-        {/* Columns 8–12: Hero Instrument Specimen Plate with Calibrated Motion */}
-        <div className="lg:col-span-5 flex justify-center">
-          <div className="w-full max-w-[280px] sm:max-w-[310px] xl:max-w-[340px]">
-            <HeroMotionPlate
-              sku="WS-METZ-145"
-              indexNumber="01"
-              dimension="145 mm · 5.7 in"
-              className="bg-[var(--color-ink-900)] border-[var(--color-ink-800)] text-white shadow-2xl"
-            >
-              <div className="flex flex-col items-center justify-center p-3 sm:p-4 text-center space-y-3">
-                {/* Specimen Visual Representation */}
-                <div className="relative w-36 sm:w-40 h-44 sm:h-48 rounded border border-[var(--color-ink-800)] bg-[var(--color-ink-950)]/80 flex items-center justify-center p-3 shadow-inner">
-                  {/* Surgical Scissor Silhouette Graphic */}
-                  <div className="space-y-2 flex flex-col items-center">
-                    <div className="w-14 sm:w-16 h-24 sm:h-28 border-2 border-[var(--color-steel-300)] rounded-t-full relative">
-                      <div className="absolute top-2 left-1/2 -translate-x-1/2 w-7 sm:w-8 h-7 sm:h-8 rounded-full border border-[var(--color-tungsten-400)]" />
-                    </div>
-                    <span className="font-mono text-[9px] sm:text-[10px] text-[var(--color-tungsten-400)] uppercase">
-                      Curved Tungsten Tip
-                    </span>
-                  </div>
-                </div>
+        {/* Action Button Cluster */}
+        <div className="flex flex-wrap items-center gap-3.5 pt-1 animate-blur-in-cta pointer-events-auto">
+          <a
+            href="/quote"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs sm:text-sm font-semibold tracking-wider uppercase transition-colors shadow-lg focus-visible"
+          >
+            <FileText className="w-4 h-4" />
+            <span>Request Quotation (RFQ)</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+          <a
+            href="/products"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-sm bg-[var(--color-steel-50)] hover:bg-white text-[var(--color-ink-950)] text-xs sm:text-sm font-semibold tracking-wider uppercase transition-colors shadow-sm focus-visible"
+          >
+            <span>Explore 28 Categories</span>
+          </a>
+        </div>
 
-                {/* Specimen Clinical Metadata */}
-                <div className="space-y-1">
-                  <div className="font-mono text-[10px] sm:text-[11px] text-[var(--color-petrol-400)] uppercase font-semibold">
-                    Metzenbaum Dissecting Scissors
-                  </div>
-                  <div className="text-[11px] sm:text-xs text-[var(--color-steel-300)]">
-                    Curved Blades · Tungsten Carbide Inserts · Gold Rings
-                  </div>
-                  <div className="text-[10px] font-mono text-[var(--color-steel-400)] pt-0.5">
-                    Batch: LOT-2026-METZ · Hardness: 52-54 HRC
-                  </div>
-                </div>
-              </div>
-            </HeroMotionPlate>
+        {/* Technical Metallurgy Spec Row */}
+        <div className="pt-4 sm:pt-5 border-t border-[var(--color-ink-800)] grid grid-cols-1 sm:grid-cols-3 gap-4 text-[11px] sm:text-xs font-mono animate-blur-in-specs pointer-events-none max-w-xl">
+          <div className="space-y-0.5">
+            <div className="text-[var(--color-tungsten-400)] font-semibold">ALLOY GRADE</div>
+            <div className="text-white">German AISI 420</div>
+          </div>
+          <div className="space-y-0.5">
+            <div className="text-[var(--color-tungsten-400)] font-semibold">AUTOCLAVE LIFE</div>
+            <div className="text-white">500+ Cycles (134°C)</div>
+          </div>
+          <div className="space-y-0.5">
+            <div className="text-[var(--color-tungsten-400)] font-semibold">TOLERANCE</div>
+            <div className="text-white">±0.05 mm Precision</div>
           </div>
         </div>
       </div>

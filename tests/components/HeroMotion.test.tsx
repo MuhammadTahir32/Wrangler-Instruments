@@ -53,7 +53,7 @@ describe("Hero Motion & Interaction Sequence Suite (P4-04)", () => {
   });
 
   describe("<HeroSection /> Motion Orchestration", () => {
-    it("orchestrates SplitHeading mask, calibrated plate, and CTAs", () => {
+    it("orchestrates SplitHeading mask, CTAs, and background interactive boxes", () => {
       render(<HeroSection />);
 
       // SplitHeading headline presence
@@ -68,12 +68,14 @@ describe("Hero Motion & Interaction Sequence Suite (P4-04)", () => {
       const tokens = document.querySelectorAll(".split-heading-token");
       expect(tokens.length).toBeGreaterThan(0);
 
-      // Hero motion plate presence
-      expect(screen.getByTestId("hero-motion-plate-container")).toBeInTheDocument();
+      // Action button CTAs
+      expect(screen.getByText("Request Quotation (RFQ)")).toBeInTheDocument();
+      expect(screen.getByText("Explore 28 Categories")).toBeInTheDocument();
 
       // Metallurgical specifications
       expect(screen.getByText("German AISI 420")).toBeInTheDocument();
       expect(screen.getByText("500+ Cycles (134°C)")).toBeInTheDocument();
+      expect(screen.getByText("±0.05 mm Precision")).toBeInTheDocument();
     });
   });
 });
