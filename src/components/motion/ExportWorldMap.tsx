@@ -1,8 +1,28 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Plane, MapPin, Clock, ShieldCheck, Radio } from "lucide-react";
+import DottedMap from "dotted-map";
 import { useMotion } from "@/components/motion/useMotion";
 import { LazyMotionRoot } from "@/components/motion/LazyMotionRoot";
 import { m, AnimatePresence } from "motion/react";
+
+const dottedSvgCache: { current: string | null } = { current: null };
+
+function getDottedSvgMap(): string {
+  if (dottedSvgCache.current) return dottedSvgCache.current;
+  try {
+    const map = new DottedMap({ height: 100, grid: "diagonal" });
+    const svg = map.getSVG({
+      radius: 0.22,
+      color: "rgba(255, 255, 255, 0.22)",
+      shape: "circle",
+      backgroundColor: "transparent",
+    });
+    dottedSvgCache.current = svg;
+    return svg;
+  } catch {
+    return "";
+  }
+}
 
 export interface ExportDestinationHub {
   id: string;
@@ -114,6 +134,12 @@ export function ExportWorldMap({
   const activeHubId = hoveredHubId ?? activeCorridorId ?? null;
   const activeHub = EXPORT_DESTINATIONS.find((h) => h.id === activeHubId);
 
+  const dottedSvg = useMemo(() => getDottedSvgMap(), []);
+  const dottedDataUri = useMemo(
+    () => (dottedSvg ? `data:image/svg+xml;utf8,${encodeURIComponent(dottedSvg)}` : ""),
+    [dottedSvg]
+  );
+
   const handleSelect = (id: string) => {
     setHoveredHubId(id);
     onSelectCorridor?.(id);
@@ -154,11 +180,20 @@ export function ExportWorldMap({
           </div>
         </div>
 
-        {/* SVG World Radar Display */}
-        <div className="relative w-full h-[180px] sm:h-[210px] lg:h-[230px] xl:h-[250px] select-none flex items-center justify-center">
+        {/* SVG World Radar Display with Dotted World Map Base */}
+        <div className="relative w-full h-[180px] sm:h-[210px] lg:h-[230px] xl:h-[250px] select-none flex items-center justify-center overflow-hidden rounded-sm">
+          {dottedDataUri && (
+            <img
+              src={dottedDataUri}
+              className="absolute inset-0 w-full h-full object-cover opacity-80 [mask-image:linear-gradient(to_bottom,transparent,white_10%,white_90%,transparent)] pointer-events-none select-none"
+              alt="dotted world map"
+              draggable={false}
+            />
+          )}
+
           <svg
             viewBox="0 0 800 380"
-            className="w-full h-full object-contain"
+            className="w-full h-full object-contain relative z-10"
             preserveAspectRatio="xMidYMid meet"
             aria-label="Interactive world export map showing flight corridors from Sialkot"
             role="img"
@@ -207,22 +242,6 @@ export function ExportWorldMap({
               stroke="rgba(255, 255, 255, 0.05)"
               strokeDasharray="4 4"
             />
-
-            {/* Stylized Continents (Calibrated Low-Poly Vectors) */}
-            <g fill="rgba(255, 255, 255, 0.04)" stroke="rgba(255, 255, 255, 0.09)" strokeWidth="0.75">
-              {/* North America */}
-              <path d="M 120 70 L 220 50 L 280 80 L 260 120 L 230 140 L 190 190 L 150 160 L 120 120 Z" />
-              {/* South America */}
-              <path d="M 230 200 L 290 220 L 270 300 L 230 330 L 210 270 L 210 220 Z" />
-              {/* Europe */}
-              <path d="M 370 70 L 440 60 L 470 90 L 440 120 L 390 110 L 370 85 Z" />
-              {/* Africa */}
-              <path d="M 390 135 L 460 140 L 480 210 L 440 280 L 400 240 L 380 180 Z" />
-              {/* Asia */}
-              <path d="M 480 60 L 650 50 L 720 100 L 690 170 L 610 180 L 540 160 L 490 110 Z" />
-              {/* Australia */}
-              <path d="M 640 230 L 710 240 L 700 290 L 630 280 Z" />
-            </g>
 
             {/* Flight Arcs from Sialkot to Destinations */}
             {EXPORT_DESTINATIONS.map((dest, idx) => {

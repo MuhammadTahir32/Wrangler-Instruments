@@ -8,3 +8,4 @@ export * from "./CursorFollowPlate";
 export * from "./LazyMotionRoot";
 export * from "./ExportWorldMap";
 export * from "./RouteTransition";
+export { WorldMap, WorldMapDemo } from "@/components/ui/world-map";
