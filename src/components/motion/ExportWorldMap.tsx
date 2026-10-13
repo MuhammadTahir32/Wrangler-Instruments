@@ -239,9 +239,11 @@ export function ExportWorldMap({
     setPan({ x: 0, y: 0 });
   };
 
-  // Wheel zoom with mouse wheel or trackpad pinch
+  // Wheel zoom with mouse wheel or trackpad pinch (guarded for passive listeners)
   const handleWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
+    if (e.cancelable) {
+      e.preventDefault();
+    }
     const zoomDelta = e.deltaY < 0 ? 0.35 : -0.35;
     setZoom((prev) => {
       const next = Math.max(1, Math.min(2.5, +(prev + zoomDelta).toFixed(2)));
