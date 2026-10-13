@@ -12,25 +12,28 @@ export interface SplitHeadingProps {
   className?: string;
   delay?: number;
   stagger?: number;
+  filter?: boolean;
   triggerOnScroll?: boolean;
 }
 
 /**
- * SplitHeading — Unmasks heading lines/words with precision caliper deceleration.
+ * SplitHeading — Unmasks heading words with precision caliper deceleration.
  *
  * Physics & Tokens:
- * - Deceleration curve: out-expo (power4.out)
- * - Restrained duration: slow (700ms)
+ * - Deceleration curve: out-expo (cubic-bezier(0.16, 1, 0.3, 1))
+ * - When triggerOnScroll=false (Hero entrance): delegates to smooth GPU CSS Blur-In
+ * - When triggerOnScroll=true (Body sections): drives scroll-triggered unmasking
  * - Accessibility: aria-label preserves clean text for screen readers while
  *   animated spans are aria-hidden.
- * - Reduced Motion: Completely bypasses clipping masks and animations if reduced motion is requested.
+ * - Reduced Motion: Completely bypasses blur and offsets when reduced motion is active.
  */
 export function SplitHeading({
   children,
   as: Component = "h2",
   className = "",
   delay = 0,
-  stagger = 0.08,
+  stagger = 0.06,
+  filter = true,
   triggerOnScroll = true,
 }: SplitHeadingProps): React.JSX.Element {
   const containerRef = useRef<HTMLElement>(null);
@@ -40,43 +43,42 @@ export function SplitHeading({
   const words = typeof children === "string" ? children.split(" ") : [];
 
   useEffect(() => {
-    if (!canAnimate || !containerRef.current || words.length === 0) return;
+    // In Hero entrance (triggerOnScroll === false), CSS compositor animation handles the unblur
+    if (!canAnimate || !containerRef.current || words.length === 0 || !triggerOnScroll) return;
 
     const el = containerRef.current;
     const targets = el.querySelectorAll(".split-heading-token");
-
     if (targets.length === 0) return;
 
-    gsap.set(targets, { yPercent: 110, opacity: 0 });
-
-    const tween = gsap.to(targets, {
-      yPercent: 0,
-      opacity: 1,
-      duration: MOTION_DURATIONS.slow,
-      stagger,
-      delay,
-      ease: MOTION_EASINGS.outExpo,
-      scrollTrigger: triggerOnScroll
-        ? {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        targets,
+        {
+          opacity: 0,
+          filter: filter ? "blur(16px)" : "none",
+          y: 8,
+        },
+        {
+          opacity: 1,
+          filter: "blur(0px)",
+          y: 0,
+          duration: MOTION_DURATIONS.slow,
+          stagger,
+          delay,
+          ease: MOTION_EASINGS.outExpo,
+          scrollTrigger: {
             trigger: el,
             start: "top 90%",
             toggleActions: "play none none none",
-          }
-        : undefined,
-    });
+          },
+        }
+      );
+    }, el);
 
     return () => {
-      tween.kill();
+      ctx.revert();
     };
-  }, [canAnimate, children, delay, stagger, triggerOnScroll, words.length]);
-
-  if (!canAnimate) {
-    return (
-      <Component ref={containerRef as React.RefObject<HTMLHeadingElement>} className={className}>
-        {children}
-      </Component>
-    );
-  }
+  }, [canAnimate, children, delay, filter, stagger, triggerOnScroll, words.length]);
 
   return (
     <Component
@@ -88,9 +90,9 @@ export function SplitHeading({
         {words.map((word, index) => (
           <span
             key={`${word}-${index}`}
-            className="inline-block overflow-hidden align-top mr-[0.28em] last:mr-0"
+            className="inline-block align-top mr-[0.28em] last:mr-0"
           >
-            <span className="split-heading-token inline-block will-change-transform">
+            <span className="split-heading-token inline-block will-change-[filter,opacity,transform]">
               {word}
             </span>
           </span>

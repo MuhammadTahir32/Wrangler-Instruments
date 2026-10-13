@@ -8,9 +8,10 @@ import { HeroMotionPlate } from "./HeroMotionPlate";
 /**
  * Section 01: Hero Frame — "Precision, Forged in Sialkot"
  * Asymmetric 12-column layout with orchestrated motion sequence:
- * - Headline line-mask unmasking (SplitHeading)
- * - Calibrated plate settle, 3D pointer tilt, and ruler draw (HeroMotionPlate)
- * - Decelerated scroll reveals for technical specs and CTAs (Reveal)
+ * - Calibrated Blur Fade-In / Text Unblur on Title & Subheadings (0.9s-1.2s cubic-bezier)
+ * - 150ms-200ms Staggered Entrance (Badge 50ms, Title 200ms, Subtitle 400ms, CTA 600ms, Specs 800ms)
+ * - Specimen plate settle, 3D pointer tilt, and ruler draw (HeroMotionPlate)
+ * - Ticker footer strip reveal (Reveal)
  */
 export function HeroSection(): React.JSX.Element {
   return (
@@ -51,67 +52,59 @@ export function HeroSection(): React.JSX.Element {
         {/* Columns 1–7: Editorial Headline & Actions */}
         <div className="lg:col-span-7 space-y-4 xl:space-y-5">
           <div className="space-y-2.5">
-            <Reveal variant="fade" delay={0.05}>
+            <div className="animate-blur-in-badge">
               <Eyebrow index="01" variant="tungsten">
                 SIALKOT, PAKISTAN · MEDICAL FORGE
               </Eyebrow>
-            </Reveal>
+            </div>
 
             <SplitHeading
               as="h1"
-              delay={0.1}
-              stagger={0.06}
               triggerOnScroll={false}
-              className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight leading-[1.08] text-white"
+              className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight leading-[1.08] text-white animate-blur-in-title"
             >
               Precision Instruments, Forged for Global Surgery.
             </SplitHeading>
 
-            <Reveal variant="up" delay={0.25}>
-              <p className="text-sm sm:text-base text-[var(--color-steel-300)] max-w-2xl font-light leading-relaxed">
-                Manufactured from German AISI 420 Martensitic Stainless Steel in Sialkot, Pakistan.
-                Supplying audited healthcare institutions and surgical distributors across the UK, Europe, and North America.
-              </p>
-            </Reveal>
+            <p className="text-sm sm:text-base text-[var(--color-steel-300)] max-w-2xl font-light leading-relaxed animate-blur-in-subtitle">
+              Manufactured from German AISI 420 Martensitic Stainless Steel in Sialkot, Pakistan.
+              Supplying audited healthcare institutions and surgical distributors across the UK, Europe, and North America.
+            </p>
           </div>
 
           {/* Action Button Cluster */}
-          <Reveal variant="up" delay={0.35}>
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
-              <a
-                href="/quote"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs sm:text-sm font-semibold tracking-wider uppercase transition-colors shadow-lg focus-visible"
-              >
-                <FileText className="w-4 h-4" />
-                <span>Request Quotation (RFQ)</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
-              <a
-                href="/products"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-sm bg-[var(--color-steel-50)] hover:bg-white text-[var(--color-ink-950)] text-xs sm:text-sm font-semibold tracking-wider uppercase transition-colors shadow-sm focus-visible"
-              >
-                <span>Explore 28 Categories</span>
-              </a>
-            </div>
-          </Reveal>
+          <div className="flex flex-wrap items-center gap-3.5 pt-1 animate-blur-in-cta">
+            <a
+              href="/quote"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs sm:text-sm font-semibold tracking-wider uppercase transition-colors shadow-lg focus-visible"
+            >
+              <FileText className="w-4 h-4" />
+              <span>Request Quotation (RFQ)</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+            <a
+              href="/products"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-sm bg-[var(--color-steel-50)] hover:bg-white text-[var(--color-ink-950)] text-xs sm:text-sm font-semibold tracking-wider uppercase transition-colors shadow-sm focus-visible"
+            >
+              <span>Explore 28 Categories</span>
+            </a>
+          </div>
 
           {/* Technical Metallurgy Spec Row */}
-          <Reveal variant="fade" delay={0.45}>
-            <div className="pt-4 sm:pt-5 border-t border-[var(--color-ink-800)] grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-[11px] sm:text-xs font-mono">
-              <div>
-                <div className="text-[var(--color-tungsten-400)] font-semibold">ALLOY GRADE</div>
-                <div className="text-white mt-0.5">German AISI 420</div>
-              </div>
-              <div>
-                <div className="text-[var(--color-tungsten-400)] font-semibold">AUTOCLAVE LIFE</div>
-                <div className="text-white mt-0.5">500+ Cycles (134°C)</div>
-              </div>
-              <div>
-                <div className="text-[var(--color-tungsten-400)] font-semibold">TOLERANCE</div>
-                <div className="text-white mt-0.5">±0.05 mm Precision</div>
-              </div>
+          <div className="pt-4 sm:pt-5 border-t border-[var(--color-ink-800)] grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-[11px] sm:text-xs font-mono animate-blur-in-specs">
+            <div className="space-y-0.5">
+              <div className="text-[var(--color-tungsten-400)] font-semibold">ALLOY GRADE</div>
+              <div className="text-white">German AISI 420</div>
             </div>
-          </Reveal>
+            <div className="space-y-0.5">
+              <div className="text-[var(--color-tungsten-400)] font-semibold">AUTOCLAVE LIFE</div>
+              <div className="text-white">500+ Cycles (134°C)</div>
+            </div>
+            <div className="space-y-0.5">
+              <div className="text-[var(--color-tungsten-400)] font-semibold">TOLERANCE</div>
+              <div className="text-white">±0.05 mm Precision</div>
+            </div>
+          </div>
         </div>
 
         {/* Columns 8–12: Hero Instrument Specimen Plate with Calibrated Motion */}
