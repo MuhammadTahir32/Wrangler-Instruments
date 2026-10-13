@@ -276,9 +276,9 @@ export function SolutionsSection(): React.JSX.Element {
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
             data-testid="solutions-tabpanel"
-            className="outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-petrol-600)] rounded-sm"
+            className="outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-petrol-600)] rounded-sm grid grid-cols-1 grid-rows-1"
           >
-            <AnimatePresence>
+            <AnimatePresence initial={false}>
               <m.div
                 key={activeLane.id}
                 initial={
@@ -293,10 +293,10 @@ export function SolutionsSection(): React.JSX.Element {
                     : undefined
                 }
                 transition={{
-                  duration: shouldAnimate ? 0.25 : 0,
+                  duration: shouldAnimate ? 0.22 : 0,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center bg-[var(--surface)] p-4 sm:p-5 lg:p-6 border border-[var(--border-default)] rounded-none shadow-sm"
+                className="col-start-1 row-start-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center bg-[var(--surface)] p-4 sm:p-5 lg:p-6 border border-[var(--border-default)] rounded-none shadow-sm will-change-[opacity,transform]"
               >
                 {/* Specimen Plate on the Left (5 cols) */}
                 <div className="lg:col-span-5 flex justify-center">
