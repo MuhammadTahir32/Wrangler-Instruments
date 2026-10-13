@@ -1,7 +1,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { ExportWorldMap, EXPORT_DESTINATIONS, SIALKOT_ORIGIN } from "@/components/motion/ExportWorldMap";
+import { ExportWorldMap, SIALKOT_ORIGIN } from "@/components/motion/ExportWorldMap";
 import { ExportOemSection } from "@/features/home/ExportOemSection";
 
 describe("<ExportWorldMap /> & Global Export Corridors Suite (P8-05)", () => {
@@ -81,6 +81,82 @@ describe("<ExportWorldMap /> & Global Export Corridors Suite (P8-05)", () => {
 
       fireEvent.keyDown(fraNode, { key: " " });
       expect(handleSelect).toHaveBeenCalledWith("eu");
+    });
+  });
+
+  describe("Zoom, Pan, and Expand Interactive Controls", () => {
+    it("zooms in and out with controls and updates scale", () => {
+      render(<ExportWorldMap />);
+
+      const zoomInBtn = screen.getByTestId("zoom-in");
+      const zoomOutBtn = screen.getByTestId("zoom-out");
+
+      expect(zoomOutBtn).toBeDisabled();
+      expect(zoomInBtn).not.toBeDisabled();
+
+      fireEvent.click(zoomInBtn);
+      expect(zoomOutBtn).not.toBeDisabled();
+      expect(screen.getByTestId("zoom-reset")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId("zoom-reset"));
+      expect(zoomOutBtn).toBeDisabled();
+    });
+
+    it("toggles expanded full-height view on expand button click", () => {
+      render(<ExportWorldMap />);
+
+      const expandBtn = screen.getByTestId("map-expand");
+      expect(expandBtn).toHaveAttribute("aria-label", "Expand full world map");
+
+      fireEvent.click(expandBtn);
+      expect(expandBtn).toHaveAttribute("aria-label", "Collapse map height");
+      expect(screen.getByRole("dialog", { name: /Full World Map Inspection View/i })).toBeInTheDocument();
+
+      fireEvent.click(expandBtn);
+      expect(expandBtn).toHaveAttribute("aria-label", "Expand full world map");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("supports mouse wheel zooming on map viewport", () => {
+      render(<ExportWorldMap />);
+
+      const viewport = screen.getByTestId("world-map-viewport");
+      fireEvent.wheel(viewport, { deltaY: -100 });
+
+      expect(screen.getByText("135%")).toBeInTheDocument();
+      expect(screen.getByTestId("zoom-reset")).toBeInTheDocument();
+
+      fireEvent.wheel(viewport, { deltaY: 100 });
+      expect(screen.getByText("100%")).toBeInTheDocument();
+    });
+
+    it("activates magnifier loupe lens mode and tracks cursor reticle", () => {
+      render(<ExportWorldMap />);
+
+      const loupeBtn = screen.getByTestId("magnifier-toggle");
+      expect(loupeBtn).toHaveAttribute("aria-label", "Enable Magnifier Lens");
+
+      fireEvent.click(loupeBtn);
+      expect(loupeBtn).toHaveAttribute("aria-label", "Disable Magnifier Lens");
+
+      const viewport = screen.getByTestId("world-map-viewport");
+      fireEvent.pointerMove(viewport, { clientX: 200, clientY: 150 });
+
+      expect(screen.getByText("MAGNIFIER 2.5X")).toBeInTheDocument();
+
+      fireEvent.click(loupeBtn);
+      expect(screen.queryByText("MAGNIFIER 2.5X")).not.toBeInTheDocument();
+    });
+
+    it("closes full screen modal explorer when Escape key is pressed", () => {
+      render(<ExportWorldMap />);
+
+      const expandBtn = screen.getByTestId("map-expand");
+      fireEvent.click(expandBtn);
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
   });
 

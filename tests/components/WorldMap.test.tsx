@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { WorldMap, WorldMapDemo } from "@/components/ui/world-map";
 
 describe("<WorldMap /> Component Suite", () => {
@@ -43,5 +43,30 @@ describe("<WorldMap /> Component Suite", () => {
     expect(screen.getByText("Frankfurt (FRA)")).toBeInTheDocument();
     expect(screen.getByText("New York (JFK)")).toBeInTheDocument();
     expect(screen.getByText("Dubai (DXB)")).toBeInTheDocument();
+  });
+
+  it("supports interactive zoom in, zoom out, reset, and expand controls", () => {
+    render(<WorldMap dots={sampleDots} />);
+
+    const zoomInBtn = screen.getByTestId("zoom-in");
+    const zoomOutBtn = screen.getByTestId("zoom-out");
+    const expandBtn = screen.getByTestId("map-expand");
+
+    expect(zoomInBtn).toBeInTheDocument();
+    expect(zoomOutBtn).toBeInTheDocument();
+    expect(expandBtn).toBeInTheDocument();
+
+    // Zoom In
+    fireEvent.click(zoomInBtn);
+    expect(screen.getByText("135%")).toBeInTheDocument();
+    expect(screen.getByTestId("zoom-reset")).toBeInTheDocument();
+
+    // Reset View
+    fireEvent.click(screen.getByTestId("zoom-reset"));
+    expect(screen.getByText("100%")).toBeInTheDocument();
+
+    // Toggle expand
+    fireEvent.click(expandBtn);
+    expect(screen.getByLabelText(/collapse map height/i)).toBeInTheDocument();
   });
 });
