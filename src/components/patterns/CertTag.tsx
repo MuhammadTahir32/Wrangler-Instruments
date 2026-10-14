@@ -245,21 +245,16 @@ export function CertTag({
 
   // 3D Flip Card Interactive Shell
   return (
-    <div
+    <article
+      aria-label={`${name} regulatory certificate card`}
       className={cn(
         "group relative select-none [perspective:1000px] h-full min-h-[195px]",
         className
       )}
     >
       <div
-        tabIndex={0}
-        role="button"
-        onKeyDown={handleKeyDown}
-        onClick={handleFlipToggle}
-        aria-expanded={isFlipped}
-        aria-label={`${name} regulatory certificate card. Press Enter to ${isFlipped ? "flip back" : "inspect scope"}`}
         className={cn(
-          "w-full h-full relative [transform-style:preserve-3d] transition-transform duration-500 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-petrol-600)]",
+          "w-full h-full relative [transform-style:preserve-3d] transition-transform duration-500 ease-out",
           isFlipped && "[transform:rotateY(180deg)]"
         )}
       >
@@ -275,31 +270,41 @@ export function CertTag({
               : "opacity-100 pointer-events-auto z-10 group-hover:-translate-y-0.5 group-hover:shadow-sm"
           )}
         >
-          {/* Top Header: Authority & Verified Seal */}
-          <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
-            <span className="font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-              {authority}
-            </span>
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-petrol-600)]" />
-              <span className="text-[10px] uppercase font-bold text-[var(--color-petrol-700)]">
-                {region ? `${region} VERIFIED` : "VERIFIED"}
+          {/* Top & Center Clickable Area as native button without nested links */}
+          <button
+            type="button"
+            onClick={handleFlipToggle}
+            onKeyDown={handleKeyDown}
+            aria-expanded={isFlipped}
+            aria-label={`${name} regulatory certificate card. Press Enter to ${isFlipped ? "flip back" : "inspect scope"}`}
+            className="w-full text-left flex-1 flex flex-col justify-between cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-petrol-600)] rounded-2xs"
+          >
+            {/* Top Header: Authority & Verified Seal */}
+            <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)] w-full">
+              <span className="font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                {authority}
               </span>
+              <div className="flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-petrol-600)]" />
+                <span className="text-[10px] uppercase font-bold text-[var(--color-petrol-700)]">
+                  {region ? `${region} VERIFIED` : "VERIFIED"}
+                </span>
+              </div>
             </div>
-          </div>
 
-          {/* Center Identity */}
-          <div className="space-y-1">
-            <h4 className="text-sm sm:text-base font-bold font-heading text-[var(--text-primary)] tracking-tight">
-              {name}
-            </h4>
-            <div className="font-mono text-xs text-[var(--color-steel-600)] flex items-center gap-1.5">
-              <FileCheck2 className="w-3.5 h-3.5 text-[var(--color-petrol-500)] shrink-0" />
-              <span>Reg: {certificateNumber}</span>
+            {/* Center Identity */}
+            <div className="space-y-1">
+              <h4 className="text-sm sm:text-base font-bold font-heading text-[var(--text-primary)] tracking-tight">
+                {name}
+              </h4>
+              <div className="font-mono text-xs text-[var(--color-steel-600)] flex items-center gap-1.5">
+                <FileCheck2 className="w-3.5 h-3.5 text-[var(--color-petrol-500)] shrink-0" />
+                <span>Reg: {certificateNumber}</span>
+              </div>
             </div>
-          </div>
+          </button>
 
-          {/* Bottom Status Pill & Flip Cue */}
+          {/* Bottom Status Pill & Flip Cue (Siblings, not nested inside button) */}
           <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] font-mono">
             <div className="flex items-center gap-1.5">
               <span
@@ -328,10 +333,15 @@ export function CertTag({
                 </a>
               )}
               {scope && (
-                <span className="text-[var(--color-tungsten-700)] flex items-center gap-1 font-semibold group-hover:text-[var(--color-tungsten-800)]">
+                <button
+                  type="button"
+                  onClick={handleFlipToggle}
+                  aria-label={`Inspect audited scope for ${name}`}
+                  className="text-[var(--color-tungsten-700)] flex items-center gap-1 font-semibold hover:text-[var(--color-tungsten-800)] cursor-pointer"
+                >
                   <span>Scope</span>
-                  <RotateCw className="w-3 h-3 transition-transform group-hover:rotate-45" />
-                </span>
+                  <RotateCw className="w-3 h-3 transition-transform hover:rotate-45" />
+                </button>
               )}
             </div>
           </div>
@@ -349,8 +359,15 @@ export function CertTag({
               : "opacity-0 pointer-events-none z-0"
           )}
         >
-          {/* Back Header */}
-          <div className="flex items-center justify-between text-xs font-mono border-b border-[var(--border-subtle)] pb-1.5">
+          {/* Back Header with Flip Back Button */}
+          <button
+            type="button"
+            onClick={handleFlipToggle}
+            onKeyDown={handleKeyDown}
+            aria-expanded={isFlipped}
+            aria-label={`Flip back to ${name} credentials`}
+            className="flex items-center justify-between text-xs font-mono border-b border-[var(--border-subtle)] pb-1.5 w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[var(--color-petrol-600)] rounded-2xs"
+          >
             <div className="flex items-center gap-1.5 text-[var(--color-petrol-700)] font-bold">
               <FileCheck2 className="w-3.5 h-3.5" />
               <span>AUDITED SCOPE SUMMARY</span>
@@ -359,7 +376,7 @@ export function CertTag({
               <span>Flip Back</span>
               <RotateCw className="w-3 h-3" />
             </span>
-          </div>
+          </button>
 
           {/* Scope Narrative */}
           <div className="space-y-1.5 flex-1 flex flex-col justify-center my-0.5">
@@ -382,7 +399,7 @@ export function CertTag({
             )}
           </div>
 
-          {/* Back Footer Action */}
+          {/* Back Footer Action (Contains Download Link, NOT inside button) */}
           <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs font-mono">
             <span className="text-[var(--text-muted)] text-[10px] sm:text-[11px]">
               AUDIT CYCLE: {validUntil}
@@ -403,6 +420,6 @@ export function CertTag({
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

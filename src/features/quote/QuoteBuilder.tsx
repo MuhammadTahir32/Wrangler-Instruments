@@ -576,7 +576,7 @@ export function QuoteBuilder({
                   value={selectedSkuToAdd}
                   onChange={(e) => setSelectedSkuToAdd(e.target.value)}
                   aria-label="Select catalog SKU to add"
-                  className="text-xs px-3 py-1.5 rounded-sm border border-[var(--color-steel-300)] bg-[var(--color-steel-50)] text-[var(--color-ink-900)] focus:ring-1 focus:ring-[var(--color-petrol-500)]"
+                  className="text-xs px-3 py-1.5 rounded-sm border border-[var(--color-steel-300)] bg-[var(--color-steel-50)] text-[var(--color-ink-900)] focus:ring-1 focus:ring-[var(--color-petrol-500)] max-w-full w-full sm:w-auto truncate"
                 >
                   <option value="">+ Add SKU from Catalog...</option>
                   {sampleCatalog.map((p) => (

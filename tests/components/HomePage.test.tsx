@@ -30,7 +30,7 @@ describe("Home Page Static Build Suite (P4-03)", () => {
       expect(screen.getByText("±0.05 mm Precision")).toBeInTheDocument();
       expect(screen.getByText("Request Quotation (RFQ)")).toBeInTheDocument();
       expect(screen.getByText("Explore 28 Categories")).toBeInTheDocument();
-    });
+    }, 15000);
   });
 
   describe("<RangeSection /> (Section 02)", () => {

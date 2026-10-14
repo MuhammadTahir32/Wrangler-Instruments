@@ -407,7 +407,7 @@ export function ExportWorldMap({
               className="w-full h-full object-contain relative z-10"
               preserveAspectRatio="xMidYMid meet"
               aria-label="Interactive world export map showing flight corridors from Sialkot"
-              role="img"
+              role="region"
             >
             <defs>
               {/* Glow filters for amazing neon line effect */}

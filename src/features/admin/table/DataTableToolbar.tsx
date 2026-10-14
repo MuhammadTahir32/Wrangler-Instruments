@@ -135,6 +135,7 @@ export function DataTableToolbar<TData>({
               key={facet.columnId}
               value={filterValue}
               onChange={(e) => column.setFilterValue(e.target.value || undefined)}
+              aria-label={`Filter by ${facet.title}`}
               data-testid={`facet-filter-${facet.columnId}`}
               className={`px-2.5 py-1.5 rounded-xs border text-xs font-mono cursor-pointer focus:outline-hidden ${
                 filterValue

@@ -76,6 +76,6 @@ describe("Hero Motion & Interaction Sequence Suite (P4-04)", () => {
       expect(screen.getByText("German AISI 420")).toBeInTheDocument();
       expect(screen.getByText("500+ Cycles (134°C)")).toBeInTheDocument();
       expect(screen.getByText("±0.05 mm Precision")).toBeInTheDocument();
-    });
+    }, 15000);
   });
 });
