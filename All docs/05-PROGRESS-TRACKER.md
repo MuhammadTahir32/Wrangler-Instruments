@@ -18,11 +18,11 @@
 | P6 | Admin Panel | 17 | 17 | 100% |
 | P7 | Data Migration | 6 | 6 | 100% |
 | P8 | Motion & Interaction Polish | 8 | 8 | 100% |
-| P9 | QA & Accessibility | 7 | 0 | 0% |
+| P9 | QA & Accessibility | 7 | 1 | 14.3% |
 | P10 | Performance & SEO | 7 | 0 | 0% |
 | P11 | Deployment & Launch | 8 | 0 | 0% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **95** | **78.5%** |
+| **All** | | **121** | **96** | **79.3%** |
 
 ## Detailed tracker
 
@@ -165,8 +165,7 @@
 ### P9 — QA & Accessibility
 
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
-|---|---|---|---|---|---|---:|---|
-| P9 | **P9-01** Functional test plans | Quote; COD; admin lifecycle; roles; edge cases (out of stock, MOQ, zone) | High | P5, P6 | Not Started | 0% |  |
+| P9 | `[x]` **P9-01** Functional test plans | Quote; COD; admin lifecycle; roles; edge cases (out of stock, MOQ, zone) | High | P5, P6 | Completed | 100% | Completed comprehensive functional test plans and execution suite matching 04-ROADMAP.md §P9-01 and 01-PRD.md: (1) specification artifact `All docs/FUNCTIONAL-TEST-PLANS.md` detailing 36 test cases across 4 domains (Quote RFQ, Domestic COD, Admin Lifecycle & RBAC, Edge Cases & Safeguards); (2) automated test suite `tests/unit/functional-test-plans.test.ts` covering guest/registered RFQ, dual-lane isolation, Pakistani phone validation, 4 courier delivery zones, COD thresholds & free shipping rules, admin status transitions, RBAC permissions & last-owner protection, stock depletion & MOQ enforcement, and certificate 90-day expiry triage; verified with 36/36 tests passing (948/948 full suite tests passing; 114/114 test files). |
 | P9 | **P9-02** E2E suites | Playwright: guest quote; COD eligible/ineligible; order lifecycle; product CRUD; role limits | Critical | P9-01 | Not Started | 0% |  |
 | P9 | **P9-03** Accessibility automation + keyboard audit | axe CI on all templates; keyboard-only run; focus order; zoom 200–400% | Critical | P4..P6 | Not Started | 0% |  |
 | P9 | **P9-04** Screen-reader pass | NVDA + VoiceOver on Home, Listing, PDP, Quote, Checkout, key admin screens | High | P9-03 | Not Started | 0% |  |
@@ -261,5 +260,6 @@
 | 2026-10-12 | Completed P8-06: Animation performance profiling (Headless profiler in scripts/profile-motion-performance.js enforcing zero long-task violations > 50ms, zero CLS warnings with fixed aspect ratios, single RAF loop contract between Lenis and GSAP, LazyMotion domAnimation bundle isolation <=180KB gz, 4x CPU throttle resilience, and package.json profile:motion runner) with 4 verified unit & benchmark tests (873/873 overall tests passing; 108/108 test files). | Antigravity |
 | 2026-10-12 | Completed P8-07: Reduced-motion & touch audit (Accessibility & touch parity audit verifying zero hover-only information traps, static equivalents across all 8 homepage sections under prefers-reduced-motion: reduce, touch tap parity for certificate flip cards, category dockets, solutions tabs, and export corridors, and Lenis smooth-scroll lifecycle maintaining 100% active scrolling for normal visitors while honoring OS reduced-motion bypass) with 14 verified unit & component tests (887/887 overall tests passing; 109/109 test files). | Antigravity |
 | 2026-10-12 | Completed P8-08: Route transitions (Calibrated SPA route transitions with 180ms ease-out-expo GPU fade and instantaneous 0ms cut for reduced-motion, GSAP ScrollTrigger lifecycle hygiene auto-killing previous route instances and scheduling DOM-settled refresh, Lenis smooth scroll and window (0, 0) top reset, WCAG 2.2 AA compliant focus transfer to #main-content, and accessible polite aria-live route announcer) with 7 verified unit & component tests (894/894 overall tests passing; 110/110 test files). Phase 8 (Motion & Interaction Polish) is now 100% COMPLETE. | Antigravity |
+| 2026-10-14 | Completed P9-01: Functional test plans (Comprehensive test specifications in All docs/FUNCTIONAL-TEST-PLANS.md across 36 test cases spanning 4 core domains: Quote RFQ, Domestic COD, Admin Lifecycle & RBAC, and Defensive Safeguards; automated verification suite in tests/unit/functional-test-plans.test.ts verifying quote workflows, phone regex, courier zones, COD fees, order state machines, RBAC permission matrices, last-owner defense, MOQ enforcement, and certificate surveillance thresholds) with 36 verified unit tests (948/948 overall tests passing; 114/114 test files). | Antigravity |
 
 
