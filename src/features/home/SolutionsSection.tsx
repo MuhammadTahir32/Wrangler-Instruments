@@ -315,9 +315,9 @@ export function SolutionsSection(): React.JSX.Element {
                             <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-[var(--color-petrol-600)]" />
                           )}
                         </div>
-                        <h4 className="text-xs sm:text-sm font-bold font-heading text-[var(--text-primary)]">
+                        <div className="text-xs sm:text-sm font-bold font-heading text-[var(--text-primary)]">
                           {activeLane.name}
-                        </h4>
+                        </div>
                         <p className="text-[11px] font-mono text-[var(--color-petrol-600)]">
                           {activeLane.tagline}
                         </p>

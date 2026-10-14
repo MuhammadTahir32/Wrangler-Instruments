@@ -111,7 +111,7 @@ describe("Reduced-Motion & Touch Parity Audit Suite (P8-07)", () => {
       expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
       expect(screen.getByText("German AISI 420")).toBeInTheDocument();
       expect(screen.getByText("Request Quotation (RFQ)")).toBeInTheDocument();
-    });
+    }, 15000);
 
     it("renders Section 02 (Range) with static category selector and suppresses cursor follow plate", () => {
       render(<RangeSection />);

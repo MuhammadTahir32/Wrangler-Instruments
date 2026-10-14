@@ -153,7 +153,10 @@ export function ProcurementTable({
 
       {/* 2. Main Procurement Table */}
       <div className="overflow-x-auto rounded border border-[var(--color-steel-200)] bg-white shadow-2xs">
-        <table className="w-full text-left text-xs">
+        <table
+          aria-label="Surgical instruments catalog and procurement table"
+          className="w-full text-left text-xs"
+        >
           <thead className="bg-[var(--color-steel-50)] border-b border-[var(--color-steel-200)] text-[11px] font-mono uppercase text-[var(--color-steel-600)] select-none">
             <tr>
               {/* Checkbox Header */}

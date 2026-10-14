@@ -355,6 +355,8 @@ export function CheckoutPage(): React.JSX.Element {
                     value={formData.phone}
                     onBlur={() => setTouched((prev) => ({ ...prev, phone: true }))}
                     onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+                    aria-invalid={touched.phone && !phoneIsValid ? "true" : undefined}
+                    aria-describedby={touched.phone && !phoneIsValid ? `${formUid}-phone-error` : undefined}
                     placeholder="0300-1234567 or +92 300 1234567"
                     className={`w-full p-2.5 rounded-sm border text-xs text-[var(--color-ink-900)] focus:ring-1 ${
                       touched.phone && !phoneIsValid
@@ -365,7 +367,11 @@ export function CheckoutPage(): React.JSX.Element {
                   <Phone className="w-3.5 h-3.5 text-[var(--color-steel-400)] absolute right-3 top-3 pointer-events-none" />
                 </div>
                 {touched.phone && !phoneIsValid && (
-                  <span className="text-[11px] text-rose-600 mt-1 block">
+                  <span
+                    id={`${formUid}-phone-error`}
+                    role="alert"
+                    className="text-[11px] text-rose-600 mt-1 block"
+                  >
                     Please provide an authentic 11-digit Pakistani mobile number (03xx-xxxxxxx).
                   </span>
                 )}

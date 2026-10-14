@@ -274,9 +274,9 @@ export function RangeSection(): React.JSX.Element {
 
                     {/* Metadata & Technical Specs */}
                     <div className="space-y-0.5">
-                      <h4 className="text-sm sm:text-base font-bold font-heading text-[var(--text-primary)]">
+                      <h3 className="text-sm sm:text-base font-bold font-heading text-[var(--text-primary)]">
                         {currentCategory.name}
-                      </h4>
+                      </h3>
                       <div className="text-xs font-mono text-[var(--color-petrol-600)] font-medium">
                         {currentCategory.grade}
                       </div>

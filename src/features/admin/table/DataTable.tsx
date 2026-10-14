@@ -157,6 +157,7 @@ export function DataTable<TData, TValue>({
       <div className="overflow-x-auto relative">
         <table
           data-testid="admin-data-table"
+          aria-label="Administrative records data table"
           className="w-full text-left border-collapse"
         >
           {/* Sticky Table Header */}
@@ -170,6 +171,7 @@ export function DataTable<TData, TValue>({
                   return (
                     <th
                       key={header.id}
+                      scope="col"
                       colSpan={header.colSpan}
                       className="px-3.5 py-2 text-[10px] font-mono uppercase tracking-wider text-[var(--color-steel-600,#6B7E82)] font-semibold border-r last:border-r-0 border-[var(--border-subtle,#E9EDEE)] whitespace-nowrap"
                     >

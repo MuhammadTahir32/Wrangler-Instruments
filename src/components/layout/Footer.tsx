@@ -27,9 +27,9 @@ export function Footer(): React.JSX.Element {
             <div className="eyebrow text-[var(--color-tungsten-400)] text-xs">
               DIRECT FACTORY PROCUREMENT & RFQ DOSSIER
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold font-heading text-white tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold font-heading text-white tracking-tight">
               Equip Your Hospital Theatres with Audited Sialkot Master-Forged Instruments.
-            </h3>
+            </h2>
             <p className="text-xs sm:text-sm text-[var(--color-steel-400)] leading-relaxed">
               Serving NHS procurement trusts, EU distributors, and domestic Pakistani clinics with full batch traceability.
             </p>

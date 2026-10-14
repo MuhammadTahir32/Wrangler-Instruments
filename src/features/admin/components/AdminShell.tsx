@@ -223,8 +223,10 @@ function AdminShellContent({
         />
 
         <main
+          id="main-content"
+          tabIndex={-1}
           data-testid="admin-main-canvas"
-          className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto"
+          className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto outline-none"
         >
           {children || <Outlet />}
         </main>

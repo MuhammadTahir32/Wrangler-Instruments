@@ -408,10 +408,14 @@ export function AdminOrdersListPage(): React.JSX.Element {
       {/* 40px Compact Density Orders Table */}
       <div className="bg-white border border-steel-200 rounded-lg shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table
+            data-testid="admin-data-table"
+            aria-label="Administrative domestic COD orders dispatch table"
+            className="w-full text-left text-xs border-collapse"
+          >
             <thead className="bg-steel-50 border-b border-steel-200 text-steel-700 font-bold uppercase text-[10px] tracking-wider h-10">
               <tr>
-                <th className="py-2.5 px-3 w-10 text-center">
+                <th scope="col" className="py-2.5 px-3 w-10 text-center">
                   <input
                     type="checkbox"
                     aria-label="Select all orders"
@@ -423,15 +427,15 @@ export function AdminOrdersListPage(): React.JSX.Element {
                     className="rounded border-steel-300 text-petrol-700 focus:ring-petrol-700"
                   />
                 </th>
-                <th className="py-2.5 px-3">Order #</th>
-                <th className="py-2.5 px-3">Date</th>
-                <th className="py-2.5 px-3">Recipient Clinic & Doctor</th>
-                <th className="py-2.5 px-2 text-center">Units</th>
-                <th className="py-2.5 px-3 text-right">COD Total</th>
-                <th className="py-2.5 px-3 text-center">Status</th>
-                <th className="py-2.5 px-3">Courier CN</th>
-                <th className="py-2.5 px-3 text-center">COD Cash</th>
-                <th className="py-2.5 px-3 text-right">Actions</th>
+                <th scope="col" className="py-2.5 px-3">Order #</th>
+                <th scope="col" className="py-2.5 px-3">Date</th>
+                <th scope="col" className="py-2.5 px-3">Recipient Clinic & Doctor</th>
+                <th scope="col" className="py-2.5 px-2 text-center">Units</th>
+                <th scope="col" className="py-2.5 px-3 text-right">COD Total</th>
+                <th scope="col" className="py-2.5 px-3 text-center">Status</th>
+                <th scope="col" className="py-2.5 px-3">Courier CN</th>
+                <th scope="col" className="py-2.5 px-3 text-center">COD Cash</th>
+                <th scope="col" className="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-steel-100">

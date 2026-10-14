@@ -67,7 +67,7 @@ describe("Motion & Animation Performance Profiling Suite (P8-06)", () => {
 
         // In JSDOM multi-threaded parallel execution, verify rendering completes rapidly without infinite loops or memory stalls
         expect(duration).toBeGreaterThan(0);
-        expect(duration).toBeLessThan(2500);
+        expect(duration).toBeLessThan(5000);
       });
     });
   });

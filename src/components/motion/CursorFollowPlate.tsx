@@ -108,9 +108,9 @@ export function CursorFollowPlate({
             <Layers className="w-4 h-4 text-[var(--color-tungsten-400)]" />
           </div>
           <div className="min-w-0">
-            <h5 className="font-heading font-bold text-xs truncate text-white">
+            <div className="font-heading font-bold text-xs truncate text-white">
               {category.name}
-            </h5>
+            </div>
             <span className="block font-mono text-[9px] text-[var(--color-steel-400)]">
               {category.skuCount} · AVAILABLE
             </span>

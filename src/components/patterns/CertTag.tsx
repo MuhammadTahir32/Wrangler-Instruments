@@ -147,9 +147,9 @@ export function CertTag({
 
             {/* Standard Name & Reg */}
             <div className="space-y-1">
-              <h4 className="text-sm sm:text-base font-bold font-heading text-[var(--text-primary)] tracking-tight">
+              <h3 className="text-sm sm:text-base font-bold font-heading text-[var(--text-primary)] tracking-tight">
                 {name}
-              </h4>
+              </h3>
               <div className="font-mono text-xs text-[var(--color-steel-600)] flex items-center gap-1">
                 <FileCheck2 className="w-3.5 h-3.5 text-[var(--color-petrol-500)] shrink-0" />
                 <span>Reg: {certificateNumber}</span>
@@ -294,9 +294,9 @@ export function CertTag({
 
             {/* Center Identity */}
             <div className="space-y-1">
-              <h4 className="text-sm sm:text-base font-bold font-heading text-[var(--text-primary)] tracking-tight">
+              <h3 className="text-sm sm:text-base font-bold font-heading text-[var(--text-primary)] tracking-tight">
                 {name}
-              </h4>
+              </h3>
               <div className="font-mono text-xs text-[var(--color-steel-600)] flex items-center gap-1.5">
                 <FileCheck2 className="w-3.5 h-3.5 text-[var(--color-petrol-500)] shrink-0" />
                 <span>Reg: {certificateNumber}</span>
