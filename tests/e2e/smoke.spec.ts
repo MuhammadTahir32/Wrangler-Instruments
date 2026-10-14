@@ -5,19 +5,19 @@ test.describe("E2E Smoke Suite", () => {
     await page.goto("/");
 
     // Verify page title
-    await expect(page).toHaveTitle(/Precision Surgical Instruments/i);
+    await expect(page).toHaveTitle(/Wrangler Surgical Instruments/i);
 
     // Verify main hero headline is visible
     const heroHeading = page.getByRole("heading", { level: 1 });
     await expect(heroHeading).toBeVisible();
-    await expect(heroHeading).toContainText(/Precision Instruments, Forged for Global Surgery/i);
+    await expect(heroHeading).toHaveAttribute("aria-label", /Precision Instruments, Forged for Global Surgery/i);
 
     // Verify primary action buttons exist
-    const rfqButton = page.getByRole("link", { name: /Request a Quotation/i });
+    const rfqButton = page.getByRole("link", { name: "Request Quotation (RFQ)" });
     await expect(rfqButton).toBeVisible();
     await expect(rfqButton).toHaveAttribute("href", "/quote");
 
-    const catalogButton = page.getByRole("link", { name: /Explore 28 Clinical Categories/i });
+    const catalogButton = page.locator("#hero").getByRole("link", { name: "Explore 28 Categories" });
     await expect(catalogButton).toBeVisible();
     await expect(catalogButton).toHaveAttribute("href", "/products");
   });
