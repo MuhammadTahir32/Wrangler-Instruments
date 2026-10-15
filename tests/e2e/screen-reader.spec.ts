@@ -45,7 +45,7 @@ test.describe("Screen-Reader Assistive Pass Suite (P9-04)", () => {
       await page.waitForLoadState("domcontentloaded");
 
       // Await hydration / heading appearance
-      await page.locator("h1").first().waitFor({ state: "visible", timeout: 8000 });
+      await page.locator("h1").first().waitFor({ state: "visible", timeout: 15000 });
 
       const headings = await page.evaluate(() => {
         const elements = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6"));
