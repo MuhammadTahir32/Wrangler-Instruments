@@ -197,7 +197,7 @@ export function Navbar({
       >
         <div className="container-page flex items-center justify-between gap-4">
           {/* Brand Mark Landmark */}
-          <div className="flex items-center gap-4 xl:gap-6 min-w-0">
+          <div className="flex items-center gap-4 xl:gap-6 shrink-0">
             <a
               href="/"
               className="flex items-center shrink-0 focus-visible rounded-sm group"
