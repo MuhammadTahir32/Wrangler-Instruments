@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { ArrowRight, ChevronRight, Layers, Sparkles } from "lucide-react";
 import { Eyebrow, Plate, SectionFrame } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
@@ -38,9 +38,31 @@ export function RangeSection(): React.JSX.Element {
   const [hoveredCategory, setHoveredCategory] = useState<typeof DEFAULT_CATEGORY | null>(null);
   const [isHovering, setIsHovering] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
 
   const matrixContainerRef = useRef<HTMLDivElement>(null);
   const currentCategory = activeCategory ?? DEFAULT_CATEGORY;
+
+  // Track container dimensions for dynamic boundary clamping & edge collision detection
+  useEffect(() => {
+    if (!matrixContainerRef.current) return;
+    const updateSize = () => {
+      if (matrixContainerRef.current) {
+        const rect = matrixContainerRef.current.getBoundingClientRect();
+        setContainerSize({ width: rect.width, height: rect.height });
+      }
+    };
+    updateSize();
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(updateSize);
+      ro.observe(matrixContainerRef.current);
+      return () => ro.disconnect();
+    } else {
+      window.addEventListener("resize", updateSize);
+      return () => window.removeEventListener("resize", updateSize);
+    }
+  }, []);
 
   // Track mouse coordinates relative to category directory container
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -49,7 +71,16 @@ export function RangeSection(): React.JSX.Element {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     setMousePos({ x, y });
-  }, []);
+    setContainerSize({ width: rect.width, height: rect.height });
+
+    // When pointer enters the rightmost scrollbar track zone (within 20px of edge),
+    // dismiss cursor follower so scrollbar track/thumb can be dragged completely unobstructed
+    if (x >= rect.width - 20) {
+      setIsHovering(false);
+    } else if (canAnimate && isDesktop && !prefersReducedMotion) {
+      setIsHovering(true);
+    }
+  }, [canAnimate, isDesktop, prefersReducedMotion]);
 
   const handleMouseEnterContainer = useCallback(() => {
     if (canAnimate && isDesktop && !prefersReducedMotion) {
@@ -62,7 +93,7 @@ export function RangeSection(): React.JSX.Element {
     setHoveredCategory(null);
   }, []);
 
-  // Keyboard navigation across categories
+  // Keyboard navigation across categories with auto-scroll into view
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent, index: number) => {
       let nextIndex = index;
@@ -81,11 +112,15 @@ export function RangeSection(): React.JSX.Element {
         const nextCat = ALL_28_CATEGORIES[nextIndex];
         if (nextCat) {
           setActiveCategory(nextCat);
-          // Focus the button in DOM
+          setHoveredCategory(nextCat);
+          // Focus the button in DOM and ensure it scrolls into view
           const nextBtn = matrixContainerRef.current?.querySelector<HTMLButtonElement>(
             `button[data-category-slug="${nextCat.slug}"]`
           );
-          nextBtn?.focus();
+          if (nextBtn) {
+            nextBtn.focus();
+            nextBtn.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+          }
         }
       }
     },
@@ -140,7 +175,7 @@ export function RangeSection(): React.JSX.Element {
             onMouseMove={handleMouseMove}
             onMouseEnter={handleMouseEnterContainer}
             onMouseLeave={handleMouseLeaveContainer}
-            className="relative border-y border-[var(--border-default)] py-2.5 overflow-hidden rounded-xs"
+            className="relative border-y border-[var(--border-default)] py-2.5 overflow-visible rounded-xs"
             role="region"
             aria-label="Clinical categories directory"
           >
@@ -151,11 +186,14 @@ export function RangeSection(): React.JSX.Element {
                 visible={isHovering}
                 x={mousePos.x}
                 y={mousePos.y}
+                containerWidth={containerSize.width}
+                containerHeight={containerSize.height}
               />
             )}
 
             <div
-              className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 xl:gap-x-6 gap-y-1 max-h-[16rem] sm:max-h-[18rem] lg:max-h-[19.5rem] overflow-y-auto pr-2"
+              data-lenis-prevent="true"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 xl:gap-x-6 gap-y-1 max-h-[16rem] sm:max-h-[18rem] lg:max-h-[19.5rem] overflow-y-auto overscroll-contain pr-2 scrollbar-calibrated"
               aria-label="Category list"
             >
               {ALL_28_CATEGORIES.map((cat, idx) => {
@@ -241,22 +279,22 @@ export function RangeSection(): React.JSX.Element {
               className="bg-[var(--surface)] border-[var(--border-default)] shadow-lg transition-all"
             >
               <LazyMotionRoot>
-                <AnimatePresence mode={shouldAnimate ? "wait" : undefined}>
+                <AnimatePresence mode={shouldAnimate ? "popLayout" : undefined}>
                   <m.div
                     key={currentCategory.slug}
                     initial={
                       shouldAnimate
-                        ? { opacity: 0, y: 6, scale: 0.98 }
+                        ? { opacity: 0, y: 4 }
                         : false
                     }
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    animate={{ opacity: 1, y: 0 }}
                     exit={
                       shouldAnimate
-                        ? { opacity: 0, y: -6, scale: 0.98 }
+                        ? { opacity: 0, y: -4 }
                         : undefined
                     }
                     transition={{
-                      duration: shouldAnimate ? 0.2 : 0,
+                      duration: shouldAnimate ? 0.15 : 0,
                       ease: [0.16, 1, 0.3, 1],
                     }}
                     className="flex flex-col items-center justify-center p-3 sm:p-3.5 text-center space-y-3"

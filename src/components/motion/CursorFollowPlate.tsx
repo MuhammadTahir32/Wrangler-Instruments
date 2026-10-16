@@ -16,12 +16,15 @@ export interface CursorFollowPlateProps {
   visible: boolean;
   x: number;
   y: number;
+  containerWidth?: number;
+  containerHeight?: number;
   className?: string;
 }
 
 /**
  * CursorFollowPlate — High-precision floating specimen badge that tracks pointer
  * coordinates across the 28-category range index with spring damping physics.
+ * Boundary-aware: Flips to left / top when nearing container edges to prevent clipping.
  * Strictly adheres to 02-BRAND-THEME.md (calibrated calipers, zero-bounce, industrial steel & tungsten gold).
  */
 export function CursorFollowPlate({
@@ -29,6 +32,8 @@ export function CursorFollowPlate({
   visible,
   x,
   y,
+  containerWidth = 0,
+  containerHeight = 0,
   className = "",
 }: CursorFollowPlateProps): React.JSX.Element | null {
   const plateRef = useRef<HTMLDivElement>(null);
@@ -40,21 +45,52 @@ export function CursorFollowPlate({
 
     // Initialize high-performance GSAP quickTo setters with caliper deceleration (180ms)
     xToRef.current = gsap.quickTo(plateRef.current, "x", {
-      duration: 0.2,
+      duration: 0.18,
       ease: "power3.out",
     });
     yToRef.current = gsap.quickTo(plateRef.current, "y", {
-      duration: 0.2,
+      duration: 0.18,
       ease: "power3.out",
     });
   }, []);
 
   useEffect(() => {
     if (!xToRef.current || !yToRef.current) return;
-    // Offset card 20px down and to the right of cursor
-    xToRef.current(x + 20);
-    yToRef.current(y + 12);
-  }, [x, y]);
+
+    // Specimen badge card dimensions (w-64 is 256px + borders/padding ~262px, height ~170px)
+    const CARD_WIDTH = 262;
+    const CARD_HEIGHT = 172;
+    const OFFSET_X = 18;
+    const OFFSET_Y = 14;
+    const PADDING = 8;
+
+    let targetX = x + OFFSET_X;
+    if (containerWidth > 0) {
+      // If positioning to the right would overflow container, flip smoothly to the left
+      if (x + OFFSET_X + CARD_WIDTH > containerWidth - PADDING) {
+        targetX = x - CARD_WIDTH - OFFSET_X;
+      }
+      // Clamp within container horizontal bounds
+      const minX = PADDING;
+      const maxX = Math.max(PADDING, containerWidth - CARD_WIDTH - PADDING);
+      targetX = Math.max(minX, Math.min(targetX, maxX));
+    }
+
+    let targetY = y + OFFSET_Y;
+    if (containerHeight > 0) {
+      // If positioning below would overflow container, flip smoothly above
+      if (y + OFFSET_Y + CARD_HEIGHT > containerHeight - PADDING) {
+        targetY = y - CARD_HEIGHT - OFFSET_Y;
+      }
+      // Clamp within container vertical bounds
+      const minY = PADDING;
+      const maxY = Math.max(PADDING, containerHeight - CARD_HEIGHT - PADDING);
+      targetY = Math.max(minY, Math.min(targetY, maxY));
+    }
+
+    xToRef.current(targetX);
+    yToRef.current(targetY);
+  }, [x, y, containerWidth, containerHeight]);
 
   useEffect(() => {
     if (!plateRef.current) return;

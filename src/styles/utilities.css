@@ -230,3 +230,37 @@
   }
 }
 
+/* ==========================================================================
+   SCROLLBAR UTILITIES — Precision Calibrated Surgical Scrollbar
+   ========================================================================== */
+.scrollbar-calibrated {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-steel-400) transparent;
+}
+
+.scrollbar-calibrated::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-calibrated::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-calibrated::-webkit-scrollbar-thumb {
+  background: var(--color-steel-300);
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 0.15s ease;
+}
+
+.scrollbar-calibrated:hover::-webkit-scrollbar-thumb {
+  background: var(--color-steel-400);
+}
+
+.scrollbar-calibrated::-webkit-scrollbar-thumb:hover {
+  background: var(--color-petrol-600);
+}
+
+
