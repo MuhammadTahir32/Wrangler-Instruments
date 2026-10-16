@@ -54,7 +54,7 @@ export function HeroSection(): React.JSX.Element {
 
       <div className="relative z-30 max-w-4xl space-y-5 lg:space-y-6 pointer-events-auto">
         <div className="space-y-3">
-          <div>
+          <div className="animate-blur-in-badge">
             <Eyebrow index="01" variant="tungsten">
               SIALKOT, PAKISTAN · MEDICAL FORGE
             </Eyebrow>
@@ -64,19 +64,19 @@ export function HeroSection(): React.JSX.Element {
             as="h1"
             triggerOnScroll={false}
             filter={false}
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-[1.08] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]"
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-[1.04] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] animate-blur-in-title"
           >
             Precision Instruments, Forged for Global Surgery.
           </SplitHeading>
 
-          <p className="text-sm sm:text-base md:text-lg text-[var(--color-steel-200)] max-w-2xl font-light leading-relaxed drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
+          <p className="text-sm sm:text-base md:text-lg text-[var(--color-steel-200)] max-w-2xl font-light leading-relaxed drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)] animate-blur-in-subtitle">
             Manufactured from German AISI 420 Martensitic Stainless Steel in Sialkot, Pakistan.
             Supplying audited healthcare institutions and surgical distributors across the UK, Europe, and North America.
           </p>
         </div>
 
         {/* Action Button Cluster */}
-        <div className="flex flex-wrap items-center gap-3.5 pt-1 pointer-events-auto">
+        <div className="flex flex-wrap items-center gap-3.5 pt-1 pointer-events-auto animate-blur-in-cta">
           <a
             href="/quote"
             className="inline-flex items-center gap-2 px-5 py-3 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs sm:text-sm font-semibold tracking-wider uppercase transition-colors shadow-lg focus-visible"
@@ -95,15 +95,15 @@ export function HeroSection(): React.JSX.Element {
 
         {/* Technical Metallurgy Spec Row */}
         <div className="pt-4 sm:pt-5 border-t border-[var(--color-ink-800)] grid grid-cols-1 sm:grid-cols-3 gap-4 text-[11px] sm:text-xs font-mono max-w-xl">
-          <div className="space-y-0.5">
+          <div className="space-y-0.5 animate-blur-in-spec-1">
             <div className="text-[var(--color-tungsten-400)] font-semibold">ALLOY GRADE</div>
             <div className="text-white">German AISI 420</div>
           </div>
-          <div className="space-y-0.5">
+          <div className="space-y-0.5 animate-blur-in-spec-2">
             <div className="text-[var(--color-tungsten-400)] font-semibold">AUTOCLAVE LIFE</div>
             <div className="text-white">500+ Cycles (134°C)</div>
           </div>
-          <div className="space-y-0.5">
+          <div className="space-y-0.5 animate-blur-in-spec-3">
             <div className="text-[var(--color-tungsten-400)] font-semibold">TOLERANCE</div>
             <div className="text-white">±0.05 mm Precision</div>
           </div>

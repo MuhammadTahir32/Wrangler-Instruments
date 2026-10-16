@@ -55,7 +55,7 @@ export function SplitHeading({
         targets,
         {
           opacity: 0,
-          filter: filter ? "blur(16px)" : "none",
+          filter: filter ? "blur(10px)" : "none",
           y: 8,
         },
         {
@@ -64,13 +64,15 @@ export function SplitHeading({
           y: 0,
           duration: MOTION_DURATIONS.slow,
           stagger,
-          delay,
+          delay: delay || (triggerOnScroll ? 0 : 0.18),
           ease: MOTION_EASINGS.outExpo,
-          scrollTrigger: {
-            trigger: el,
-            start: "top 90%",
-            toggleActions: "play none none none",
-          },
+          scrollTrigger: triggerOnScroll
+            ? {
+                trigger: el,
+                start: "top 90%",
+                toggleActions: "play none none none",
+              }
+            : undefined,
         }
       );
     }, el);
@@ -88,14 +90,14 @@ export function SplitHeading({
     >
       <span aria-hidden="true" className="inline-block">
         {words.map((word, index) => (
-          <span
-            key={`${word}-${index}`}
-            className="inline-block align-top mr-[0.28em] last:mr-0"
-          >
-            <span className="split-heading-token inline-block will-change-[filter,opacity,transform]">
-              {word}
+          <React.Fragment key={`${word}-${index}`}>
+            <span className="inline-block align-top">
+              <span className="split-heading-token inline-block will-change-[filter,opacity,transform]">
+                {word}
+              </span>
             </span>
-          </span>
+            {index < words.length - 1 && " "}
+          </React.Fragment>
         ))}
       </span>
     </Component>
