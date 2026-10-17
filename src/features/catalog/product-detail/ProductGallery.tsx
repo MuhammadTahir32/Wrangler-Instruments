@@ -77,6 +77,11 @@ export function ProductGallery({
           <img
             src={currentImage?.url}
             alt={currentImage?.alt_text || product.name}
+            width={800}
+            height={1000}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             onError={() =>
               setImgError((prev) => ({ ...prev, [activeAngleIndex]: true }))
             }
@@ -182,6 +187,10 @@ export function ProductGallery({
                 <img
                   src={img.url}
                   alt={img.alt_text}
+                  width={96}
+                  height={120}
+                  loading="lazy"
+                  decoding="async"
                   onError={() => setImgError((prev) => ({ ...prev, [idx]: true }))}
                   className="w-full h-full object-contain p-1"
                 />
@@ -251,6 +260,9 @@ export function ProductGallery({
                 <img
                   src={currentImage?.url}
                   alt={currentImage?.alt_text}
+                  width={1600}
+                  height={2000}
+                  decoding="async"
                   className="max-h-[65vh] w-auto object-contain"
                 />
               )}

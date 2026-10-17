@@ -130,7 +130,10 @@ export function RelatedProductsRail({
                   <img
                     src={item.primary_image_url!}
                     alt={item.name}
+                    width={400}
+                    height={500}
                     loading="lazy"
+                    decoding="async"
                     onError={() =>
                       setBrokenImages((prev) => ({ ...prev, [item.id]: true }))
                     }

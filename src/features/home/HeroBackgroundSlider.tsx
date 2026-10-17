@@ -2,30 +2,49 @@ import React, { useState, useEffect, useCallback } from "react";
 
 export interface HeroImageSlide {
   src: string;
+  srcSet?: string;
   alt: string;
   caption: string;
+  width?: number;
+  height?: number;
 }
 
 export const HERO_SLIDES: HeroImageSlide[] = [
   {
-    src: "/images/hero/hero-bg-1.jpg",
+    src: "/images/hero/hero-bg-1-1920.jpg",
+    srcSet:
+      "/images/hero/hero-bg-1-768.jpg 768w, /images/hero/hero-bg-1-1280.jpg 1280w, /images/hero/hero-bg-1-1920.jpg 1920w",
     alt: "Precision forged surgical instruments: bone rongeur, retractor, periosteal elevator",
     caption: "Bone Cutters & Retractors · German AISI 420",
+    width: 1920,
+    height: 1071,
   },
   {
-    src: "/images/hero/hero-bg-2.jpg",
+    src: "/images/hero/hero-bg-2-1920.jpg",
+    srcSet:
+      "/images/hero/hero-bg-2-768.jpg 768w, /images/hero/hero-bg-2-1280.jpg 1280w, /images/hero/hero-bg-2-1920.jpg 1920w",
     alt: "Medical grade German stainless steel surgical scissors, clamp, and tissue forceps",
     caption: "Metzenbaum Scissors & Forceps · ISO 13485:2016",
+    width: 1920,
+    height: 1071,
   },
   {
-    src: "/images/hero/hero-bg-3.jpg",
+    src: "/images/hero/hero-bg-3-1920.jpg",
+    srcSet:
+      "/images/hero/hero-bg-3-768.jpg 768w, /images/hero/hero-bg-3-1280.jpg 1280w, /images/hero/hero-bg-3-1920.jpg 1920w",
     alt: "Master artisan surgical instruments: curved dissecting scissors, dressing forceps, towel clamp",
     caption: "Master Artisan Finish · Tungsten Carbide Inserts",
+    width: 1920,
+    height: 1071,
   },
   {
-    src: "/images/hero/hero-bg-4.jpg",
+    src: "/images/hero/hero-bg-4-1920.jpg",
+    srcSet:
+      "/images/hero/hero-bg-4-768.jpg 768w, /images/hero/hero-bg-4-1280.jpg 1280w, /images/hero/hero-bg-4-1920.jpg 1920w",
     alt: "Precision scalpel handle, Senn retractor, and curved hemostatic forceps",
     caption: "Cleanroom Reprocessing · CE MDR Class Ir/Is",
+    width: 1920,
+    height: 1071,
   },
 ];
 
@@ -40,7 +59,10 @@ export interface HeroBackgroundSliderProps {
  *
  * Full-bleed background image carousel for Section 01 Hero Frame.
  * Features:
- * - 4 high-resolution surgical instrument photographs
+ * - 4 high-resolution surgical instrument photographs optimized with responsive srcset
+ * - High-priority LCP hint (`fetchPriority="high"`, `loading="eager"`) for initial slide
+ * - Sequential delayed preloading for slides 1..3 to prevent critical path congestion
+ * - Explicit 1920x1071 dimensions preventing Cumulative Layout Shift (CLS = 0)
  * - Automatic continuous 5-second rotation (5000ms) with smooth 1000ms crossfade
  * - Directional left gradient ensuring crystal-clear text contrast while keeping
  *   the instruments on the right bright, sharp, and eye-grabbing
@@ -59,12 +81,21 @@ export function HeroBackgroundSlider({
     setActiveIndex(index);
   }, []);
 
-  // Preload all 4 images into browser memory to eliminate transition flicker
+  // Post-mount idle preloading for background slides 1..3 (avoids competing with initial LCP)
   useEffect(() => {
-    slides.forEach((slide) => {
-      const img = new Image();
-      img.src = slide.src;
-    });
+    if (typeof window === "undefined") return;
+
+    const timer = setTimeout(() => {
+      slides.slice(1).forEach((slide) => {
+        const img = new Image();
+        img.src = slide.src;
+        if (slide.srcSet) {
+          img.srcset = slide.srcSet;
+        }
+      });
+    }, 1500);
+
+    return () => clearTimeout(timer);
   }, [slides]);
 
   // Continuous, robust 5-second automatic rotation
@@ -88,6 +119,7 @@ export function HeroBackgroundSlider({
       <div className="absolute inset-0 w-full h-full z-0">
         {slides.map((slide, index) => {
           const isActive = index === activeIndex;
+          const isLcpSlide = index === 0;
 
           return (
             <div
@@ -100,8 +132,13 @@ export function HeroBackgroundSlider({
             >
               <img
                 src={slide.src}
+                srcSet={slide.srcSet}
+                sizes="100vw"
                 alt={slide.alt}
-                loading="eager"
+                width={slide.width ?? 1920}
+                height={slide.height ?? 1071}
+                loading={isLcpSlide ? "eager" : "lazy"}
+                fetchPriority={isLcpSlide ? "high" : "low"}
                 decoding="async"
                 className="w-full h-full object-cover object-right md:object-center"
               />

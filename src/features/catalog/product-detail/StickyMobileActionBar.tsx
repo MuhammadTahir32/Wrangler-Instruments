@@ -39,6 +39,10 @@ export function StickyMobileActionBar({
           <img
             src={thumbnail}
             alt={product.name}
+            width={36}
+            height={44}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-contain"
           />
         </div>
