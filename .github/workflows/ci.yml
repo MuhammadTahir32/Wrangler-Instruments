@@ -82,6 +82,12 @@ jobs:
       - name: Secret Leak Scanner (Grep Client Bundle)
         run: pnpm run verify:bundle
 
+      - name: Bundle Analysis & Chunk Isolation Audit (P10-02)
+        run: pnpm run audit:bundle
+
+      - name: Lighthouse CI & Performance Budgets Audit (P10-06)
+        run: pnpm run audit:lighthouse
+
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:

@@ -396,6 +396,8 @@ export function ExportWorldMap({
             {dottedDataUri && (
               <img
                 src={dottedDataUri}
+                width={800}
+                height={380}
                 className="absolute inset-0 w-full h-full object-contain opacity-80 [mask-image:linear-gradient(to_bottom,transparent,white_8%,white_92%,transparent)] pointer-events-none select-none"
                 alt="dotted world map"
                 draggable={false}
@@ -736,6 +738,8 @@ export function ExportWorldMap({
                 {dottedDataUri && (
                   <img
                     src={dottedDataUri}
+                    width={800}
+                    height={380}
                     className="w-full h-full object-contain opacity-95"
                     alt=""
                   />
@@ -889,6 +893,8 @@ export function ExportWorldMap({
                 {dottedDataUri && (
                   <img
                     src={dottedDataUri}
+                    width={800}
+                    height={380}
                     className="absolute inset-0 w-full h-full object-contain opacity-85 [mask-image:linear-gradient(to_bottom,transparent,white_6%,white_94%,transparent)] pointer-events-none select-none"
                     alt="dotted world map"
                     draggable={false}

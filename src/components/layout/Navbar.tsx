@@ -206,6 +206,8 @@ export function Navbar({
               <img
                 src="/brand/wrangler-logo-white.png"
                 alt="Wrangler Surgical Instruments"
+                width={160}
+                height={40}
                 className="h-9 sm:h-10 w-auto object-contain transition-transform group-hover:scale-[1.01]"
               />
             </a>

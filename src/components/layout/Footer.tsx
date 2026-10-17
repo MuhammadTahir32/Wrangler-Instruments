@@ -64,6 +64,8 @@ export function Footer(): React.JSX.Element {
                 <img
                   src="/brand/wrangler-logo-white.png"
                   alt="Wrangler Surgical Instruments"
+                  width={144}
+                  height={36}
                   className="h-9 w-auto object-contain"
                 />
               </a>

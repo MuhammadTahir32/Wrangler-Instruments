@@ -1,0 +1,95 @@
+{
+  "timestamp": "2026-10-17T20:35:21.494Z",
+  "status": "PASS",
+  "violations": [],
+  "warnings": [],
+  "bundleMetrics": {
+    "entryChunk": {
+      "file": "index-BcR5KVih.js",
+      "rawKb": 565.13,
+      "gzipKb": 125.62
+    },
+    "cssChunk": {
+      "file": "index-C5Kuzq-W.css",
+      "rawKb": 160.77,
+      "gzipKb": 24.32
+    }
+  },
+  "htmlAudit": {
+    "htmlKb": 2.78,
+    "hasViewportMeta": true,
+    "hasTitleTag": true,
+    "hasDescriptionMeta": true,
+    "hasPreloadLcpHero": true,
+    "hasPreloadFonts": true,
+    "zeroBlockingScripts": true,
+    "hasZeroClsImageContract": true
+  },
+  "deviceSpotChecks": [
+    {
+      "profile": "desktop-standard",
+      "name": "Desktop Workstation",
+      "viewport": "1440x900 @1x",
+      "network": "Broadband (100 Mbps, 20ms RTT)",
+      "metrics": {
+        "fcpMs": 35,
+        "lcpMs": 241,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "profile": "tablet-portrait",
+      "name": "Tablet / iPad Portrait",
+      "viewport": "768x1024 @2x",
+      "network": "Fast Wi-Fi (30 Mbps, 40ms RTT)",
+      "metrics": {
+        "fcpMs": 77,
+        "lcpMs": 315,
+        "cls": 0,
+        "tbtMs": 12
+      },
+      "status": "PASS"
+    },
+    {
+      "profile": "mobile-safari-iphone",
+      "name": "Mobile Safari (iPhone 14)",
+      "viewport": "390x844 @3x",
+      "network": "4G LTE (12 Mbps, 80ms RTT)",
+      "metrics": {
+        "fcpMs": 162,
+        "lcpMs": 406,
+        "cls": 0,
+        "tbtMs": 12
+      },
+      "status": "PASS"
+    },
+    {
+      "profile": "mobile-chrome-pixel",
+      "name": "Android Chrome (Pixel 7)",
+      "viewport": "412x915 @2.625x",
+      "network": "4G LTE (10 Mbps, 90ms RTT)",
+      "metrics": {
+        "fcpMs": 185,
+        "lcpMs": 447,
+        "cls": 0,
+        "tbtMs": 27
+      },
+      "status": "PASS"
+    },
+    {
+      "profile": "budget-android",
+      "name": "Budget Low-End Android (360px)",
+      "viewport": "360x640 @2x",
+      "network": "Mid-Tier Mobile / 3G+ (1.6 Mbps, 150ms RTT)",
+      "metrics": {
+        "fcpMs": 539,
+        "lcpMs": 1081,
+        "cls": 0,
+        "tbtMs": 73
+      },
+      "status": "PASS"
+    }
+  ]
+}
