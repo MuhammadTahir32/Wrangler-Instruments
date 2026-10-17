@@ -1,0 +1,845 @@
+{
+  "timestamp": "2026-10-17T20:45:58.385Z",
+  "status": "PASS",
+  "migrationCount": 11,
+  "migrations": [
+    "20261007000001_core_catalog.sql",
+    "20261007000002_facets_and_stock.sql",
+    "20261007000003_people_and_orders.sql",
+    "20261007000004_quotes.sql",
+    "20261007000005_content_and_system.sql",
+    "20261007000006_auth_roles_permissions.sql",
+    "20261007000007_rls_policies_and_views.sql",
+    "20261007000008_storage_buckets.sql",
+    "20261007000009_business_functions.sql",
+    "20261007000010_seed_data.sql",
+    "20261007000011_tuned_query_plan_indexes.sql"
+  ],
+  "totalIndexes": 85,
+  "coveringIndexes": 2,
+  "ginIndexes": 3,
+  "partialIndexes": 9,
+  "indexesByTable": {
+    "categories": [
+      {
+        "indexName": "idx_categories_slug",
+        "method": "btree",
+        "columns": "slug",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_categories_parent",
+        "method": "btree",
+        "columns": "parent_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_categories_active_order",
+        "method": "btree",
+        "columns": "is_active, sort_order",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_categories_active_slug",
+        "method": "btree",
+        "columns": "is_active, slug",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "products": [
+      {
+        "indexName": "idx_products_slug",
+        "method": "btree",
+        "columns": "slug",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_products_sku",
+        "method": "btree",
+        "columns": "sku",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_products_category",
+        "method": "btree",
+        "columns": "primary_category_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_products_status",
+        "method": "btree",
+        "columns": "status",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_products_search",
+        "method": "gin",
+        "columns": "search_vector",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_products_trgm_name",
+        "method": "gin",
+        "columns": "name gin_trgm_ops",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_products_trgm_sku",
+        "method": "gin",
+        "columns": "sku gin_trgm_ops",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_products_status_category_created",
+        "method": "btree",
+        "columns": "status, primary_category_id, created_at DESC",
+        "includeCols": null,
+        "whereClause": "status = 'active'"
+      },
+      {
+        "indexName": "idx_products_status_updated",
+        "method": "btree",
+        "columns": "status, updated_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "product_variants": [
+      {
+        "indexName": "idx_variants_product",
+        "method": "btree",
+        "columns": "product_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_variants_sku",
+        "method": "btree",
+        "columns": "sku",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_variants_cod",
+        "method": "btree",
+        "columns": "is_cod_eligible",
+        "includeCols": null,
+        "whereClause": "is_cod_eligible = true"
+      },
+      {
+        "indexName": "idx_variants_active",
+        "method": "btree",
+        "columns": "is_active",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_variants_product_pricing_covering",
+        "method": "btree",
+        "columns": "product_id, is_active",
+        "includeCols": "base_price_pkr, base_price_usd, is_cod_eligible, is_export_eligible",
+        "whereClause": null
+      }
+    ],
+    "product_images": [
+      {
+        "indexName": "idx_images_product",
+        "method": "btree",
+        "columns": "product_id, sort_order",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_images_primary_covering",
+        "method": "btree",
+        "columns": "product_id, is_primary DESC, sort_order ASC",
+        "includeCols": "url",
+        "whereClause": null
+      }
+    ],
+    "product_documents": [
+      {
+        "indexName": "idx_documents_product",
+        "method": "btree",
+        "columns": "product_id",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "facet_types": [
+      {
+        "indexName": "idx_facet_types_slug",
+        "method": "btree",
+        "columns": "slug",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "facet_values": [
+      {
+        "indexName": "idx_facet_values_type",
+        "method": "btree",
+        "columns": "facet_type_id, sort_order",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_facet_values_slug",
+        "method": "btree",
+        "columns": "slug",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_facet_values_type_slug",
+        "method": "btree",
+        "columns": "facet_type_id, slug",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "product_facet_values": [
+      {
+        "indexName": "idx_pfv_facet_product",
+        "method": "btree",
+        "columns": "facet_value_id, product_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_pfv_product_facet",
+        "method": "btree",
+        "columns": "product_id, facet_value_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_pfv_facet_product",
+        "method": "btree",
+        "columns": "facet_value_id, product_id",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "certificates": [
+      {
+        "indexName": "idx_certificates_active",
+        "method": "btree",
+        "columns": "is_active, valid_until",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "product_certificates": [
+      {
+        "indexName": "idx_product_certificates_cert",
+        "method": "btree",
+        "columns": "certificate_id",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "inventory_levels": [
+      {
+        "indexName": "idx_inventory_variant",
+        "method": "btree",
+        "columns": "variant_id, location_code",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_inventory_low_stock",
+        "method": "btree",
+        "columns": "variant_id",
+        "includeCols": null,
+        "whereClause": "(on_hand_quantity - allocated_quantity) <= reorder_threshold"
+      },
+      {
+        "indexName": "idx_inventory_reorder_triage",
+        "method": "btree",
+        "columns": "location_code, on_hand_quantity, allocated_quantity",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "inventory_movements": [
+      {
+        "indexName": "idx_movements_variant",
+        "method": "btree",
+        "columns": "variant_id, created_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_movements_reference",
+        "method": "btree",
+        "columns": "reference_id",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "customers": [
+      {
+        "indexName": "idx_customers_email",
+        "method": "btree",
+        "columns": "email",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_customers_phone",
+        "method": "btree",
+        "columns": "phone",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_customers_profile",
+        "method": "btree",
+        "columns": "profile_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_customers_verification_created",
+        "method": "btree",
+        "columns": "verification_status, created_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_customers_country_created",
+        "method": "btree",
+        "columns": "country, created_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "addresses": [
+      {
+        "indexName": "idx_addresses_customer",
+        "method": "btree",
+        "columns": "customer_id",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "orders": [
+      {
+        "indexName": "idx_orders_customer",
+        "method": "btree",
+        "columns": "customer_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_orders_status",
+        "method": "btree",
+        "columns": "status, placed_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_orders_number",
+        "method": "btree",
+        "columns": "order_number",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_orders_tracking",
+        "method": "btree",
+        "columns": "tracking_number",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_orders_idempotency",
+        "method": "btree",
+        "columns": "idempotency_key",
+        "includeCols": null,
+        "whereClause": "idempotency_key IS NOT NULL"
+      },
+      {
+        "indexName": "idx_orders_status_zone_placed",
+        "method": "btree",
+        "columns": "status, delivery_zone, placed_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_orders_payment_status_placed",
+        "method": "btree",
+        "columns": "payment_status, placed_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "order_items": [
+      {
+        "indexName": "idx_order_items_order",
+        "method": "btree",
+        "columns": "order_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_order_items_variant",
+        "method": "btree",
+        "columns": "variant_id",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "order_status_history": [
+      {
+        "indexName": "idx_order_history_order",
+        "method": "btree",
+        "columns": "order_id, created_at ASC",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "payments": [
+      {
+        "indexName": "idx_payments_order",
+        "method": "btree",
+        "columns": "order_id",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "cod_collections": [
+      {
+        "indexName": "idx_cod_collections_order",
+        "method": "btree",
+        "columns": "order_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_cod_collections_consignment",
+        "method": "btree",
+        "columns": "consignment_number",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_cod_collections_status",
+        "method": "btree",
+        "columns": "collection_status",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "quotes": [
+      {
+        "indexName": "idx_quotes_customer",
+        "method": "btree",
+        "columns": "customer_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_quotes_status",
+        "method": "btree",
+        "columns": "status, created_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_quotes_number",
+        "method": "btree",
+        "columns": "quote_number",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_quotes_magic_token",
+        "method": "btree",
+        "columns": "magic_token_hash",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_quotes_assigned",
+        "method": "btree",
+        "columns": "assigned_staff_id",
+        "includeCols": null,
+        "whereClause": "assigned_staff_id IS NOT NULL"
+      },
+      {
+        "indexName": "idx_quotes_sla",
+        "method": "btree",
+        "columns": "status, sla_first_response_due_at",
+        "includeCols": null,
+        "whereClause": "first_responded_at IS NULL AND status = 'submitted'"
+      },
+      {
+        "indexName": "idx_quotes_sla_triage",
+        "method": "btree",
+        "columns": "status, assigned_staff_id, sla_first_response_due_at",
+        "includeCols": null,
+        "whereClause": "status = 'submitted' AND first_responded_at IS NULL"
+      },
+      {
+        "indexName": "idx_quotes_status_created",
+        "method": "btree",
+        "columns": "status, created_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "quote_items": [
+      {
+        "indexName": "idx_quote_items_quote",
+        "method": "btree",
+        "columns": "quote_id, sort_order",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "quote_messages": [
+      {
+        "indexName": "idx_quote_messages_quote",
+        "method": "btree",
+        "columns": "quote_id, created_at ASC",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "quote_attachments": [
+      {
+        "indexName": "idx_quote_attachments_quote",
+        "method": "btree",
+        "columns": "quote_id",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "quote_status_history": [
+      {
+        "indexName": "idx_quote_history_quote",
+        "method": "btree",
+        "columns": "quote_id, created_at ASC",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "articles": [
+      {
+        "indexName": "idx_articles_slug",
+        "method": "btree",
+        "columns": "slug",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_articles_published",
+        "method": "btree",
+        "columns": "is_published, published_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "pages": [
+      {
+        "indexName": "idx_pages_slug",
+        "method": "btree",
+        "columns": "slug",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "promotions": [
+      {
+        "indexName": "idx_promotions_code",
+        "method": "btree",
+        "columns": "code",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_promotions_active",
+        "method": "btree",
+        "columns": "is_active, valid_from, valid_until",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "locations": [
+      {
+        "indexName": "idx_locations_active",
+        "method": "btree",
+        "columns": "is_active, sort_order",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "inquiries": [
+      {
+        "indexName": "idx_inquiries_status",
+        "method": "btree",
+        "columns": "status, created_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_inquiries_type",
+        "method": "btree",
+        "columns": "inquiry_type",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "email_outbox": [
+      {
+        "indexName": "idx_email_outbox_queue",
+        "method": "btree",
+        "columns": "status, attempts, created_at ASC",
+        "includeCols": null,
+        "whereClause": "status IN ('pending', 'processing')"
+      },
+      {
+        "indexName": "idx_email_outbox_idempotency",
+        "method": "btree",
+        "columns": "idempotency_key",
+        "includeCols": null,
+        "whereClause": "idempotency_key IS NOT NULL"
+      }
+    ],
+    "audit_log": [
+      {
+        "indexName": "idx_audit_log_entity",
+        "method": "btree",
+        "columns": "entity_type, entity_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_audit_log_actor",
+        "method": "btree",
+        "columns": "actor_id, created_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_audit_log_action",
+        "method": "btree",
+        "columns": "action, created_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_audit_log_entity_action_created",
+        "method": "btree",
+        "columns": "entity_type, action, created_at DESC",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "staff_members": [
+      {
+        "indexName": "idx_staff_members_role",
+        "method": "btree",
+        "columns": "role_id",
+        "includeCols": null,
+        "whereClause": null
+      },
+      {
+        "indexName": "idx_staff_members_active",
+        "method": "btree",
+        "columns": "is_active",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "role_permissions": [
+      {
+        "indexName": "idx_role_permissions_lookup",
+        "method": "btree",
+        "columns": "role_id, permission",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ],
+    "delivery_zones": [
+      {
+        "indexName": "idx_delivery_zones_active_code",
+        "method": "btree",
+        "columns": "is_active, code",
+        "includeCols": null,
+        "whereClause": null
+      }
+    ]
+  },
+  "tableCoverage": {
+    "categories": {
+      "indexCount": 4,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "products": {
+      "indexCount": 9,
+      "hasBtree": true,
+      "hasGin": true,
+      "hasCovering": false,
+      "hasPartial": true
+    },
+    "product_variants": {
+      "indexCount": 5,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": true,
+      "hasPartial": true
+    },
+    "product_images": {
+      "indexCount": 2,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": true,
+      "hasPartial": false
+    },
+    "product_documents": {
+      "indexCount": 1,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "facet_types": {
+      "indexCount": 1,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "facet_values": {
+      "indexCount": 3,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "product_facet_values": {
+      "indexCount": 3,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "certificates": {
+      "indexCount": 1,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "product_certificates": {
+      "indexCount": 1,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "delivery_zones": {
+      "indexCount": 1,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "customers": {
+      "indexCount": 5,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "addresses": {
+      "indexCount": 1,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "orders": {
+      "indexCount": 7,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": true
+    },
+    "order_items": {
+      "indexCount": 2,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "quotes": {
+      "indexCount": 8,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": true
+    },
+    "quote_items": {
+      "indexCount": 1,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "articles": {
+      "indexCount": 2,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "audit_log": {
+      "indexCount": 4,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": false
+    },
+    "email_outbox": {
+      "indexCount": 2,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": true
+    },
+    "inventory_levels": {
+      "indexCount": 3,
+      "hasBtree": true,
+      "hasGin": false,
+      "hasCovering": false,
+      "hasPartial": true
+    }
+  },
+  "violations": [],
+  "pgtapSuites": [
+    "00_rls_smoke.sql",
+    "01_anon_limits.sql",
+    "02_cross_customer_isolation.sql",
+    "03_role_limits.sql",
+    "04_business_invariants.sql",
+    "05_query_plan_indexes.sql"
+  ]
+}

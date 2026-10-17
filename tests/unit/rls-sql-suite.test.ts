@@ -6,17 +6,18 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
   const testsDir = path.resolve(process.cwd(), "supabase/tests");
   const testFiles = fs.readdirSync(testsDir).filter((file) => file.endsWith(".sql"));
 
-  it("discovers all 5 mandatory pgTAP test suites", () => {
+  it("discovers all 6 mandatory pgTAP test suites", () => {
     const expectedSuites = [
       "00_rls_smoke.sql",
       "01_anon_limits.sql",
       "02_cross_customer_isolation.sql",
       "03_role_limits.sql",
       "04_business_invariants.sql",
+      "05_query_plan_indexes.sql",
     ];
 
     expect(testFiles).toEqual(expect.arrayContaining(expectedSuites));
-    expect(testFiles.length).toBeGreaterThanOrEqual(5);
+    expect(testFiles.length).toBeGreaterThanOrEqual(6);
   });
 
   testFiles.forEach((file) => {

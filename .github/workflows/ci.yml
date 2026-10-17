@@ -47,6 +47,9 @@ jobs:
       - name: Automated WCAG 2.2 AA Contrast Verification
         run: pnpm run verify:contrast
 
+      - name: Database Schema & Query Plan Index Audit (P10-07)
+        run: pnpm run audit:db
+
   build:
     name: Production Build & Security Audit
     needs: quality

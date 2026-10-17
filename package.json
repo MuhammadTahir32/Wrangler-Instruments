@@ -23,6 +23,7 @@
     "profile:motion": "node scripts/profile-motion-performance.js",
     "audit:bundle": "node scripts/audit-bundle-and-dependencies.js",
     "audit:lighthouse": "node scripts/audit-lighthouse-budgets.js",
+    "audit:db": "node scripts/audit-db-query-plans.js",
     "generate:sitemaps": "node scripts/generate-sitemaps.js"
   },
   "dependencies": {
