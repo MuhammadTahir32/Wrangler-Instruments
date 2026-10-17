@@ -8,6 +8,7 @@ import {
   buildCombinedJsonLd,
   buildCollectionPageJsonLd,
   buildBreadcrumbsJsonLd,
+  buildFacetCanonicalUrl,
 } from "@/lib/seo";
 import { ProductsListingPage } from "@/features/catalog";
 
@@ -16,28 +17,33 @@ export const productsRoute = createRoute({
   path: "/products",
   validateSearch: (search) => catalogSearchSchema.parse(search),
   loaderDeps: ({ search }) => search,
-  loader: async ({ deps }): Promise<Awaited<ReturnType<typeof searchCatalog>>> => {
-    return await searchCatalog(deps);
+  loader: async ({
+    deps,
+  }): Promise<{ search: CatalogSearch; data: Awaited<ReturnType<typeof searchCatalog>> }> => {
+    const data = await searchCatalog(deps);
+    return { search: deps, data };
   },
-  head: () =>
-    buildSeoMeta({
+  head: (ctx) => {
+    const canonical = buildFacetCanonicalUrl(ctx?.loaderData?.search ?? {});
+    return buildSeoMeta({
       title: "Surgical Instruments Master Catalog — 28 Clinical Specialties",
       description:
         "Browse Wrangler's 28 authentic surgical specialties and precision-forged instruments. Calibrated specifications, ISO 13485 & CE MDR Class Ir compliant, German stainless steel.",
-      canonical: "https://wranglersurgical.com/products",
+      canonical,
       jsonLd: buildCombinedJsonLd([
         buildCollectionPageJsonLd({
           name: "Surgical Instruments Master Catalog",
           description:
             "Master catalog of 28 surgical specialties and precision instruments forged to DIN EN ISO 7153-1.",
-          url: "https://wranglersurgical.com/products",
+          url: canonical,
         }),
         buildBreadcrumbsJsonLd([
           { name: "Home", path: "/" },
           { name: "Products", path: "/products" },
         ]),
       ]),
-    }),
+    });
+  },
   component: ProductsRouteComponent,
 });
 
@@ -59,7 +65,8 @@ export const categoriesRedirectRoute = createRoute({
 
 export function ProductsRouteComponent(): React.JSX.Element {
   const search = useSearch({ from: productsRoute.id }) as CatalogSearch;
-  const data = useLoaderData({ from: productsRoute.id });
+  const loaderData = useLoaderData({ from: productsRoute.id });
+  const data = "data" in loaderData ? loaderData.data : loaderData;
 
   return <ProductsListingPage search={search} data={data} />;
 }

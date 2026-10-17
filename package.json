@@ -21,7 +21,8 @@
     "verify:contrast": "node scripts/verify-contrast.js",
     "verify:bundle": "node scripts/verify-bundle-secrets.js",
     "profile:motion": "node scripts/profile-motion-performance.js",
-    "audit:bundle": "node scripts/audit-bundle-and-dependencies.js"
+    "audit:bundle": "node scripts/audit-bundle-and-dependencies.js",
+    "generate:sitemaps": "node scripts/generate-sitemaps.js"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.2",

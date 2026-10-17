@@ -1,0 +1,23 @@
+# Wrangler Surgical Instruments — Production Crawl Directives
+# Conforming to RFC 9309 / Google Search Central Guidelines
+# https://wranglersurgical.com
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /account
+Disallow: /account/
+Disallow: /auth
+Disallow: /auth/
+Disallow: /login
+Disallow: /checkout
+Disallow: /checkout/
+Disallow: /basket
+Disallow: /quote/status/
+Disallow: /order/
+Disallow: /search
+Disallow: /api/
+
+# Master Sitemap Index
+Sitemap: https://wranglersurgical.com/sitemap.xml

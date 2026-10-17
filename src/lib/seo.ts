@@ -6,8 +6,10 @@
  */
 
 import { SITE_URL } from "./json-ld";
+import { normalizeCanonicalUrl } from "./canonical";
 
 export * from "./json-ld";
+export * from "./canonical";
 
 export interface SeoMetadataOptions {
   title: string;
@@ -52,11 +54,7 @@ export function buildSeoMeta({
     ? ogImage
     : `${SITE_URL}${ogImage.startsWith("/") ? "" : "/"}${ogImage}`;
 
-  const fullCanonical = canonical
-    ? canonical.startsWith("http")
-      ? canonical
-      : `${SITE_URL}${canonical.startsWith("/") ? "" : "/"}${canonical}`
-    : undefined;
+  const fullCanonical = canonical ? normalizeCanonicalUrl(canonical, SITE_URL) : undefined;
 
   const meta: Array<Record<string, string>> = [
     { title: fullTitle },

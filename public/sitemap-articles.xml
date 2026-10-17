@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://wranglersurgical.com/resources/care-sterilization-of-equipment</loc>
+    <lastmod>2026-10-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://wranglersurgical.com/images/resources/autoclave-guide.jpg</image:loc>
+      <image:title>Care &amp; Sterilization Protocol for Reusable Surgical Instruments</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://wranglersurgical.com/resources/how-electrosurgery-works</loc>
+    <lastmod>2026-10-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://wranglersurgical.com/images/resources/electrosurgery-guide.jpg</image:loc>
+      <image:title>RF Electrosurgery Dynamics &amp; Monopolar vs Bipolar Instrumentation</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://wranglersurgical.com/resources/types-of-surgical-instruments</loc>
+    <lastmod>2026-10-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://wranglersurgical.com/images/resources/instruments-classification.jpg</image:loc>
+      <image:title>Comprehensive Classification of Surgical Instruments &amp; DIN Metallurgy</image:title>
+    </image:image>
+  </url>
+</urlset>

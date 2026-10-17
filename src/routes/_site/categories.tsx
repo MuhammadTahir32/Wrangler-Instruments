@@ -20,12 +20,19 @@ export const categoryRoute = createRoute({
   loader: async ({ params, deps }) => {
     const category = getCategoryBySlug(params.slug);
     const data = await searchCatalog({ ...deps, category: params.slug });
-    return { category, data };
+    return { category, data, search: deps };
   },
-  head: ({ loaderData, params }) => {
-    const cat = loaderData?.category ?? getCategoryBySlug(params.slug);
-    const canonical = `https://wranglersurgical.com/categories/${cat.slug}`;
-    const totalCount = loaderData?.data?.total_count;
+  head: (ctx) => {
+    const cat = ctx?.loaderData?.category ?? (ctx?.params?.slug ? getCategoryBySlug(ctx.params.slug) : null) ?? {
+      name: "Surgical Categories",
+      slug: "all",
+      shortDescription: "Precision surgical instruments by clinical category.",
+    };
+    const pageNum = ctx?.loaderData?.search?.page && ctx.loaderData.search.page > 1 ? ctx.loaderData.search.page : undefined;
+    const canonical = pageNum
+      ? `https://wranglersurgical.com/categories/${cat.slug}?page=${pageNum}`
+      : `https://wranglersurgical.com/categories/${cat.slug}`;
+    const totalCount = ctx?.loaderData?.data?.total_count;
 
     return buildSeoMeta({
       title: `${cat.name} Surgical Instruments — Calibrated DIN Specifications`,

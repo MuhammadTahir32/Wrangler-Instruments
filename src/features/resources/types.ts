@@ -57,4 +57,5 @@ export interface ResourceArticle {
   relatedInstruments: RelatedInstrument[];
   metaDescription: string;
   isFeatured?: boolean;
+  heroImage?: string;
 }

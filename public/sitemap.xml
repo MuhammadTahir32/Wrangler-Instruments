@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://wranglersurgical.com/sitemap-pages.xml</loc>
+    <lastmod>2026-10-17</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://wranglersurgical.com/sitemap-categories.xml</loc>
+    <lastmod>2026-10-17</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://wranglersurgical.com/sitemap-products.xml</loc>
+    <lastmod>2026-10-17</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://wranglersurgical.com/sitemap-articles.xml</loc>
+    <lastmod>2026-10-17</lastmod>
+  </sitemap>
+</sitemapindex>
