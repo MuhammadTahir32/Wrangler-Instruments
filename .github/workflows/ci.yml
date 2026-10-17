@@ -50,6 +50,9 @@ jobs:
       - name: Database Schema & Query Plan Index Audit (P10-07)
         run: pnpm run audit:db
 
+      - name: Production Environments & Secrets Audit (P11-01)
+        run: pnpm run verify:env
+
   build:
     name: Production Build & Security Audit
     needs: quality

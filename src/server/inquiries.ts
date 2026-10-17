@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { createServiceRoleClient } from "./supabase";
-import { getServerEnv } from "./env";
+import type { ServerEnv } from "./env";
 
 export const inquiryInputSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
@@ -84,12 +83,15 @@ export async function submitInquiry(
   }
 
   const data = parsed.data;
-  let env;
-  try {
-    env = getServerEnv(runtimeEnv);
-  } catch {
-    // If running in purely offline client/test environment without service key
-    env = null;
+  let env: ServerEnv | null = null;
+
+  if (typeof window === "undefined") {
+    try {
+      const { getServerEnv } = await import("./env");
+      env = getServerEnv(runtimeEnv);
+    } catch {
+      env = null;
+    }
   }
 
   // Turnstile verification
@@ -109,8 +111,9 @@ export async function submitInquiry(
   const now = new Date().toISOString();
 
   // If Supabase service role client is available, execute database insertions
-  if (env?.PUBLIC_SUPABASE_URL && env?.SUPABASE_SERVICE_ROLE_KEY) {
+  if (typeof window === "undefined" && env?.PUBLIC_SUPABASE_URL && env?.SUPABASE_SERVICE_ROLE_KEY) {
     try {
+      const { createServiceRoleClient } = await import("./supabase");
       const supabase = createServiceRoleClient(runtimeEnv);
 
       // 1. Insert Inquiry Record
@@ -159,7 +162,7 @@ export async function submitInquiry(
         },
         {
           id: crypto.randomUUID(),
-          recipient_email: env.SUPPORT_NOTIFICATION_EMAIL,
+          recipient_email: env?.SUPPORT_NOTIFICATION_EMAIL || "export@wranglersurgical.com",
           recipient_name: "Wrangler Commercial Operations",
           subject: `[NEW INQUIRY] ${data.inquiry_type.toUpperCase()} from ${data.name} (${data.country_code})`,
           template_name: "staff_new_inquiry_alert",

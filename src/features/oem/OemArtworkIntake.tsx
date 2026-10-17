@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Eyebrow } from "@/components/patterns";
-import { submitInquiry } from "@/server/inquiries";
+import { submitInquiry } from "@/lib/inquiries";
 import { ArrowRight, CheckCircle2, FileUp, Loader2, Sparkles, AlertCircle } from "lucide-react";
 
 export interface OemArtworkIntakeProps {

@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-10-17T22:49:35.160Z",
+  "status": "PASS",
+  "violations": [],
+  "warnings": [],
+  "environments": {
+    "development": {
+      "name": "wrangler-surgical",
+      "siteUrl": "http://localhost:3000",
+      "supabaseUrl": "https://placeholder-project.supabase.co",
+      "cachePurgeMode": "urls"
+    },
+    "staging": {
+      "name": "wrangler-surgical-staging",
+      "siteUrl": "https://staging.wranglersurgical.com",
+      "supabaseUrl": "https://staging-project.supabase.co",
+      "routes": [
+        "staging.wranglersurgical.com/*"
+      ],
+      "cachePurgeMode": "urls"
+    },
+    "production": {
+      "name": "wrangler-surgical-prod",
+      "siteUrl": "https://wranglersurgical.com",
+      "supabaseUrl": "https://prod-project.supabase.co",
+      "routes": [
+        "wranglersurgical.com/*",
+        "www.wranglersurgical.com/*"
+      ],
+      "cachePurgeMode": "auto"
+    }
+  },
+  "migrationsAudit": {
+    "totalMigrations": 11,
+    "expectedCount": 11,
+    "status": "VALID"
+  },
+  "secretsAudit": {
+    "hasEnvExample": true,
+    "hasDevVarsExample": true,
+    "serverSecretsDocumented": true
+  }
+}

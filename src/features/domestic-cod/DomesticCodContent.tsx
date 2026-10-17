@@ -11,7 +11,7 @@ import {
   Send,
 } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
-import { submitInquiry } from "@/server/inquiries";
+import { submitInquiry } from "@/lib/inquiries";
 
 export function DomesticCodContent(): React.JSX.Element {
   const [name, setName] = useState("");

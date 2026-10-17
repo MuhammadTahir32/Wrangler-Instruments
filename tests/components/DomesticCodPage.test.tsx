@@ -3,9 +3,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { DomesticCodContent } from "@/features/domestic-cod/DomesticCodContent";
 import { DomesticCodPage } from "@/routes/_site/domestic-cod";
-import * as inquiriesServer from "@/server/inquiries";
+import * as inquiriesLib from "@/lib/inquiries";
 
-vi.mock("@/server/inquiries", () => ({
+vi.mock("@/lib/inquiries", () => ({
   submitInquiry: vi.fn().mockResolvedValue({
     success: true,
     inquiryId: "mock-inquiry-id",
@@ -62,7 +62,7 @@ describe("Pakistani Domestic COD Orders Suite", () => {
       fireEvent.click(submitBtn);
 
       await waitFor(() => {
-        expect(inquiriesServer.submitInquiry).toHaveBeenCalled();
+        expect(inquiriesLib.submitInquiry).toHaveBeenCalled();
         expect(screen.getByText(/domestic cod request received/i)).toBeInTheDocument();
       });
     });

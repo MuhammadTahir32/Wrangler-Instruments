@@ -19,15 +19,23 @@
     "ENVIRONMENT": "development",
     "SITE_URL": "http://localhost:3000",
     "PUBLIC_SUPABASE_URL": "https://placeholder-project.supabase.co",
-    "PUBLIC_SUPABASE_ANON_KEY": "placeholder-anon-key"
+    "PUBLIC_SUPABASE_ANON_KEY": "placeholder-anon-key",
+    "CLOUDFLARE_CACHE_PURGE_MODE": "urls"
   },
   "env": {
     "staging": {
       "name": "wrangler-surgical-staging",
+      "routes": [
+        {
+          "pattern": "staging.wranglersurgical.com/*",
+          "zone_name": "wranglersurgical.com"
+        }
+      ],
       "vars": {
         "ENVIRONMENT": "staging",
         "SITE_URL": "https://staging.wranglersurgical.com",
         "PUBLIC_SUPABASE_URL": "https://staging-project.supabase.co",
+        "PUBLIC_SUPABASE_ANON_KEY": "placeholder-staging-anon-key",
         "CLOUDFLARE_CACHE_PURGE_MODE": "urls"
       }
     },
@@ -47,6 +55,7 @@
         "ENVIRONMENT": "production",
         "SITE_URL": "https://wranglersurgical.com",
         "PUBLIC_SUPABASE_URL": "https://prod-project.supabase.co",
+        "PUBLIC_SUPABASE_ANON_KEY": "placeholder-prod-anon-key",
         "CLOUDFLARE_CACHE_PURGE_MODE": "auto"
       }
     }

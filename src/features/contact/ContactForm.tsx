@@ -13,7 +13,7 @@ import {
   User,
 } from "lucide-react";
 import type { InquiryType } from "@/types/database";
-import { submitInquiry, type SubmitInquiryResult } from "@/server/inquiries";
+import { submitInquiry, type SubmitInquiryResult } from "@/lib/inquiries";
 
 export interface ContactFormProps {
   initialInquiryType?: InquiryType;
