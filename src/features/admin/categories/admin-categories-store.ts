@@ -9,6 +9,8 @@ import { useState, useCallback, useMemo } from "react";
 import taxonomyData from "../../../../data/taxonomy.json";
 import { CATEGORIES_METADATA } from "../../../lib/categories";
 import { loadAdminProducts } from "../products/admin-products-store";
+import { queryClient, queryKeys } from "@/lib/query-client";
+import { executeCachePurge } from "@/server/cache-purge";
 
 export interface AdminCategory {
   id: number;
@@ -300,6 +302,8 @@ export function useAdminCategoriesStore(): UseAdminCategoriesReturn {
       persistCategories(
         categories.map((c) => (c.slug === slug ? { ...c, ...updates } : c))
       );
+      void queryClient.invalidateQueries({ queryKey: queryKeys.categories.all });
+      void executeCachePurge({ entityType: "category", slug });
     },
     [categories, persistCategories]
   );

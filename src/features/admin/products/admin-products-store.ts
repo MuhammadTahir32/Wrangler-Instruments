@@ -8,6 +8,8 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import rawSampleCatalog from "../../../../data/sample-catalog.json";
 import rawTaxonomy from "../../../../data/taxonomy.json";
+import { queryClient, queryKeys } from "@/lib/query-client";
+import { executeCachePurge } from "@/server/cache-purge";
 
 export type AdminProductStatus = "active" | "draft" | "archived";
 
@@ -386,6 +388,12 @@ export function useAdminProductsStore(): UseAdminProductsStoreReturn {
       };
 
       setProducts((prev) => [newProduct, ...prev]);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.all });
+      void executeCachePurge({
+        entityType: "product",
+        slug: newProduct.slug,
+        categorySlug: newProduct.category_slug,
+      });
       return newProduct;
     },
     [],
@@ -409,6 +417,15 @@ export function useAdminProductsStore(): UseAdminProductsStoreReturn {
         }),
       );
 
+      if (updated) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.all });
+        void executeCachePurge({
+          entityType: "product",
+          slug: (updated as AdminProduct).slug,
+          categorySlug: (updated as AdminProduct).category_slug,
+        });
+      }
+
       return updated;
     },
     [],
@@ -423,18 +440,25 @@ export function useAdminProductsStore(): UseAdminProductsStoreReturn {
             : item,
         ),
       );
+      void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.all });
+      void executeCachePurge({ entityType: "product" });
     },
     [],
   );
 
   const archiveProduct = useCallback((id: string): void => {
+    let archivedSlug: string | undefined;
     setProducts((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, status: "archived", updated_at: new Date().toISOString() }
-          : item,
-      ),
+      prev.map((item) => {
+        if (item.id === id) {
+          archivedSlug = item.slug;
+          return { ...item, status: "archived", updated_at: new Date().toISOString() };
+        }
+        return item;
+      }),
     );
+    void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.all });
+    void executeCachePurge({ entityType: "product", slug: archivedSlug });
   }, []);
 
   const deleteProduct = useCallback((id: string): void => {

@@ -27,7 +27,8 @@
       "vars": {
         "ENVIRONMENT": "staging",
         "SITE_URL": "https://staging.wranglersurgical.com",
-        "PUBLIC_SUPABASE_URL": "https://staging-project.supabase.co"
+        "PUBLIC_SUPABASE_URL": "https://staging-project.supabase.co",
+        "CLOUDFLARE_CACHE_PURGE_MODE": "urls"
       }
     },
     "production": {
@@ -45,7 +46,8 @@
       "vars": {
         "ENVIRONMENT": "production",
         "SITE_URL": "https://wranglersurgical.com",
-        "PUBLIC_SUPABASE_URL": "https://prod-project.supabase.co"
+        "PUBLIC_SUPABASE_URL": "https://prod-project.supabase.co",
+        "CLOUDFLARE_CACHE_PURGE_MODE": "auto"
       }
     }
   }
