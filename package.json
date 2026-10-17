@@ -20,7 +20,8 @@
     "test:sql": "node scripts/run-pgtap.js",
     "verify:contrast": "node scripts/verify-contrast.js",
     "verify:bundle": "node scripts/verify-bundle-secrets.js",
-    "profile:motion": "node scripts/profile-motion-performance.js"
+    "profile:motion": "node scripts/profile-motion-performance.js",
+    "audit:bundle": "node scripts/audit-bundle-and-dependencies.js"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.2",

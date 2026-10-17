@@ -1,0 +1,66 @@
+/**
+ * Bundle Analysis & Code-Splitting Unit Tests
+ * Wrangler Surgical Instruments · P10-02
+ * Strict TypeScript: Zero `any` policy
+ *
+ * Verifies that the client bundle satisfies the PRD §15.4 performance budgets:
+ * 1. Home initial JS entry ≤ 180 KB gzipped
+ * 2. Admin operations panel is isolated into a separate tree
+ * 3. PDF generation (pdf-lib) is decoupled from public catalog routes
+ * 4. GSAP & Lenis smooth scroll libraries are isolated chunks
+ * 5. Third-party production dependencies are cleanly audited with zero build tool leakages
+ */
+
+import { describe, it, expect } from "vitest";
+import {
+  analyzeClientDist,
+  auditDependencies,
+  BUDGETS,
+} from "../../scripts/audit-bundle-and-dependencies.js";
+
+describe("Bundle Analysis & Code-Split Engine (P10-02)", () => {
+  describe("Production Client Chunks Isolation", () => {
+    const analysis = analyzeClientDist();
+
+    it("enforces that the public initial JS entry chunk meets the ≤180 KB gzipped budget", () => {
+      expect(analysis.entryChunk).toBeDefined();
+      expect(analysis.entryChunk?.gzipKb).toBeLessThanOrEqual(BUDGETS.maxEntryGzipKb);
+      // Ensure it's under 140 KB gz for optimal mobile Core Web Vitals
+      expect(analysis.entryChunk?.gzipKb).toBeLessThan(140);
+    });
+
+    it("isolates administrative directorate components into feature-admin chunk", () => {
+      expect(analysis.adminChunk).toBeDefined();
+      expect(analysis.adminChunk?.fileName).toMatch(/^feature-admin-/);
+      expect(analysis.adminChunk?.gzipKb).toBeGreaterThan(50); // Confirms heavy admin logic is extracted
+    });
+
+    it("isolates pdf-lib generation into a dedicated vendor-pdf chunk", () => {
+      expect(analysis.pdfChunk).toBeDefined();
+      expect(analysis.pdfChunk?.fileName).toMatch(/^vendor-pdf-/);
+      expect(analysis.pdfChunk?.gzipKb).toBeGreaterThan(100); // Decoupled heavy PDF binary encoder
+    });
+
+    it("isolates GSAP and Lenis into dedicated animation vendor chunks", () => {
+      expect(analysis.gsapChunk).toBeDefined();
+      expect(analysis.gsapChunk?.fileName).toMatch(/^vendor-gsap-/);
+
+      expect(analysis.lenisChunk).toBeDefined();
+      expect(analysis.lenisChunk?.fileName).toMatch(/^vendor-lenis-/);
+    });
+
+    it("reports zero budget violations across the distribution manifest", () => {
+      expect(analysis.violations).toEqual([]);
+    });
+  });
+
+  describe("Third-Party Dependency Audit", () => {
+    const depAudit = auditDependencies();
+
+    it("confirms production dependency set contains zero dev/test tool leakages", () => {
+      expect(depAudit.violations).toEqual([]);
+      expect(depAudit.dependencyCount).toBeGreaterThan(20);
+      expect(depAudit.devDependencyCount).toBeGreaterThan(15);
+    });
+  });
+});
