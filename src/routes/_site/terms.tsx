@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import type { LegalSectionItem } from "@/features/legal";
 import { LegalDocumentLayout } from "@/features/legal";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
@@ -15,6 +19,12 @@ export const termsRoute = createRoute({
       description:
         "Official terms of supply for Wrangler Surgical Instruments: institutional quotation validity, Incoterms 2020 definitions, domestic COD rules, ASTM F899 material standards, and limited liability.",
       canonical: "https://wranglersurgical.com/terms",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Terms of Supply", path: "/terms" },
+        ]),
+      ]),
     }),
   component: TermsPage,
 });

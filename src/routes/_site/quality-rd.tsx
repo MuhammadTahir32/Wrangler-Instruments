@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute, redirect } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader, Eyebrow } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
 import { RdCapabilities } from "@/features/rd/RdCapabilities";
@@ -17,6 +21,13 @@ export const rdRoute = createRoute({
       description:
         "Custom surgical instrument design, 3D CAD SolidWorks modeling, rapid wire-EDM prototyping, and bespoke CE MDR pilot batch manufacturing at Wrangler Surgical Works.",
       canonical: "https://wranglersurgical.com/quality/research-development",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Quality Assurance", path: "/quality" },
+          { name: "Research & Development", path: "/quality/research-development" },
+        ]),
+      ]),
     }),
   component: RdPage,
 });

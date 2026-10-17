@@ -13,6 +13,7 @@ export const basketRoute = createRoute({
       description:
         "Review your selected surgical instruments, inspect MOQ and pack rules, and proceed with institutional wholesale RFQ quotation or Pakistani Cash on Delivery.",
       canonical: "https://wranglersurgical.com/basket",
+      noIndex: true,
     }),
   component: BasketRouteComponent,
 });

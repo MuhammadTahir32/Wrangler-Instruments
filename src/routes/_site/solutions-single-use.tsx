@@ -1,6 +1,10 @@
 import { createRoute, redirect } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
 import { SingleUseMdrSection, SolutionsLanesComparison } from "@/features/solutions";
@@ -15,6 +19,13 @@ export const singleUseRoute = createRoute({
       description:
         "Sterile single-use surgical instruments (SUSI) certified under EU MDR 2017/745 Class Is. Eliminate autoclave reprocessing costs and cross-contamination with gamma-sterilized precision tools.",
       canonical: "https://wranglersurgical.com/solutions/single-use",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Clinical Solutions", path: "/solutions" },
+          { name: "Single-Use Instruments (SUSI)", path: "/solutions/single-use" },
+        ]),
+      ]),
     }),
   component: SingleUsePage,
 });

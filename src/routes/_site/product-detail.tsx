@@ -19,7 +19,12 @@ import {
   getCoQuotedBundle,
   getRelatedProductsByFacets,
 } from "@/features/catalog/recommendations";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildProductJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { ProductDetailPage } from "@/features/catalog/product-detail/ProductDetailPage";
 
 const productSearchSchema = z.object({
@@ -59,59 +64,26 @@ export const productDetailRoute = createRoute({
     const description = `${product.name}. Calibrated to DIN EN ISO 7153-1, German stainless steel, CE MDR Class Ir compliant, ISO 13485:2016 certified.`;
     const canonical = `https://wranglersurgical.com/products/${params.slug}`;
 
-    // Rich JSON-LD Structured Data (schema.org/MedicalDevice & schema.org/Product)
-    const jsonLd = {
-      "@context": "https://schema.org",
-      "@graph": [
+    const jsonLd = buildCombinedJsonLd([
+      buildProductJsonLd(product, canonical),
+      buildBreadcrumbsJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Products", path: "/products" },
         {
-          "@type": "Product",
-          name: product.name,
-          sku: product.sku,
-          description: product.description,
-          image: product.primary_image_url,
-          brand: {
-            "@type": "Brand",
-            name: "Wrangler Instruments",
-          },
-          manufacturer: {
-            "@type": "Organization",
-            name: "Wrangler Instruments",
-            address: {
-              "@type": "PostalAddress",
-              addressLocality: "Sialkot",
-              addressRegion: "Punjab",
-              addressCountry: "PK",
-            },
-          },
-          offers: {
-            "@type": "Offer",
-            url: canonical,
-            priceCurrency: product.min_price_pkr ? "PKR" : "USD",
-            price: product.min_price_pkr || 0,
-            availability: "https://schema.org/InStock",
-            itemCondition: "https://schema.org/NewCondition",
-          },
+          name: product.category_name || "Instruments",
+          path: product.category_slug ? `/categories/${product.category_slug}` : "/products",
         },
-        {
-          "@type": "MedicalDevice",
-          name: product.name,
-          legalStatus: "CE Mark MDR 2017/745 Class Ir Reusable",
-          recognizingAuthority: "TÜV SÜD Product Service GmbH",
-          purpose: `Precision surgical intervention in ${product.specialty_name || "operating theatre"} procedures`,
-        },
-      ],
-    };
+        { name: product.name, url: canonical },
+      ]),
+    ]);
 
     return buildSeoMeta({
       title,
       description,
       canonical,
-      scripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify(jsonLd),
-        },
-      ],
+      ogImage: product.primary_image_url || undefined,
+      ogImageAlt: `${product.name} (${product.sku}) Specimen Plate`,
+      jsonLd,
     });
   },
   component: ProductDetailRouteComponent,

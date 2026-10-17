@@ -1,7 +1,12 @@
 import React from "react";
 import { createRoute } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildOrganizationJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader, Eyebrow, RulerEdge } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
 import { MilestoneRuler, CompanyValues, OperatingLocations } from "@/features/about";
@@ -16,6 +21,13 @@ export const aboutRoute = createRoute({
       description:
         "Discover Wrangler Surgical Instruments' manufacturing heritage in Sialkot, Pakistan. Drop-forged German AISI 420 stainless steel, verified ISO 13485:2016 quality, and direct global hospital supply.",
       canonical: "https://wranglersurgical.com/about",
+      jsonLd: buildCombinedJsonLd([
+        buildOrganizationJsonLd(),
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "About Us", path: "/about" },
+        ]),
+      ]),
     }),
   component: AboutPage,
 });

@@ -1,7 +1,12 @@
 import React from "react";
 import { createRoute, redirect, useParams } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildArticleJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { getArticleBySlug, ArticleLayout } from "@/features/resources";
 import { NotFoundComponent } from "@/components/patterns/NotFoundComponent";
 
@@ -23,10 +28,21 @@ export const resourceArticleRoute = createRoute({
         description: "The requested clinical whitepaper could not be located in our technical library.",
       });
     }
+    const canonical = `https://wranglersurgical.com/resources/${article.slug}`;
+
     return buildSeoMeta({
       title: `${article.title} — Technical Guide`,
       description: article.metaDescription,
-      canonical: `https://wranglersurgical.com/resources/${article.slug}`,
+      canonical,
+      ogType: "article",
+      jsonLd: buildCombinedJsonLd([
+        buildArticleJsonLd(article, canonical),
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Resources", path: "/resources" },
+          { name: article.title, url: canonical },
+        ]),
+      ]),
     });
   },
   component: ResourceArticlePage,

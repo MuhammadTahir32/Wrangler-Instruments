@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
 import { SolutionsOverview, SolutionsLanesComparison } from "@/features/solutions";
@@ -16,6 +20,12 @@ export const solutionsRoute = createRoute({
       description:
         "Comprehensive surgical instrument manufacturing solutions by Wrangler Surgical: Triple-Forged reusable, SUSI single-use sterile, Cantabra electrosurgery, and private-label contract forging.",
       canonical: "https://wranglersurgical.com/solutions",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Clinical Solutions", path: "/solutions" },
+        ]),
+      ]),
     }),
   component: SolutionsPage,
 });

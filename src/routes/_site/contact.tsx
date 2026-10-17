@@ -1,7 +1,12 @@
 import React from "react";
 import { createRoute } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildContactPageJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader } from "@/components/patterns";
 import { ContactForm } from "@/features/contact/ContactForm";
 import {
@@ -25,6 +30,13 @@ export const contactRoute = createRoute({
       description:
         "Connect directly with Wrangler Surgical Instruments. Inquire regarding hospital tenders, private-label OEM manufacturing, distributor partnerships, or schedule a Sialkot factory audit.",
       canonical: "https://wranglersurgical.com/contact",
+      jsonLd: buildCombinedJsonLd([
+        buildContactPageJsonLd(),
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Contact Works", path: "/contact" },
+        ]),
+      ]),
     }),
   component: ContactPage,
 });

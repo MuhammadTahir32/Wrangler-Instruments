@@ -4,7 +4,12 @@ import { siteRoute } from "../_site";
 import { catalogSearchSchema, type CatalogSearch } from "@/lib/search-params";
 import { searchCatalog } from "@/lib/catalog";
 import { getCategoryBySlug } from "@/lib/categories";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildCollectionPageJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { CategoryPage } from "@/features/catalog";
 
 export const categoryRoute = createRoute({
@@ -19,10 +24,26 @@ export const categoryRoute = createRoute({
   },
   head: ({ loaderData, params }) => {
     const cat = loaderData?.category ?? getCategoryBySlug(params.slug);
+    const canonical = `https://wranglersurgical.com/categories/${cat.slug}`;
+    const totalCount = loaderData?.data?.total_count;
+
     return buildSeoMeta({
       title: `${cat.name} Surgical Instruments — Calibrated DIN Specifications`,
       description: `${cat.shortDescription} Forged to DIN EN ISO 7153-1 metallurgical standards. CE MDR Class Ir compliant.`,
-      canonical: `https://wranglersurgical.com/categories/${cat.slug}`,
+      canonical,
+      jsonLd: buildCombinedJsonLd([
+        buildCollectionPageJsonLd({
+          name: `${cat.name} Surgical Instruments`,
+          description: `${cat.shortDescription} Forged to DIN EN ISO 7153-1 metallurgical standards.`,
+          url: canonical,
+          numberOfItems: totalCount,
+        }),
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Categories", path: "/products" },
+          { name: cat.name, path: `/categories/${cat.slug}` },
+        ]),
+      ]),
     });
   },
   component: CategoryRouteComponent,

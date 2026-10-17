@@ -1,7 +1,12 @@
 import React from "react";
 import { createRoute } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildCollectionPageJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader } from "@/components/patterns";
 import { ResourcesHub } from "@/features/resources";
 import { BookOpen, ShieldCheck, Microscope } from "lucide-react";
@@ -15,6 +20,18 @@ export const resourcesRoute = createRoute({
       description:
         "Peer-reviewed clinical guides, ASTM A967 sterilization protocols, electrosurgical RF physics, and surgical metallurgy whitepapers authored by Wrangler engineering.",
       canonical: "https://wranglersurgical.com/resources",
+      jsonLd: buildCombinedJsonLd([
+        buildCollectionPageJsonLd({
+          name: "Technical Resources & Clinical Reprocessing Guides",
+          description:
+            "Authoritative technical dossiers on surgical instrument metallurgy, ISO 17664 CSSD autoclave cycles, RF electrosurgery dynamics, and ASTM passivation standards.",
+          url: "https://wranglersurgical.com/resources",
+        }),
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Resources", path: "/resources" },
+        ]),
+      ]),
     }),
   component: ResourcesPage,
 });

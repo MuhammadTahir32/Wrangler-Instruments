@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute, redirect } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import type { LegalSectionItem } from "@/features/legal";
 import { LegalDocumentLayout } from "@/features/legal";
 import { Truck, PackageCheck, AlertTriangle, ShieldCheck, MapPin } from "lucide-react";
@@ -15,6 +19,12 @@ export const shippingReturnsRoute = createRoute({
       description:
         "Official shipping, COD terms, and medical returns policy: domestic Cash on Delivery via Leopards/TCS across Pakistan, free shipping above PKR 10,000, and international air/sea freight.",
       canonical: "https://wranglersurgical.com/shipping-returns",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Shipping & Returns", path: "/shipping-returns" },
+        ]),
+      ]),
     }),
   component: ShippingReturnsPage,
 });

@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute, redirect } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader } from "@/components/patterns";
 import { OemProcessTimeline, OemCapabilitiesGrid, OemMoqTable } from "@/features/oem";
 import { Globe, Plane, Ship, ShieldCheck, FileSpreadsheet, ArrowRight, Sparkles } from "lucide-react";
@@ -16,6 +20,12 @@ export const exportLogisticsRoute = createRoute({
       description:
         "Worldwide surgical instrument export corridors from Sialkot and Lahore. Direct air freight to Heathrow, Frankfurt, and JFK, bonded consular export origin documents, and turnkey private label OEM programs.",
       canonical: "https://wranglersurgical.com/export-logistics",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Export Logistics", path: "/export-logistics" },
+        ]),
+      ]),
     }),
   component: ExportLogisticsPage,
 });

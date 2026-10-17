@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import type { LegalSectionItem } from "@/features/legal";
 import { LegalDocumentLayout } from "@/features/legal";
 import { Lock } from "lucide-react";
@@ -15,6 +19,12 @@ export const privacyRoute = createRoute({
       description:
         "Privacy and clinical data protection policies of Wrangler Surgical Instruments: minimal PII collection, Cloudflare Turnstile bot defense, zero data monetization, and GDPR/PECA adherence.",
       canonical: "https://wranglersurgical.com/privacy",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Privacy Policy", path: "/privacy" },
+        ]),
+      ]),
     }),
   component: PrivacyPage,
 });

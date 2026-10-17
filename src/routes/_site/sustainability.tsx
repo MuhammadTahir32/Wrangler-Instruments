@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute, redirect } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader } from "@/components/patterns";
 import {
   SustainabilityPillars,
@@ -19,6 +23,13 @@ export const sustainabilityRoute = createRoute({
       description:
         "Wrangler Surgical's ESG commitments: 94% alloy recycling circularity, zero liquid discharge chemical effluent treatment, living wage artisan welfare, and zero-tolerance child labour policy in Sialkot, Pakistan.",
       canonical: "https://wranglersurgical.com/company/sustainability",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Company", path: "/about" },
+          { name: "Sustainability & CSR", path: "/company/sustainability" },
+        ]),
+      ]),
     }),
   component: SustainabilityPage,
 });

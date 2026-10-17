@@ -1,7 +1,12 @@
 import React from "react";
 import { createRoute } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildWebSiteJsonLd,
+  buildOrganizationJsonLd,
+} from "@/lib/seo";
 import {
   HeroSection,
   RangeSection,
@@ -23,6 +28,10 @@ export const homeRoute = createRoute({
       description:
         "Sialkot master-forged medical instruments. Single-use SUSI, reusable surgical sets, and OEM private label solutions compliant with EU MDR 2017/745 and ISO 13485:2016.",
       canonical: "https://wranglersurgical.com",
+      jsonLd: buildCombinedJsonLd([
+        buildWebSiteJsonLd(),
+        buildOrganizationJsonLd(),
+      ]),
     }),
   component: HomePage,
 });

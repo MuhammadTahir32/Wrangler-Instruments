@@ -1,7 +1,12 @@
 import React from "react";
 import { createRoute } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildOrganizationJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
 import {
@@ -20,6 +25,13 @@ export const qualityRoute = createRoute({
       description:
         "Comprehensive 6-gate surgical instrument quality inspection protocol: German AISI 420 spectrography, ±0.05 mm box-lock tolerance, ASTM A967 nitric passivation, and ISO 13485:2016 compliance.",
       canonical: "https://wranglersurgical.com/quality",
+      jsonLd: buildCombinedJsonLd([
+        buildOrganizationJsonLd(),
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Quality Assurance", path: "/quality" },
+        ]),
+      ]),
     }),
   component: QualityPage,
 });

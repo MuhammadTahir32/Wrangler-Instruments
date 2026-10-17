@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute, redirect } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
 import { CertificateWall, ControlledDocumentsHub } from "@/features/quality";
@@ -16,6 +20,13 @@ export const certificationsRoute = createRoute({
       description:
         "Official medical device regulatory certifications for Wrangler Surgical: ISO 13485:2016, EU MDR 2017/745 Class Ir & Is, UKCA Medical Regulations, and US FDA establishment registration.",
       canonical: "https://wranglersurgical.com/certifications",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Quality Assurance", path: "/quality" },
+          { name: "Certifications", path: "/certifications" },
+        ]),
+      ]),
     }),
   component: CertificationsPage,
 });

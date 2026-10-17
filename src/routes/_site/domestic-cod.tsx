@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute, redirect } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader } from "@/components/patterns";
 import { DomesticCodContent } from "@/features/domestic-cod";
 import { Truck, ShieldCheck, Clock, MapPin } from "lucide-react";
@@ -15,6 +19,12 @@ export const domesticCodRoute = createRoute({
       description:
         "Direct nationwide delivery across Pakistan via Leopards Courier and TCS. Cash on Delivery (COD) up to PKR 50,000, 24–48h express transit to Lahore, Karachi, Islamabad, and free shipping over PKR 10,000.",
       canonical: "https://wranglersurgical.com/domestic-cod",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Domestic COD Supply", path: "/domestic-cod" },
+        ]),
+      ]),
     }),
   component: DomesticCodPage,
 });

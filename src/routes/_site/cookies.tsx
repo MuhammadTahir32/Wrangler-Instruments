@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import type { LegalSectionItem } from "@/features/legal";
 import { LegalDocumentLayout } from "@/features/legal";
 import { Shield, Database } from "lucide-react";
@@ -15,6 +19,12 @@ export const cookiesRoute = createRoute({
       description:
         "Cookie usage policy of Wrangler Surgical Instruments: minimal functional cookies, Turnstile security verification, local storage basket persistence, and privacy-first analytics.",
       canonical: "https://wranglersurgical.com/cookies",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Cookie Policy", path: "/cookies" },
+        ]),
+      ]),
     }),
   component: CookiesPage,
 });

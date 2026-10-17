@@ -2,7 +2,11 @@ import React from "react";
 import { createRoute, redirect, useSearch } from "@tanstack/react-router";
 import { z } from "zod";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { QuoteBuilder, QuoteStatusPage } from "@/features/quote";
 
 const quoteRouteSearchSchema = z.object({
@@ -23,6 +27,12 @@ export const quoteRoute = createRoute({
       description:
         "Submit institutional tender schedules, custom forged surgical instruments, and wholesale export quote requests directly to our Sialkot factory. Formal Proforma Invoice dispatched within 24 hours.",
       canonical: "https://wranglersurgical.com/quote",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Request for Quotation", path: "/quote" },
+        ]),
+      ]),
     }),
   component: QuotePage,
 });

@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute, redirect } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader } from "@/components/patterns";
 import { Reveal } from "@/components/motion/Reveal";
 import {
@@ -21,6 +25,12 @@ export const privateLabelRoute = createRoute({
       description:
         "Contract surgical instrument manufacturing in Sialkot, Pakistan. Turnkey private label programs from 50 units: MOPA fiber laser etching, custom die sinking, ISO Class 7 Tyvek pouching, and GS1 UDI compliance.",
       canonical: "https://wranglersurgical.com/private-label",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Private Label & OEM", path: "/private-label" },
+        ]),
+      ]),
     }),
   component: PrivateLabelPage,
 });

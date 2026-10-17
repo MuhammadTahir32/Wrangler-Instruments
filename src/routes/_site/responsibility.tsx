@@ -1,7 +1,11 @@
 import React from "react";
 import { createRoute, redirect } from "@tanstack/react-router";
 import { siteRoute } from "../_site";
-import { buildSeoMeta } from "@/lib/seo";
+import {
+  buildSeoMeta,
+  buildCombinedJsonLd,
+  buildBreadcrumbsJsonLd,
+} from "@/lib/seo";
 import { PageHeader } from "@/components/patterns";
 import {
   EthicalManufacturingSection,
@@ -22,6 +26,13 @@ export const ethicalManufacturingRoute = createRoute({
       description:
         "Artisan welfare standards in Sambrial, Sialkot: living wages 38% above statutory minimum, HEPA-filtered grinding ventilation, and PESSI/EOBI retirement social security.",
       canonical: "https://wranglersurgical.com/company/responsibility/ethical-manufacturing",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Sustainability", path: "/company/sustainability" },
+          { name: "Ethical Manufacturing", path: "/company/responsibility/ethical-manufacturing" },
+        ]),
+      ]),
     }),
   component: EthicalManufacturingPage,
 });
@@ -76,6 +87,13 @@ export const childLabourPolicyRoute = createRoute({
       description:
         "Enforcing ILO Conventions 138 & 182 in surgical instrument drop-forging. NADRA biometric smart card age authentication and full educational trust sponsorships.",
       canonical: "https://wranglersurgical.com/company/responsibility/child-labour-policy",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Sustainability", path: "/company/sustainability" },
+          { name: "Child Labour Policy", path: "/company/responsibility/child-labour-policy" },
+        ]),
+      ]),
     }),
   component: ChildLabourPolicyPage,
 });
@@ -130,6 +148,13 @@ export const breastCancerAwarenessRoute = createRoute({
       description:
         "Annual mobile mammography screening clinics in Sialkot district and specialized surgical biopsy tool donations to regional cancer hospitals in Pakistan.",
       canonical: "https://wranglersurgical.com/company/responsibility/breast-cancer-awareness",
+      jsonLd: buildCombinedJsonLd([
+        buildBreadcrumbsJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Sustainability", path: "/company/sustainability" },
+          { name: "Breast Cancer Awareness", path: "/company/responsibility/breast-cancer-awareness" },
+        ]),
+      ]),
     }),
   component: BreastCancerAwarenessPage,
 });

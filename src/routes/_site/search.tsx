@@ -32,6 +32,7 @@ export const searchRoute = createRoute({
       title,
       description,
       canonical,
+      noIndex: true,
     });
   },
   component: SearchRouteComponent,
