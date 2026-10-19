@@ -1,0 +1,142 @@
+{
+  "timestamp": "2026-10-19T20:42:01.354Z",
+  "status": "PASS",
+  "violations": [],
+  "warnings": [],
+  "wafAudit": {
+    "rulesCount": 4,
+    "rules": [
+      {
+        "id": "waf-block-prohibited-probes",
+        "name": "Block Malicious Environment & CMS Probes",
+        "action": "block",
+        "priority": 1,
+        "pattern": ".env, .git, wp-admin, actuator"
+      },
+      {
+        "id": "waf-owasp-sqli-xss-mitigation",
+        "name": "OWASP Top 10 Injection Mitigation",
+        "action": "managed_challenge",
+        "priority": 2,
+        "pattern": "cf.threat_score >= 15"
+      },
+      {
+        "id": "waf-bot-fight-forms",
+        "name": "Protect Public Inquiries & Form Endpoints",
+        "action": "managed_challenge",
+        "priority": 3,
+        "pattern": "/api/*, /quote, /checkout POST/PUT"
+      },
+      {
+        "id": "waf-admin-threat-isolation",
+        "name": "Admin Portal Threat Isolation",
+        "action": "managed_challenge",
+        "priority": 4,
+        "pattern": "/admin* with elevated threat score"
+      }
+    ],
+    "status": "PASS"
+  },
+  "rateLimitingAudit": {
+    "rulesCount": 5,
+    "rules": [
+      {
+        "id": "rl-auth-bruteforce",
+        "name": "Authentication Brute-Force Safeguard",
+        "path": "/auth/*",
+        "methods": [
+          "POST"
+        ],
+        "threshold": "5 req / 60s",
+        "action": "block_429 (15m lockout)"
+      },
+      {
+        "id": "rl-api-writes",
+        "name": "API & Transactional Form Rate Limit",
+        "path": "/api/*",
+        "methods": [
+          "POST",
+          "PUT",
+          "DELETE"
+        ],
+        "threshold": "30 req / 60s",
+        "action": "managed_challenge"
+      },
+      {
+        "id": "rl-quote-intake",
+        "name": "Quote RFQ Dossier Submission Limit",
+        "path": "/quote",
+        "methods": [
+          "POST"
+        ],
+        "threshold": "10 req / 300s",
+        "action": "managed_challenge"
+      },
+      {
+        "id": "rl-cod-checkout",
+        "name": "Cash on Delivery Checkout Limit",
+        "path": "/checkout",
+        "methods": [
+          "POST"
+        ],
+        "threshold": "10 req / 300s",
+        "action": "managed_challenge"
+      },
+      {
+        "id": "rl-catalog-search",
+        "name": "Catalog Scraping & Search Throttling",
+        "path": "/products",
+        "methods": [
+          "GET"
+        ],
+        "threshold": "60 req / 60s",
+        "action": "js_challenge"
+      }
+    ],
+    "status": "PASS"
+  },
+  "zeroTrustAccessAudit": {
+    "spec": {
+      "applicationName": "Wrangler Surgical Administrative Gateway",
+      "path": "/admin*",
+      "corporateDomain": "wranglersurgical.com",
+      "identityProviders": [
+        "google-workspace",
+        "one-time-pin"
+      ],
+      "enforceMfa": true,
+      "sessionDuration": "8h",
+      "serviceTokenAuthSupported": true,
+      "requiredHeaders": [
+        "Cf-Access-Jwt-Assertion",
+        "CF-Access-Client-Id",
+        "CF-Access-Client-Secret"
+      ]
+    },
+    "status": "PASS"
+  },
+  "turnstileAudit": {
+    "mode": "production",
+    "allowedHostnames": [
+      "wranglersurgical.com",
+      "staging.wranglersurgical.com",
+      "localhost"
+    ],
+    "endpoint": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+    "status": "PASS"
+  },
+  "securityHeadersAudit": {
+    "canonicalHeaders": {
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload"
+    },
+    "hstsMaxAgeYears": 2,
+    "cspStrictEnforced": true,
+    "status": "PASS"
+  }
+}

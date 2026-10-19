@@ -56,6 +56,9 @@ jobs:
       - name: Domain, DNS & Email Authentication Audit (P11-02)
         run: pnpm run verify:dns
 
+      - name: Edge Security, WAF & Rate Limiting Audit (P11-03)
+        run: pnpm run verify:edge
+
   build:
     name: Production Build & Security Audit
     needs: quality

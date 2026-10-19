@@ -26,6 +26,7 @@
     "audit:db": "node scripts/audit-db-query-plans.js",
     "verify:env": "node scripts/verify-production-env.js",
     "verify:dns": "node scripts/verify-dns-and-email-auth.js",
+    "verify:edge": "node scripts/verify-edge-security.js",
     "migrate:db": "node scripts/apply-migrations.js",
     "generate:sitemaps": "node scripts/generate-sitemaps.js"
   },
