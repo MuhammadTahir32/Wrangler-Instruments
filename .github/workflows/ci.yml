@@ -53,6 +53,9 @@ jobs:
       - name: Production Environments & Secrets Audit (P11-01)
         run: pnpm run verify:env
 
+      - name: Domain, DNS & Email Authentication Audit (P11-02)
+        run: pnpm run verify:dns
+
   build:
     name: Production Build & Security Audit
     needs: quality

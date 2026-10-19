@@ -1,0 +1,65 @@
+{
+  "timestamp": "2026-10-19T19:48:01.900Z",
+  "status": "PASS",
+  "violations": [],
+  "warnings": [],
+  "domainTopology": {
+    "apex": "wranglersurgical.com",
+    "www": "www.wranglersurgical.com",
+    "staging": "staging.wranglersurgical.com",
+    "productionRoutes": [
+      "wranglersurgical.com/*",
+      "www.wranglersurgical.com/*"
+    ],
+    "stagingRoutes": [
+      "staging.wranglersurgical.com/*"
+    ],
+    "routesValid": true
+  },
+  "emailAuth": {
+    "spf": {
+      "isValid": true,
+      "lookups": 2,
+      "qualifier": "~all",
+      "errors": [],
+      "warnings": []
+    },
+    "dkimPrimary": {
+      "isValid": true,
+      "bitLength": 2048,
+      "errors": [],
+      "warnings": []
+    },
+    "dkimSecondary": {
+      "isValid": true,
+      "bitLength": 2048,
+      "errors": [],
+      "warnings": []
+    },
+    "dmarc": {
+      "isValid": true,
+      "policy": "quarantine",
+      "pct": 100,
+      "rua": "mailto:dmarc-reports@wranglersurgical.com",
+      "errors": [],
+      "warnings": []
+    },
+    "mailFromMx": {
+      "hostname": "send.wranglersurgical.com",
+      "target": "feedback-smtp.us-east-1.amazonses.com",
+      "priority": 10,
+      "isValid": true
+    },
+    "deliverabilityScore": 100,
+    "isReadyForProduction": true
+  },
+  "sslTlsPolicy": {
+    "sslMode": "full_strict",
+    "minTlsVersion": "1.3",
+    "hstsEnabled": true,
+    "hstsMaxAge": 31536000,
+    "hstsPreload": true,
+    "alwaysUseHttps": true,
+    "automaticHttpsRewrites": true
+  }
+}
