@@ -59,6 +59,9 @@ jobs:
       - name: Edge Security, WAF & Rate Limiting Audit (P11-03)
         run: pnpm run verify:edge
 
+      - name: Observability, Health Probes & Alerts Audit (P11-04)
+        run: pnpm run verify:observability
+
   build:
     name: Production Build & Security Audit
     needs: quality

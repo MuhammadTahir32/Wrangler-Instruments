@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-10-19T21:03:11.568Z",
+  "status": "PASS",
+  "violations": [],
+  "warnings": [],
+  "sentry": {
+    "dsnConfigured": true,
+    "errorSampleRate": 1,
+    "tracesSampleRateProduction": 0.2,
+    "piiScrubbingRulesCount": 10,
+    "breadcrumbsMax": 50
+  },
+  "healthProbes": [
+    {
+      "endpoint": "/api/health/live",
+      "probeType": "Liveness Probe",
+      "target": "Edge Worker Event Loop",
+      "expectedStatus": "HTTP 200 OK (status: alive)",
+      "slaTimeoutMs": 500
+    },
+    {
+      "endpoint": "/api/health/ready",
+      "probeType": "Readiness Probe",
+      "target": "Supabase PostgreSQL Database",
+      "expectedStatus": "HTTP 200 OK (ready: true)",
+      "slaTimeoutMs": 1500
+    },
+    {
+      "endpoint": "/api/health",
+      "probeType": "Deep Telemetry Dossier",
+      "target": "Worker, Database, Storage, Outbox",
+      "expectedStatus": "HTTP 200 / 503 (full status report)",
+      "slaTimeoutMs": 3000
+    }
+  ],
+  "alertThresholds": [
+    {
+      "metric": "Outbox Dead-Letter Failures",
+      "condition": "failed_count >= 1",
+      "severity": "CRITICAL",
+      "target": "export@wranglersurgical.com"
+    },
+    {
+      "metric": "Outbox Queue Congestion",
+      "condition": "stuck_pending_count >= 3 (> 10m)",
+      "severity": "WARNING",
+      "target": "export@wranglersurgical.com"
+    },
+    {
+      "metric": "5xx Server Error Rate Spike",
+      "condition": "error_rate >= 1.0% (5m window)",
+      "severity": "CRITICAL",
+      "target": "export@wranglersurgical.com"
+    }
+  ],
+  "analyticsEvents": [
+    "quote_requested",
+    "cod_order_placed",
+    "catalog_search",
+    "specimen_downloaded",
+    "contact_submitted"
+  ]
+}
