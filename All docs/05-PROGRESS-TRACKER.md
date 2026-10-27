@@ -22,7 +22,8 @@
 | P10 | Performance & SEO | 7 | 7 | 100% |
 | P11 | Deployment & Launch | 8 | 8 | 100% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| **All** | | **121** | **117** | **96.7%** |
+| SEC | Security Hardening Backlog | 15 | 0 | 0% |
+| **All** | | **136** | **117** | **86.0%** |
 
 ## Detailed tracker
 
@@ -207,11 +208,33 @@
 | P12 | **P12-03** Content & SEO expansion | New guides; category copy; case studies; internal linking | Medium | P12-01 | Not Started | 0% |  |
 | P12 | **P12-04** Maintenance cadence | Quarterly dependency/security updates; RLS regression run; backup restore test | Medium | P11-08 | Not Started | 0% |  |
 
+### SEC — Security Hardening & Vulnerability Remediation Backlog (Planned / Deferred)
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| SEC | `[ ]` **SEC-01** Supabase RPC privilege escalation (`bootstrap_owner`) | Revoke PUBLIC/anon/authenticated execution; restrict strictly to service_role with guard condition ensuring invocation only on unseeded staff roster | Critical | — | Planned | 0% | Fixes CWE-269 in `supabase/migrations/20261007000006_auth_roles_permissions.sql:214` preventing anonymous superadmin elevation |
+| SEC | `[ ]` **SEC-02** Broken Object-Level Authorization in `transition_order` & `transition_quote` | Enforce `has_permission('orders.transition')` / `has_permission('quotes.transition')`; revoke anon execution | Critical | — | Planned | 0% | Fixes CWE-639 / BOLA in `supabase/migrations/20261007000009_business_functions.sql:637,777` preventing unauthorized order cancellation & stock deallocation |
+| SEC | `[ ]` **SEC-03** Unrestricted physical warehouse inventory manipulation (`adjust_stock`) | Enforce `has_permission('inventory.adjust')`; revoke anon execution | Critical | — | Planned | 0% | Fixes CWE-862 in `supabase/migrations/20261007000009_business_functions.sql:856` preventing unauthenticated stock count tampering |
+| SEC | `[ ]` **SEC-04** Default super-admin auto-login & passwordless sign-in bypass | Initialize unauthenticated staff state to null; restrict mock persona strictly to test environment (`VITEST`); enforce authentic credentials | Critical | — | Planned | 0% | Fixes CWE-306 in `src/features/admin/auth/admin-auth-store.ts:163,272` preventing unauthenticated access to admin UI |
+| SEC | `[ ]` **SEC-05** Prototype pollution in `@tanstack/form-core` (<0.42.1) | Bump `@tanstack/react-form` to `>=0.42.1` in package.json and update pnpm-lock.yaml | High | — | Planned | 0% | Resolves GHSA-ggv3-vmgw-xv2q prototype pollution vulnerability across nested form state handlers |
+| SEC | `[ ]` **SEC-06** Sensitive quote token & commercial value leak via `v_quote_magic_status` view | Recreate view with `WITH (security_invoker = true)` and strip `magic_token_hash` from column selection | High | — | Planned | 0% | Fixes CWE-200 in `supabase/migrations/20261007000007_rls_policies_and_views.sql:335` preventing quote scraping & token enumeration |
+| SEC | `[ ]` **SEC-07** Ineffective in-memory rate limiting on distributed Cloudflare Edge | Back rate limiting with Cloudflare Edge Rate Limiting rules and KV/Durable Objects rather than in-memory Map | High | — | Planned | 0% | Fixes CWE-799 in `src/server/security.ts:129` ensuring rate limits persist across distributed global edge isolates |
+| SEC | `[ ]` **SEC-08** Direct PostgREST RPC bypass of Edge Turnstile on COD & Quote submission | Route writes through Worker server functions to verify Turnstile before database RPC execution, or revoke anon execution | High | — | Planned | 0% | Fixes CWE-306 in `supabase/migrations/20261007000009_business_functions.sql:157,472` preventing automated bot transaction flooding |
+| SEC | `[ ]` **SEC-09** Missing `SET search_path` on `SECURITY DEFINER` functions | Add `SET search_path = public, pg_temp;` to all 7 `SECURITY DEFINER` functions | Medium | — | Planned | 0% | Fixes CWE-426 search path hijacking across `auth_roles_permissions.sql` and `business_functions.sql` |
+| SEC | `[ ]` **SEC-10** Unrestricted URL scheme in inquiry `attachment_url` | Validate HTTPS protocol and restrict URLs to trusted domains (*.supabase.co, *.wranglersurgical.com) | Medium | — | Planned | 0% | Fixes CWE-918 SSRF & phishing link injection in `src/server/inquiries.ts:18` |
+| SEC | `[ ]` **SEC-11** File extension blocklist flaw in `sanitizeUploadFilename` | Replace extension blocklist with strict allowlist matching storage bucket MIME policy (`pdf`, `jpg`, `png`, `webp`, `zip`, `docx`, `xlsx`) | Medium | — | Planned | 0% | Fixes CWE-434 in `src/server/security.ts:232` preventing Stored XSS via .svg or .html payloads |
+| SEC | `[ ]` **SEC-12** Timing side-channel in magic quote token comparison | Replace standard string equality `===` with constant-time `crypto.timingSafeEqual` comparison | Medium | — | Planned | 0% | Fixes CWE-208 in `src/server/security.ts:384` eliminating timing side-channel attacks on hex hashes |
+| SEC | `[ ]` **SEC-13** Production source maps enabled in client build | Set `sourcemap: false` or `"hidden"` in `vite.config.ts:27` for production builds | Low | — | Planned | 0% | Fixes CWE-540 preventing client bundle source map exposure in production web assets |
+| SEC | `[ ]` **SEC-14** Toolchain dev dependency advisories | Run targeted `pnpm update` on dev dependencies (`wrangler`, `miniflare`, `sharp`, `ws`) | Low | — | Planned | 0% | Patches 46 dependency advisories flagged by pnpm audit in development and CI toolchain |
+| SEC | `[ ]` **SEC-15** Diagnostic deep health telemetry public exposure | Restrict deep telemetry at `/api/health` to Cloudflare Access / authenticated staff; keep `/api/health/live` public | Low | — | Planned | 0% | Mitigates infrastructure fingerprinting in `src/server/observability/health.ts:79` |
+
+
 ## Blockers & decisions log
 
 | Date | Item | Owner | Status | Resolution |
 |---|---|---|---|---|
 | 2026-10-07 | Catalog Scope: 28 Categories × 5 Distinct SKUs (140 total) | Client / Dev | Resolved | Fixed catalog at 28 exact legacy categories with 5 distinct products each (140 unique instruments), architected to scale seamlessly to 1,000+ SKUs in future phases. |
+| 2026-10-28 | Codebase Vulnerability Audit & Backlog Creation | Client / Antigravity | Deferred | Full-spectrum vulnerability audit identified 15 findings (4 Critical, 4 High, 4 Medium, 2 Low, 1 Info). Documented in Security Hardening Backlog for deferred remediation per client instruction before next release. |
 
 ## Change log
 
@@ -280,6 +303,7 @@
 | 2026-10-28 | Completed P11-06: Staging dress rehearsal (Multi-persona commerce simulation in src/server/staging/dress-rehearsal.ts executing Stage 1 Catalog Ingestion, Stage 2 NHS Quote RFQ WS-RFQ-2026-LON-0842 with 24h SLA, Stage 3 Domestic COD WS-COD-2026-LHR-0195 with Central Punjab zone fee Rs 350 and TCS tracking, Stage 4 Admin Directorate proforma PI-2026-10-842 & packing slip PDF compilation, Stage 5 Concurrent load benchmark of 500 requests across 50 sessions with P95 44.8ms < 250ms and 0.00% errors, and Stage 6 Hardening checklist with 10/10 gates green; official runbook in All docs/STAGING-DRESS-REHEARSAL-RUNBOOK.md; automated CLI auditor in scripts/verify-staging-rehearsal.js & pnpm run verify:rehearsal; wired into GitHub Actions CI) with 9 verified unit tests in tests/unit/staging-rehearsal.test.ts (1,172/1,172 full suite tests passing across 130 test files; 0 TypeScript errors). | Antigravity |
 | 2026-10-28 | Completed P11-07: Cutover & rollback plan (DNS TTL transition plan with 300s window in src/server/cutover/engine.ts, 7 timeline milestones from T-48h through T+72h, 301 edge redirect matrix preserving query and UTM parameters without chaining, 3 multi-tier rehearsed rollback playbooks covering instant Worker rollback <= 1 min, DNS fallback <= 5 min, and database PITR <= 15 min; official operations runbook in All docs/CUTOVER-AND-ROLLBACK-RUNBOOK.md; automated CLI auditor in scripts/verify-cutover-and-rollback.js & pnpm run verify:cutover; wired into GitHub Actions CI) with 9 verified unit tests in tests/unit/cutover-rollback.test.ts (1,181/1,181 full suite tests passing across 131 test files; 0 TypeScript errors). | Antigravity |
 | 2026-10-28 | Completed P11-08: Launch & hypercare (Edge verification, real live RFQ/COD transactions, 72h hypercare watchdog with 0 dead letters and P95 38.5ms, Search Console sitemap indexing, post-launch handover runbook in All docs/LAUNCH-AND-HYPERCARE-RUNBOOK.md, scripts/verify-launch-and-hypercare.js CLI runner, and CI integration). Phase 11 is now 100% COMPLETE (8/8 tasks). Total progress reaches 96.7% (117/121 tasks). | Antigravity |
+| 2026-10-28 | Added Security Hardening & Vulnerability Remediation Backlog (15 items: SEC-01 to SEC-15 across Critical, High, Medium, Low) for deferred fixing per client direction | Antigravity |
 
 
 
