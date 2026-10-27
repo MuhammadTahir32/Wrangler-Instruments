@@ -1,0 +1,242 @@
+{
+  "generatedAt": "2026-10-27T19:35:05.424Z",
+  "auditTask": "P11-05",
+  "status": "PASS",
+  "rpoMinutesSla": 5,
+  "rtoMinutesSla": 15,
+  "actualDurationSeconds": 0.1,
+  "withinRtoSla": true,
+  "totalCoreTablesAudited": 21,
+  "manifestTotalRows": 1533,
+  "drillReport": {
+    "drillId": "drill-1793129705420-eunr7",
+    "executedAt": "2026-10-27T19:35:05.420Z",
+    "sourceBackupId": "bak-prod-2026-10-27",
+    "targetEnvironment": "staging",
+    "status": "PASS",
+    "rtoSlaMinutes": 15,
+    "actualDurationSeconds": 0.1,
+    "withinRtoSla": true,
+    "rpoWindowMinutes": 5,
+    "manifestChecksumVerified": true,
+    "stepResults": [
+      {
+        "step": "01_Environment_Safety_Isolation_Gate",
+        "status": "PASS",
+        "durationMs": 0,
+        "message": "Target environment quarantined as [STAGING]. Production isolation verified."
+      },
+      {
+        "step": "02_Manifest_Cryptographic_Integrity",
+        "status": "PASS",
+        "durationMs": 0,
+        "message": "SHA-256 checksum (ddf5fdc30832359b...) verified across 21 tables."
+      },
+      {
+        "step": "03_Schema_Version_Alignment",
+        "status": "PASS",
+        "durationMs": 0,
+        "message": "Database schema aligned with Migration 11 (11_tuned_query_plan_indexes)."
+      },
+      {
+        "step": "04_21_Table_Entity_Reconciliation",
+        "status": "PASS",
+        "durationMs": 0,
+        "message": "21/21 tables hydrated. 100% row count and FK constraints matched."
+      },
+      {
+        "step": "05_Staging_PII_Scrubbing_And_Safety_Neutralization",
+        "status": "PASS",
+        "durationMs": 0,
+        "message": "Sanitized 7 customer emails, masked 7 phones, neutralized 22 outbox dispatches."
+      },
+      {
+        "step": "06_Post_Restore_Smoke_Sanity_And_RLS",
+        "status": "PASS",
+        "durationMs": 0,
+        "message": "Verified 3/3 critical RPC functions (catalog_search, place_cod_order, submit_quote_rfq) and RLS active across all tables."
+      }
+    ],
+    "entityVerifications": [
+      {
+        "table": "categories",
+        "sourceRows": 28,
+        "restoredRows": 28,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "products",
+        "sourceRows": 140,
+        "restoredRows": 140,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "product_variants",
+        "sourceRows": 140,
+        "restoredRows": 140,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "product_images",
+        "sourceRows": 183,
+        "restoredRows": 183,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "product_documents",
+        "sourceRows": 14,
+        "restoredRows": 14,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "facet_types",
+        "sourceRows": 11,
+        "restoredRows": 11,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "facet_values",
+        "sourceRows": 78,
+        "restoredRows": 78,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "product_facet_values",
+        "sourceRows": 420,
+        "restoredRows": 420,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "certificates",
+        "sourceRows": 6,
+        "restoredRows": 6,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "product_certificates",
+        "sourceRows": 140,
+        "restoredRows": 140,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "delivery_zones",
+        "sourceRows": 4,
+        "restoredRows": 4,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "customers",
+        "sourceRows": 7,
+        "restoredRows": 7,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "addresses",
+        "sourceRows": 12,
+        "restoredRows": 12,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "orders",
+        "sourceRows": 15,
+        "restoredRows": 15,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "order_items",
+        "sourceRows": 38,
+        "restoredRows": 38,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "quotes",
+        "sourceRows": 18,
+        "restoredRows": 18,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "quote_items",
+        "sourceRows": 44,
+        "restoredRows": 44,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "articles",
+        "sourceRows": 8,
+        "restoredRows": 8,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "audit_log",
+        "sourceRows": 65,
+        "restoredRows": 65,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "email_outbox",
+        "sourceRows": 22,
+        "restoredRows": 22,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      },
+      {
+        "table": "inventory_levels",
+        "sourceRows": 140,
+        "restoredRows": 140,
+        "isMatched": true,
+        "foreignKeysValid": true,
+        "sequenceSynced": true
+      }
+    ],
+    "sanitizationSummary": {
+      "sanitizedEmailsCount": 7,
+      "maskedPhonesCount": 7,
+      "maskedAddressesCount": 12,
+      "clearedTokensCount": 14,
+      "neutralizedOutboxMailsCount": 22,
+      "scrubbedInternalNotesCount": 65
+    },
+    "smokeSanityPassed": true,
+    "violations": []
+  },
+  "violations": []
+}

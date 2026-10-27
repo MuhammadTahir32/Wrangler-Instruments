@@ -62,6 +62,9 @@ jobs:
       - name: Observability, Health Probes & Alerts Audit (P11-04)
         run: pnpm run verify:observability
 
+      - name: Database Backups, PITR & Staging Restore Drill Audit (P11-05)
+        run: pnpm run verify:backup
+
   build:
     name: Production Build & Security Audit
     needs: quality
