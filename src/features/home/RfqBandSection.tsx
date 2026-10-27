@@ -23,15 +23,16 @@ export function RfqBandSection(): React.JSX.Element {
       surface="petrol"
       indexNumber="09 / 09"
       className="min-h-0 lg:h-[96svh] lg:min-h-[96svh]"
+      topClassName="pt-14 sm:pt-18 lg:pt-24"
       eyebrow={
-        <Reveal variant="fade" delay={0.05} className="pt-[5px]">
+        <Reveal variant="fade" delay={0.05}>
           <Eyebrow index="09" variant="tungsten">
             DIRECT FACTORY QUOTATION & RFQ INTAKE
           </Eyebrow>
         </Reveal>
       }
       peek={
-        <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-white/80 w-full pb-1 mb-[5px]">
+        <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-white/80 w-full py-1">
           <div>Sambrial Road, Sialkot Works · M.M. Alam Road, Lahore Logistics</div>
           <div>Response SLA: 24 Hours for Complete Tender Dossiers</div>
         </div>
@@ -39,7 +40,7 @@ export function RfqBandSection(): React.JSX.Element {
     >
       <div className="max-w-4xl mx-auto text-center space-y-4 sm:space-y-5">
         <Reveal variant="up" delay={0.1}>
-          <div className="space-y-2.5 sm:space-y-3 pt-[5px]">
+          <div className="space-y-2.5 sm:space-y-3 mt-2 sm:mt-3">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-heading text-white tracking-tight">
               Equip Your Theatres Directly from the Sialkot Forge.
             </h2>

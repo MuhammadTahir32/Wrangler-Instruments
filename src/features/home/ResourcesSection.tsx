@@ -44,15 +44,16 @@ export function ResourcesSection(): React.JSX.Element {
       surface="light"
       indexNumber="08 / 09"
       className="min-h-0 lg:h-[96svh] lg:min-h-[96svh]"
+      topClassName="pt-14 sm:pt-18 lg:pt-24"
       eyebrow={
-        <Reveal variant="fade" delay={0.05} className="pt-[5px]">
+        <Reveal variant="fade" delay={0.05}>
           <Eyebrow index="08" variant="petrol">
             TECHNICAL DOSSIERS & CLINICAL GUIDES
           </Eyebrow>
         </Reveal>
       }
       peek={
-        <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)] w-full pb-1 mb-[5px]">
+        <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)] w-full py-1">
           <div>Peer-Reviewed Technical Whitepapers & Instructions for Use (IFU)</div>
           <a
             href="/resources"
@@ -64,9 +65,9 @@ export function ResourcesSection(): React.JSX.Element {
         </div>
       }
     >
-      <div className="space-y-5 lg:space-y-6">
+      <div className="space-y-4 lg:space-y-5">
         <Reveal variant="up" delay={0.1}>
-          <div className="max-w-2xl space-y-1.5 pt-[5px]">
+          <div className="max-w-2xl space-y-1.5 sm:space-y-2 mt-2 sm:mt-3">
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading text-[var(--text-primary)] tracking-tight">
               Sterilization & Metallurgy Knowledge Base.
             </h2>

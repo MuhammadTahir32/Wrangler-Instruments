@@ -43,7 +43,7 @@ export const OEM_WORKFLOW: OemWorkflowItem[] = [
  */
 function LaserEtchingSkeleton(): React.JSX.Element {
   return (
-    <div className="relative w-full h-36 sm:h-40 rounded-xl overflow-hidden bg-[var(--color-ink-950)] border border-[var(--color-petrol-500)]/30 flex flex-col justify-between p-3 select-none">
+    <div className="relative w-full h-32 sm:h-36 rounded-xl overflow-hidden bg-[var(--color-ink-950)] border border-[var(--color-petrol-500)]/30 flex flex-col justify-between p-2.5 select-none">
       <div className="flex items-center justify-between text-[10px] font-mono">
         <span className="text-[var(--color-petrol-400)] flex items-center gap-1.5 font-medium">
           <span className="w-2 h-2 rounded-full bg-[var(--color-petrol-400)] animate-pulse" />
@@ -84,7 +84,7 @@ function LaserEtchingSkeleton(): React.JSX.Element {
  */
 function CleanroomPouchSkeleton(): React.JSX.Element {
   return (
-    <div className="relative w-full h-36 sm:h-40 rounded-xl overflow-hidden bg-[var(--color-ink-950)] border border-[var(--color-tungsten-500)]/30 flex flex-col justify-between p-3 select-none">
+    <div className="relative w-full h-32 sm:h-36 rounded-xl overflow-hidden bg-[var(--color-ink-950)] border border-[var(--color-tungsten-500)]/30 flex flex-col justify-between p-2.5 select-none">
       <div className="flex items-center justify-between text-[10px] font-mono">
         <span className="text-[var(--color-tungsten-400)] flex items-center gap-1.5 font-medium">
           <span className="w-2 h-2 rounded-full bg-[var(--color-tungsten-400)]" />
@@ -128,7 +128,7 @@ function CleanroomPouchSkeleton(): React.JSX.Element {
  */
 function BarcodeSerializationSkeleton(): React.JSX.Element {
   return (
-    <div className="relative w-full h-36 sm:h-40 rounded-xl overflow-hidden bg-[var(--color-ink-950)] border border-emerald-500/35 flex flex-col justify-between p-3 select-none">
+    <div className="relative w-full h-32 sm:h-36 rounded-xl overflow-hidden bg-[var(--color-ink-950)] border border-emerald-500/35 flex flex-col justify-between p-2.5 select-none">
       <div className="flex items-center justify-between text-[10px] font-mono">
         <span className="text-emerald-400 flex items-center gap-1.5 font-medium">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -177,7 +177,7 @@ function BarcodeSerializationSkeleton(): React.JSX.Element {
  */
 function RegulatoryDossierSkeleton(): React.JSX.Element {
   return (
-    <div className="relative w-full h-36 sm:h-40 rounded-xl overflow-hidden bg-[var(--color-ink-950)] border border-cyan-500/30 flex flex-col justify-between p-3 select-none">
+    <div className="relative w-full h-32 sm:h-36 rounded-xl overflow-hidden bg-[var(--color-ink-950)] border border-cyan-500/30 flex flex-col justify-between p-2.5 select-none">
       <div className="flex items-center justify-between text-[10px] font-mono">
         <span className="text-cyan-400 flex items-center gap-1.5 font-medium">
           <span className="w-2 h-2 rounded-full bg-cyan-400" />
@@ -223,7 +223,7 @@ function RegulatoryDossierSkeleton(): React.JSX.Element {
  */
 function ExportLogisticsSkeleton(): React.JSX.Element {
   return (
-    <div className="relative w-full h-36 sm:h-40 rounded-xl overflow-hidden bg-[var(--color-ink-950)] border border-indigo-500/30 flex flex-col justify-between p-3 select-none">
+    <div className="relative w-full h-32 sm:h-36 rounded-xl overflow-hidden bg-[var(--color-ink-950)] border border-indigo-500/30 flex flex-col justify-between p-2.5 select-none">
       <div className="flex items-center justify-between text-[10px] font-mono">
         <span className="text-indigo-400 flex items-center gap-1.5 font-medium">
           <span className="w-2 h-2 rounded-full bg-indigo-400" />
@@ -272,8 +272,8 @@ export const OEM_CARDS: Card[] = [
     className:
       "bg-[var(--color-ink-900)]/95 border border-[var(--color-petrol-500)]/45 hover:border-[var(--color-petrol-400)] shadow-xl shadow-[rgba(11,98,114,0.25)] backdrop-blur-md",
     config: {
-      y: -20,
-      rotate: -14,
+      y: -10,
+      rotate: -10,
       zIndex: 2,
     },
   },
@@ -288,8 +288,8 @@ export const OEM_CARDS: Card[] = [
     className:
       "bg-[var(--color-ink-900)]/95 border border-[var(--color-tungsten-500)]/45 hover:border-[var(--color-tungsten-400)] shadow-xl shadow-[rgba(210,169,58,0.25)] backdrop-blur-md",
     config: {
-      y: 15,
-      rotate: -6,
+      y: 6,
+      rotate: -4,
       zIndex: 3,
     },
   },
@@ -304,7 +304,7 @@ export const OEM_CARDS: Card[] = [
     className:
       "bg-[var(--color-ink-900)]/95 border-2 border-emerald-500/50 hover:border-emerald-400 shadow-2xl shadow-[rgba(52,211,153,0.25)] backdrop-blur-md",
     config: {
-      y: -30,
+      y: -15,
       rotate: 0,
       zIndex: 5,
     },
@@ -320,8 +320,8 @@ export const OEM_CARDS: Card[] = [
     className:
       "bg-[var(--color-ink-900)]/95 border border-indigo-500/45 hover:border-indigo-400 shadow-xl shadow-[rgba(129,140,248,0.25)] backdrop-blur-md",
     config: {
-      y: 15,
-      rotate: 6,
+      y: 6,
+      rotate: 4,
       zIndex: 3,
     },
   },
@@ -336,8 +336,8 @@ export const OEM_CARDS: Card[] = [
     className:
       "bg-[var(--color-ink-900)]/95 border border-cyan-500/45 hover:border-cyan-400 shadow-xl shadow-[rgba(34,211,238,0.25)] backdrop-blur-md",
     config: {
-      y: -20,
-      rotate: 14,
+      y: -10,
+      rotate: 10,
       zIndex: 2,
     },
   },
@@ -352,9 +352,18 @@ export function OemSection(): React.JSX.Element {
     <SectionFrame
       id="oem"
       surface="dark"
+      indexNumber="07 / 09"
+      topClassName="pt-14 sm:pt-18 lg:pt-24"
+      eyebrow={
+        <Reveal variant="fade" delay={0.05}>
+          <Eyebrow index="07" variant="tungsten">
+            CONTRACT MANUFACTURING & OEM PROGRAM
+          </Eyebrow>
+        </Reveal>
+      }
       className="min-h-[96svh] lg:h-[96svh] relative overflow-hidden flex flex-col justify-between"
       peek={
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono text-[var(--color-steel-400)] w-full pb-1 mb-[5px]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono text-[var(--color-steel-400)] w-full py-1">
           <div>Confidentiality Assured: Bilateral NDA Pre-Executed Before Tooling Blueprints</div>
           <a
             href="/solutions/private-label"
@@ -369,16 +378,8 @@ export function OemSection(): React.JSX.Element {
       <div className="space-y-3 sm:space-y-4 lg:space-y-4 flex flex-col justify-between h-full">
         {/* Section Headline & Capabilities Overview */}
         <Reveal variant="up" delay={0.1}>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4">
-            <div className="max-w-2xl space-y-1.5 pt-[5px]">
-              <div className="flex items-center justify-between text-xs font-mono mb-1">
-                <Eyebrow index="07" variant="tungsten">
-                  CONTRACT MANUFACTURING & OEM PROGRAM
-                </Eyebrow>
-                <span className="text-[var(--color-steel-400)] opacity-80 font-mono text-xs">
-                  FRAME 07 / 09
-                </span>
-              </div>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4 mt-2 sm:mt-3">
+            <div className="max-w-2xl space-y-1.5">
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading text-white tracking-tight">
                 Private-Label & Custom Surgical Forging.
               </h2>
@@ -406,28 +407,9 @@ export function OemSection(): React.JSX.Element {
         </Reveal>
 
         {/* Interactive Interface Crafts Cards Deck */}
-        <Reveal variant="fade" delay={0.2}>
-          <div className="w-full flex items-center justify-center py-1">
-            <Cards cards={OEM_CARDS} cardSpacing={180} activeScale={1.08} />
-          </div>
-        </Reveal>
-
-        {/* Action Dock */}
-        <Reveal variant="up" delay={0.3}>
-          <div className="p-3 sm:p-3.5 rounded-sm bg-[var(--color-ink-900)]/90 border border-[var(--color-ink-800)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div className="text-xs">
-              <span className="font-semibold text-white">Have custom drawings or OEM specifications? </span>
-              <span className="text-[var(--color-steel-400)]">Our metallurgical engineers review technical drawings within 24 hours.</span>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <a
-                href="/contact?type=oem"
-                className="inline-flex items-center gap-2 py-2 px-4 rounded-sm bg-[var(--color-petrol-600)] hover:bg-[var(--color-petrol-700)] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-sm focus-visible"
-              >
-                <span>Consult with OEM Lead</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-            </div>
+        <Reveal variant="fade" delay={0.2} className="flex-1 flex items-center justify-center my-auto">
+          <div className="w-full flex items-center justify-center py-2 sm:py-3">
+            <Cards cards={OEM_CARDS} cardSpacing={205} activeScale={1.06} />
           </div>
         </Reveal>
       </div>

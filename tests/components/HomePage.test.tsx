@@ -129,7 +129,7 @@ describe("Home Page Static Build Suite (P4-03)", () => {
   });
 
   describe("<OemSection /> (Section 07)", () => {
-    it("renders OEM private label 4-step workflow and consultation action", () => {
+    it("renders OEM private label 4-step workflow deck", () => {
       render(<OemSection />);
 
       expect(
@@ -143,7 +143,6 @@ describe("Home Page Static Build Suite (P4-03)", () => {
       expect(screen.getByText("Cleanroom Pouching")).toBeInTheDocument();
       expect(screen.getByText("UDI Barcode Serialization")).toBeInTheDocument();
       expect(screen.getByText("Export Customs & Logistics")).toBeInTheDocument();
-      expect(screen.getByText(/Consult with OEM Lead/i)).toBeInTheDocument();
     });
   });
 

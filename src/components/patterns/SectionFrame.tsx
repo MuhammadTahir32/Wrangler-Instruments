@@ -10,6 +10,7 @@ export interface SectionFrameProps {
   peek?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  topClassName?: string;
 }
 
 /**
@@ -26,6 +27,7 @@ export function SectionFrame({
   peek,
   children,
   className,
+  topClassName,
 }: SectionFrameProps): React.JSX.Element {
   const surfaceStyles = {
     light: "bg-[var(--canvas)] text-[var(--text-primary)]",
@@ -46,7 +48,12 @@ export function SectionFrame({
     >
       {/* Optional Top Meta Row (Index & Eyebrow) */}
       {(indexNumber || eyebrow) && (
-        <div className="container-page pt-8 sm:pt-10 flex items-center justify-between text-xs font-mono">
+        <div
+          className={cn(
+            "container-page pt-8 sm:pt-10 flex items-center justify-between text-xs font-mono",
+            topClassName
+          )}
+        >
           {eyebrow && <div>{eyebrow}</div>}
           {indexNumber && (
             <div className="text-[var(--text-muted)] opacity-80 ml-auto">

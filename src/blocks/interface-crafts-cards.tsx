@@ -177,22 +177,42 @@ export const Cards = ({
     return active?.title === card.title;
   };
 
+  const inactiveCards = cards.filter((c) => c.title !== active?.title);
+  const slotMultipliers = [-2, -1, 1, 2];
+
   return (
     <div
       className={cn(
-        "relative flex h-full w-full items-center justify-center overflow-hidden py-3 select-none",
+        "relative flex h-full w-full items-center justify-center overflow-visible py-3 select-none",
         className
       )}
     >
       <m.div
         ref={containerRef}
         onClick={() => setActive(null)}
-        className="relative mx-auto flex h-[410px] w-full max-w-5xl items-center justify-center [--height:340px] [--width:240px] sm:[--height:360px] sm:[--width:260px] lg:[--height:390px] lg:[--width:280px]"
+        className="relative mx-auto flex h-[440px] sm:h-[460px] lg:h-[480px] w-full max-w-6xl items-center justify-center [--height:340px] [--width:245px] sm:[--height:365px] sm:[--width:260px] lg:[--height:390px] lg:[--width:280px]"
       >
         {cards.map((card, index) => {
           const offsetX = (index - middle) * spacing;
           const isActive = isCurrentActive(card);
           const anyActive = isAnyCardActive();
+
+          // Symmetrical dynamic slot positioning so NO card is covered behind the active card:
+          let targetX = offsetX;
+          let targetRotate = card.config.rotate;
+          let targetY = card.config.y;
+
+          if (isActive) {
+            targetX = 0;
+            targetRotate = 0;
+            targetY = -12;
+          } else if (anyActive) {
+            const inactiveIdx = inactiveCards.findIndex((c) => c.title === card.title);
+            const slot = slotMultipliers[inactiveIdx] ?? (inactiveIdx < 2 ? -1 : 1);
+            targetX = slot * spacing * 1.08;
+            targetRotate = slot * 5;
+            targetY = card.config.y + 14;
+          }
 
           return (
             <m.div key={card.title}>
@@ -214,19 +234,18 @@ export const Cards = ({
                   setActive((prev) => (prev?.title === card.title ? null : card));
                 }}
                 animate={{
-                  y: isActive ? 0 : anyActive ? 360 : card.config.y,
-                  x: isActive ? 0 : anyActive ? offsetX * 0.35 : offsetX,
-                  rotate: isActive
-                    ? 0
-                    : anyActive
-                    ? 0.15 * card.config.rotate
-                    : card.config.rotate,
-                  scale: isActive ? activeScale : anyActive ? 0.72 : 1,
-                  opacity: anyActive && !isActive ? 0.35 : 1,
+                  y: targetY,
+                  x: targetX,
+                  rotate: targetRotate,
+                  scale: isActive ? activeScale : anyActive ? 0.9 : 1,
+                  opacity: anyActive && !isActive ? 0.55 : 1,
+                  filter: anyActive && !isActive ? "blur(1.5px)" : "blur(0px)",
                 }}
                 whileHover={{
-                  scale: isActive ? activeScale : anyActive ? 0.72 : 1.04,
-                  y: isActive ? 0 : anyActive ? 360 : card.config.y - 8,
+                  scale: isActive ? activeScale : anyActive ? 0.96 : 1.05,
+                  y: isActive ? -12 : anyActive ? targetY - 6 : card.config.y - 12,
+                  opacity: 1,
+                  filter: "blur(0px)",
                 }}
                 transition={cardSpring}
                 style={{
@@ -235,9 +254,13 @@ export const Cards = ({
                   marginLeft: `calc(var(--width) / -2)`,
                   marginTop: `calc(var(--height) / -2)`,
                   zIndex: isActive ? 50 : card.config.zIndex,
+                  cursor: "pointer",
                 }}
                 className={cn(
-                  "absolute top-1/2 left-1/2 flex cursor-pointer flex-col items-start justify-between overflow-hidden rounded-2xl p-3 md:p-4 text-left transition-colors focus-visible outline-none",
+                  "absolute top-1/2 left-1/2 flex cursor-pointer flex-col items-start justify-between overflow-hidden rounded-2xl p-3 md:p-4 text-left transition-colors focus-visible outline-none backdrop-blur-md",
+                  isActive
+                    ? "ring-2 ring-[var(--color-petrol-400)] shadow-2xl shadow-[rgba(11,98,114,0.4)]"
+                    : "hover:ring-1 hover:ring-white/20",
                   card.className
                 )}
               >
@@ -256,7 +279,7 @@ export const Cards = ({
                           </span>
                         )}
                         {card.spec && (
-                          <span className="text-[var(--color-petrol-300)] truncate max-w-[140px] text-[9px]">
+                          <span className="text-[var(--color-petrol-300)] truncate max-w-[170px] text-[9px]">
                             {card.spec}
                           </span>
                         )}
