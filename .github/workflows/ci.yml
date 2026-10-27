@@ -71,6 +71,9 @@ jobs:
       - name: Production Cutover & Rollback Verification (P11-07)
         run: pnpm run verify:cutover
 
+      - name: Production Launch & 72-Hour Hypercare Audit (P11-08)
+        run: pnpm run verify:launch
+
   build:
     name: Production Build & Security Audit
     needs: quality

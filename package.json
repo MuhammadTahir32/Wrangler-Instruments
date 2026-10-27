@@ -31,6 +31,7 @@
     "verify:backup": "node scripts/verify-backup-and-restore.js",
     "verify:rehearsal": "node scripts/verify-staging-rehearsal.js",
     "verify:cutover": "node scripts/verify-cutover-and-rollback.js",
+    "verify:launch": "node scripts/verify-launch-and-hypercare.js",
     "migrate:db": "node scripts/apply-migrations.js",
     "generate:sitemaps": "node scripts/generate-sitemaps.js"
   },
