@@ -68,6 +68,9 @@ jobs:
       - name: Staging Dress Rehearsal & Production Hardening Audit (P11-06)
         run: pnpm run verify:rehearsal
 
+      - name: Production Cutover & Rollback Verification (P11-07)
+        run: pnpm run verify:cutover
+
   build:
     name: Production Build & Security Audit
     needs: quality
