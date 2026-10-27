@@ -65,6 +65,9 @@ jobs:
       - name: Database Backups, PITR & Staging Restore Drill Audit (P11-05)
         run: pnpm run verify:backup
 
+      - name: Staging Dress Rehearsal & Production Hardening Audit (P11-06)
+        run: pnpm run verify:rehearsal
+
   build:
     name: Production Build & Security Audit
     needs: quality

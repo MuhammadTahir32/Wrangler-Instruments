@@ -29,6 +29,7 @@
     "verify:edge": "node scripts/verify-edge-security.js",
     "verify:observability": "node scripts/verify-observability.js",
     "verify:backup": "node scripts/verify-backup-and-restore.js",
+    "verify:rehearsal": "node scripts/verify-staging-rehearsal.js",
     "migrate:db": "node scripts/apply-migrations.js",
     "generate:sitemaps": "node scripts/generate-sitemaps.js"
   },
