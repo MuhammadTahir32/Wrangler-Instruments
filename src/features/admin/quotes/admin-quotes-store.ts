@@ -557,6 +557,13 @@ export interface UseAdminQuotesStoreReturn {
     operatorName?: string
   ) => void;
   resetQuotes: () => void;
+  moveQuote: (
+    id: string,
+    targetStage: QuotePipelineStage,
+    targetIndex?: number,
+    actor?: string
+  ) => void;
+  reorderQuotes: (newQuotes: AdminQuoteDossier[]) => void;
 }
 
 export function useAdminQuotesStore(): UseAdminQuotesStoreReturn {
@@ -818,6 +825,66 @@ export function useAdminQuotesStore(): UseAdminQuotesStoreReturn {
     [quotes, persist]
   );
 
+  const moveQuote = useCallback(
+    (
+      id: string,
+      targetStage: QuotePipelineStage,
+      targetIndex?: number,
+      actor = "Export Operations"
+    ) => {
+      const now = new Date().toISOString();
+      const existing = quotes.find(
+        (q) => q.id === id || q.quoteNumber === id
+      );
+      if (!existing) return;
+
+      const stageChanged = existing.stage !== targetStage;
+      const isProforma = targetStage === "proforma_issued";
+      const proformaNumber =
+        isProforma && !existing.proformaInvoiceNumber
+          ? `PI-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`
+          : existing.proformaInvoiceNumber;
+
+      const updatedQuote: AdminQuoteDossier = {
+        ...existing,
+        stage: targetStage,
+        proformaInvoiceNumber: proformaNumber,
+        proformaIssuedAt: isProforma
+          ? existing.proformaIssuedAt || now
+          : existing.proformaIssuedAt,
+        internalNotes: stageChanged
+          ? [
+              {
+                id: `audit-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+                author: actor,
+                comment: `Stage transitioned to ${STAGE_CONFIG[targetStage]?.label || targetStage} via Drag & Drop pipeline`,
+                createdAt: now,
+              },
+              ...existing.internalNotes,
+            ]
+          : existing.internalNotes,
+        updatedAt: now,
+      };
+
+      const remaining = quotes.filter((q) => q.id !== existing.id);
+
+      if (targetIndex !== undefined && targetIndex >= 0) {
+        remaining.splice(targetIndex, 0, updatedQuote);
+        persist(remaining);
+      } else {
+        persist([...remaining, updatedQuote]);
+      }
+    },
+    [quotes, persist]
+  );
+
+  const reorderQuotes = useCallback(
+    (newQuotes: AdminQuoteDossier[]) => {
+      persist(newQuotes);
+    },
+    [persist]
+  );
+
   const resetQuotes = useCallback(() => {
     const initial = createInitialAdminQuotes();
     persist(initial);
@@ -834,5 +901,7 @@ export function useAdminQuotesStore(): UseAdminQuotesStoreReturn {
     generateProformaInvoice,
     markQuoteConverted,
     resetQuotes,
+    moveQuote,
+    reorderQuotes,
   };
 }

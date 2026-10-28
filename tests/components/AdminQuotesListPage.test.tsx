@@ -176,4 +176,16 @@ describe("Admin Quotes List Page Suite (P6-07)", () => {
     expect(screen.getByText("WR-RFQ-2026-893")).toBeInTheDocument();
     expect(screen.getByText("WR-RFQ-2026-894")).toBeInTheDocument();
   });
+
+  it("renders full card as draggable with dnd-kit attributes across the entire card container", () => {
+    renderWithProviders(<AdminQuotesListPage />);
+
+    const card = screen.getByTestId("kanban-card-rfq-2026-891");
+    expect(card).toBeInTheDocument();
+    expect(card).toHaveClass("cursor-grab");
+
+    // The whole card surface is draggable via dnd-kit sortable attributes
+    expect(card).toHaveAttribute("tabindex", "0");
+    expect(card).toHaveAttribute("aria-roledescription", "sortable");
+  });
 });

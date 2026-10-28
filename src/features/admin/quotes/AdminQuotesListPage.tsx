@@ -22,7 +22,27 @@ import {
   AlertCircle,
   X,
   ArrowRight,
+  GripVertical,
 } from "lucide-react";
+import {
+  DndContext,
+  DragOverlay,
+  closestCorners,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragStartEvent,
+  DragEndEvent,
+  useDroppable,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   AdminQuoteDossier,
   QuotePipelineStage,
@@ -36,11 +56,15 @@ import { downloadCsv, CsvColumn } from "../table/csv-export";
 import { useOptionalAdminToast } from "../feedback/AdminToastContext";
 
 export function AdminQuotesListPage(): React.JSX.Element {
-  const { quotes, transitionQuoteStage, resetQuotes } = useAdminQuotesStore();
+  const { quotes, transitionQuoteStage, moveQuote, resetQuotes } =
+    useAdminQuotesStore();
   const toast = useOptionalAdminToast();
 
   // View mode toggle
   const [viewMode, setViewMode] = useState<"kanban" | "table">("kanban");
+
+  // DND Kit active dragged card state
+  const [activeQuote, setActiveQuote] = useState<AdminQuoteDossier | null>(null);
 
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState("");
@@ -145,6 +169,76 @@ export function AdminQuotesListPage(): React.JSX.Element {
     if (next) {
       transitionQuoteStage(quoteId, next);
       toast?.showSuccessToast(`Advanced to ${STAGE_CONFIG[next].label}`);
+    }
+  };
+
+  // DND Kit Sensors & Handlers
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragStart = (event: DragStartEvent) => {
+    const activeId = String(event.active.id);
+    const found = quotes.find((q) => q.id === activeId);
+    if (found) {
+      setActiveQuote(found);
+    }
+  };
+
+  const handleDragCancel = () => {
+    setActiveQuote(null);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveQuote(null);
+
+    if (!over) return;
+
+    const activeQuoteId = String(active.id);
+    const quoteToMove = quotes.find((q) => q.id === activeQuoteId);
+    if (!quoteToMove) return;
+
+    let targetStage: QuotePipelineStage | null = null;
+    let targetIndex: number | undefined = undefined;
+
+    const overData = over.data.current;
+
+    if (
+      overData?.type === "column" ||
+      kanbanStages.includes(over.id as QuotePipelineStage)
+    ) {
+      targetStage = (overData?.stage || over.id) as QuotePipelineStage;
+    } else if (overData?.type === "card") {
+      targetStage = overData.stage as QuotePipelineStage;
+      const overQuoteId = String(over.id);
+      const overQuoteIndex = quotes.findIndex((q) => q.id === overQuoteId);
+      if (overQuoteIndex >= 0) {
+        targetIndex = overQuoteIndex;
+      }
+    } else {
+      const overQuote = quotes.find((q) => q.id === String(over.id));
+      if (overQuote) {
+        targetStage = overQuote.stage;
+      }
+    }
+
+    if (!targetStage) return;
+
+    if (quoteToMove.stage !== targetStage || targetIndex !== undefined) {
+      moveQuote(quoteToMove.id, targetStage, targetIndex);
+      if (quoteToMove.stage !== targetStage) {
+        toast?.showSuccessToast(
+          `Moved ${quoteToMove.quoteNumber} to ${STAGE_CONFIG[targetStage]?.label || targetStage}`
+        );
+      }
     }
   };
 
@@ -424,132 +518,44 @@ export function AdminQuotesListPage(): React.JSX.Element {
 
       {/* Main Workspace: Kanban Board vs Table */}
       {viewMode === "kanban" ? (
-        /* Kanban Pipeline View */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-start">
-          {kanbanStages.map((stageKey) => {
-            const stageConf = STAGE_CONFIG[stageKey];
-            const columnQuotes = filteredQuotes.filter(
-              (q) => q.stage === stageKey
-            );
+        /* Kanban Pipeline View with @dnd-kit Drag and Drop */
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-start">
+            {kanbanStages.map((stageKey) => {
+              const stageConf = STAGE_CONFIG[stageKey];
+              const columnQuotes = filteredQuotes.filter(
+                (q) => q.stage === stageKey
+              );
 
-            return (
-              <div
-                key={stageKey}
-                className="bg-steel-100/70 rounded-lg p-3 border border-steel-200 space-y-3 min-h-[450px]"
-              >
-                {/* Column Header */}
-                <div className="flex items-center justify-between pb-2 border-b border-steel-300">
-                  <h2 className="text-xs font-bold text-ink-950 truncate">
-                    {stageConf.columnTitle}
-                  </h2>
-                  <span className="text-[10px] font-mono font-bold bg-white px-1.5 py-0.5 rounded text-petrol-800 border border-steel-200">
-                    {columnQuotes.length}
-                  </span>
-                </div>
+              return (
+                <KanbanColumn
+                  key={stageKey}
+                  stageKey={stageKey}
+                  stageConf={stageConf}
+                  columnQuotes={columnQuotes}
+                  onPreviewProforma={setProformaQuote}
+                  onAdvanceStage={handleAdvanceStage}
+                  isDraggingActive={Boolean(activeQuote)}
+                />
+              );
+            })}
+          </div>
 
-                {/* Cards Container */}
-                <div className="space-y-3">
-                  {columnQuotes.length === 0 ? (
-                    <div className="p-4 text-center text-steel-400 text-xs italic bg-white/40 rounded border border-dashed border-steel-300">
-                      No dossiers in this stage
-                    </div>
-                  ) : (
-                    columnQuotes.map((q) => {
-                      const sla = computeSlaRemaining(
-                        q.submittedAt,
-                        q.slaTargetHours
-                      );
-                      const totalUnits = q.items.reduce(
-                        (sum, it) => sum + it.quantity,
-                        0
-                      );
-
-                      return (
-                        <div
-                          key={q.id}
-                          className="p-3 bg-white border border-steel-200 rounded-lg shadow-xs hover:shadow-md hover:border-petrol-400 hover:-translate-y-0.5 transition-all duration-200 space-y-2.5"
-                        >
-                          <div className="flex items-start justify-between gap-1">
-                            <Link
-                              to="/admin/quotes"
-                              search={{ id: q.id }}
-                              className="font-mono text-xs font-bold text-petrol-800 hover:underline"
-                            >
-                              {q.quoteNumber}
-                            </Link>
-                            <span
-                              className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${sla.badgeClass}`}
-                            >
-                              {sla.statusText}
-                            </span>
-                          </div>
-
-                          <div>
-                            <p className="font-semibold text-xs text-ink-950 truncate">
-                              {q.buyer.organizationName}
-                            </p>
-                            <div className="text-[10px] text-steel-500 flex items-center gap-1 mt-0.5">
-                              <Globe2 className="w-3 h-3 text-steel-400 shrink-0" />
-                              <span className="truncate">
-                                {q.buyer.country} ({q.buyer.countryCode})
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="pt-2 border-t border-steel-100 flex items-center justify-between text-xs">
-                            <span className="font-mono text-[11px] text-steel-600">
-                              {totalUnits} Units
-                            </span>
-                            <span className="font-mono font-bold text-ink-950">
-                              {formatQuotePrice(
-                                q.totalQuotedValue,
-                                q.commercialTerms.currency
-                              )}
-                            </span>
-                          </div>
-
-                          {/* Quick Actions Footer */}
-                          <div className="pt-2 border-t border-steel-100 flex items-center justify-between text-[11px]">
-                            <button
-                              type="button"
-                              onClick={() => setProformaQuote(q)}
-                              title="Preview Proforma"
-                              className="text-steel-500 hover:text-petrol-800 p-1"
-                            >
-                              <Printer className="w-3.5 h-3.5" />
-                            </button>
-
-                            <div className="flex items-center gap-1">
-                              <Link
-                                to="/admin/quotes"
-                                search={{ id: q.id }}
-                                className="px-2 py-0.5 bg-steel-100 hover:bg-steel-200 text-ink-950 rounded font-medium"
-                              >
-                                Edit
-                              </Link>
-                              {stageKey !== "completed_exported" && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleAdvanceStage(q.id, stageKey)
-                                  }
-                                  title="Advance Stage"
-                                  className="p-1 text-petrol-700 hover:text-petrol-900 rounded hover:bg-petrol-50"
-                                >
-                                  <ArrowRight className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+          <DragOverlay
+            dropAnimation={{
+              duration: 200,
+              easing: "cubic-bezier(0.18, 0.67, 0.6, 1.22)",
+            }}
+          >
+            {activeQuote ? <KanbanCardOverlay quote={activeQuote} /> : null}
+          </DragOverlay>
+        </DndContext>
       ) : (
         /* 40px Compact Density Table View */
         <div className="bg-white border border-steel-200 rounded-lg shadow-sm overflow-hidden">
@@ -705,6 +711,299 @@ export function AdminQuotesListPage(): React.JSX.Element {
         isOpen={Boolean(proformaQuote)}
         onClose={() => setProformaQuote(null)}
       />
+    </div>
+  );
+}
+
+interface SortableKanbanCardProps {
+  quote: AdminQuoteDossier;
+  stageKey: QuotePipelineStage;
+  onPreviewProforma: (quote: AdminQuoteDossier) => void;
+  onAdvanceStage: (quoteId: string, currentStage: QuotePipelineStage) => void;
+}
+
+function SortableKanbanCard({
+  quote,
+  stageKey,
+  onPreviewProforma,
+  onAdvanceStage,
+}: SortableKanbanCardProps): React.JSX.Element {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: quote.id,
+    data: {
+      type: "card",
+      quote,
+      stage: stageKey,
+    },
+  });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Translate.toString(transform),
+    transition,
+  };
+
+  const sla = computeSlaRemaining(quote.submittedAt, quote.slaTargetHours);
+  const totalUnits = quote.items.reduce((sum, it) => sum + it.quantity, 0);
+
+  if (isDragging) {
+    return (
+      <div
+        ref={setNodeRef}
+        style={style}
+        className="p-3 bg-petrol-50/50 border-2 border-dashed border-petrol-400 rounded-lg min-h-[140px] opacity-40"
+        aria-hidden="true"
+      />
+    );
+  }
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      data-testid={`kanban-card-${quote.id}`}
+      className="p-3 bg-white border border-steel-200 rounded-lg shadow-xs hover:shadow-md hover:border-petrol-400 transition-all duration-200 space-y-2.5 group relative cursor-grab active:cursor-grabbing touch-none select-none"
+    >
+      <div className="flex items-start justify-between gap-1">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span
+            className="text-steel-400 group-hover:text-petrol-700 p-0.5 rounded transition-colors shrink-0"
+            aria-hidden="true"
+          >
+            <GripVertical className="w-3.5 h-3.5" />
+          </span>
+          <Link
+            to="/admin/quotes"
+            search={{ id: quote.id }}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="font-mono text-xs font-bold text-petrol-800 hover:underline truncate cursor-pointer"
+          >
+            {quote.quoteNumber}
+          </Link>
+        </div>
+        <span
+          className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ${sla.badgeClass}`}
+        >
+          {sla.statusText}
+        </span>
+      </div>
+
+      <div>
+        <p className="font-semibold text-xs text-ink-950 truncate">
+          {quote.buyer.organizationName}
+        </p>
+        <div className="text-[10px] text-steel-500 flex items-center gap-1 mt-0.5">
+          <Globe2 className="w-3 h-3 text-steel-400 shrink-0" />
+          <span className="truncate">
+            {quote.buyer.country} ({quote.buyer.countryCode})
+          </span>
+        </div>
+      </div>
+
+      <div className="pt-2 border-t border-steel-100 flex items-center justify-between text-xs">
+        <span className="font-mono text-[11px] text-steel-600">
+          {totalUnits} Units
+        </span>
+        <span className="font-mono font-bold text-ink-950">
+          {formatQuotePrice(
+            quote.totalQuotedValue,
+            quote.commercialTerms.currency
+          )}
+        </span>
+      </div>
+
+      {/* Quick Actions Footer */}
+      <div className="pt-2 border-t border-steel-100 flex items-center justify-between text-[11px]">
+        <button
+          type="button"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => onPreviewProforma(quote)}
+          title="Preview Proforma"
+          className="text-steel-500 hover:text-petrol-800 p-1 rounded hover:bg-steel-100 transition-colors cursor-pointer"
+        >
+          <Printer className="w-3.5 h-3.5" />
+        </button>
+
+        <div className="flex items-center gap-1">
+          <Link
+            to="/admin/quotes"
+            search={{ id: quote.id }}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="px-2 py-0.5 bg-steel-100 hover:bg-steel-200 text-ink-950 rounded font-medium text-xs transition-colors cursor-pointer"
+          >
+            Edit
+          </Link>
+          {stageKey !== "completed_exported" && (
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => onAdvanceStage(quote.id, stageKey)}
+              title="Advance Stage"
+              className="p-1 text-petrol-700 hover:text-petrol-900 rounded hover:bg-petrol-50 transition-colors cursor-pointer"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface KanbanColumnProps {
+  stageKey: QuotePipelineStage;
+  stageConf: (typeof STAGE_CONFIG)[QuotePipelineStage];
+  columnQuotes: AdminQuoteDossier[];
+  onPreviewProforma: (quote: AdminQuoteDossier) => void;
+  onAdvanceStage: (quoteId: string, currentStage: QuotePipelineStage) => void;
+  isDraggingActive: boolean;
+}
+
+function KanbanColumn({
+  stageKey,
+  stageConf,
+  columnQuotes,
+  onPreviewProforma,
+  onAdvanceStage,
+  isDraggingActive,
+}: KanbanColumnProps): React.JSX.Element {
+  const { setNodeRef, isOver } = useDroppable({
+    id: stageKey,
+    data: {
+      type: "column",
+      stage: stageKey,
+    },
+  });
+
+  const columnValue = useMemo(() => {
+    return columnQuotes.reduce((acc, q) => acc + q.totalQuotedValue, 0);
+  }, [columnQuotes]);
+
+  return (
+    <div
+      ref={setNodeRef}
+      data-testid={`kanban-column-${stageKey}`}
+      className={`rounded-lg p-3 border transition-all duration-200 flex flex-col min-h-[480px] ${
+        isOver
+          ? "bg-petrol-50/90 border-petrol-500 ring-2 ring-petrol-400/40 shadow-md"
+          : isDraggingActive
+          ? "bg-steel-100/90 border-steel-300 border-dashed"
+          : "bg-steel-100/70 border-steel-200"
+      }`}
+    >
+      {/* Column Header */}
+      <div className="flex items-center justify-between pb-2 border-b border-steel-300">
+        <div className="min-w-0 pr-2">
+          <h2 className="text-xs font-bold text-ink-950 truncate">
+            {stageConf.columnTitle}
+          </h2>
+          <div className="text-[10px] font-mono text-steel-500 mt-0.5 truncate">
+            {formatQuotePrice(columnValue, "USD")}
+          </div>
+        </div>
+        <span
+          className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border transition-colors shrink-0 ${
+            isOver
+              ? "bg-petrol-700 text-white border-petrol-800"
+              : "bg-white text-petrol-800 border-steel-200"
+          }`}
+        >
+          {columnQuotes.length}
+        </span>
+      </div>
+
+      {/* Cards Sortable Container */}
+      <SortableContext
+        id={stageKey}
+        items={columnQuotes.map((q) => q.id)}
+        strategy={verticalListSortingStrategy}
+      >
+        <div className="space-y-3 mt-3 flex-1 flex flex-col">
+          {columnQuotes.length === 0 ? (
+            <div
+              className={`p-5 text-center text-xs italic rounded border border-dashed flex-1 flex flex-col items-center justify-center transition-colors min-h-[140px] ${
+                isOver
+                  ? "bg-petrol-100/60 border-petrol-400 text-petrol-800 font-semibold"
+                  : "bg-white/40 border-steel-300 text-steel-400"
+              }`}
+            >
+              <span>{isOver ? "Drop dossier here" : "No dossiers in this stage"}</span>
+              <span className="text-[10px] text-steel-400 not-italic mt-1 font-mono">
+                Drag cards to transition
+              </span>
+            </div>
+          ) : (
+            columnQuotes.map((q) => (
+              <SortableKanbanCard
+                key={q.id}
+                quote={q}
+                stageKey={stageKey}
+                onPreviewProforma={onPreviewProforma}
+                onAdvanceStage={onAdvanceStage}
+              />
+            ))
+          )}
+        </div>
+      </SortableContext>
+    </div>
+  );
+}
+
+function KanbanCardOverlay({
+  quote,
+}: {
+  quote: AdminQuoteDossier;
+}): React.JSX.Element {
+  const sla = computeSlaRemaining(quote.submittedAt, quote.slaTargetHours);
+  const totalUnits = quote.items.reduce((sum, it) => sum + it.quantity, 0);
+
+  return (
+    <div className="p-3 bg-white border-2 border-petrol-500 rounded-lg shadow-2xl rotate-2 scale-105 space-y-2.5 cursor-grabbing pointer-events-none w-64 ring-4 ring-petrol-500/20">
+      <div className="flex items-start justify-between gap-1.5">
+        <div className="flex items-center gap-1.5">
+          <GripVertical className="w-3.5 h-3.5 text-petrol-700" />
+          <span className="font-mono text-xs font-bold text-petrol-800">
+            {quote.quoteNumber}
+          </span>
+        </div>
+        <span
+          className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${sla.badgeClass}`}
+        >
+          {sla.statusText}
+        </span>
+      </div>
+
+      <div>
+        <p className="font-semibold text-xs text-ink-950 truncate">
+          {quote.buyer.organizationName}
+        </p>
+        <div className="text-[10px] text-steel-500 flex items-center gap-1 mt-0.5">
+          <Globe2 className="w-3 h-3 text-steel-400 shrink-0" />
+          <span className="truncate">
+            {quote.buyer.country} ({quote.buyer.countryCode})
+          </span>
+        </div>
+      </div>
+
+      <div className="pt-2 border-t border-steel-100 flex items-center justify-between text-xs">
+        <span className="font-mono text-[11px] text-steel-600">
+          {totalUnits} Units
+        </span>
+        <span className="font-mono font-bold text-ink-950">
+          {formatQuotePrice(
+            quote.totalQuotedValue,
+            quote.commercialTerms.currency
+          )}
+        </span>
+      </div>
     </div>
   );
 }
