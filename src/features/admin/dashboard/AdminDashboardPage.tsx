@@ -122,10 +122,7 @@ export const AdminDashboardPage: React.FC = () => {
               </span>
 
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
+                <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
                 <span>PKT (UTC+5) SYNC</span>
               </span>
             </div>
@@ -212,17 +209,27 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {/* 3. Operational Throughput & Global Distribution (2-column layout) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <m.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
+      >
         <div className="lg:col-span-2">
           <TrendChartWidget trendPoints={trendPoints} dateRange={dateRange} />
         </div>
         <div className="lg:col-span-1">
           <DestinationHubsWidget hubs={destinationHubs} />
         </div>
-      </div>
+      </m.div>
 
       {/* 4. Demand Ranking, Alert Desk & Activity Stream (3-column layout) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <m.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
+      >
         <div className="lg:col-span-1">
           <MostRequestedLeaderboard instruments={topInstruments} />
         </div>
@@ -235,10 +242,15 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="lg:col-span-1">
           <RecentActivityFeed activities={activityItems} />
         </div>
-      </div>
+      </m.div>
 
       {/* 5. Fast Operational Navigation Grid */}
-      <div className="space-y-3">
+      <m.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        className="space-y-3"
+      >
         <div className="flex items-center justify-between">
           <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--color-steel-700)]">
             Core Operational Modules & Fast Jumps
@@ -281,7 +293,7 @@ export const AdminDashboardPage: React.FC = () => {
             );
           })}
         </div>
-      </div>
+      </m.div>
 
       {/* 6. Keyboard Productivity Helper */}
       <div className="p-4 rounded-lg bg-[var(--color-petrol-900)] text-white border border-[var(--color-petrol-800)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

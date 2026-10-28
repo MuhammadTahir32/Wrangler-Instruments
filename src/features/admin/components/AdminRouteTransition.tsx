@@ -40,7 +40,7 @@ export function AdminRouteTransition({
   const shouldAnimate = canAnimate && !prefersReducedMotion;
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="wait">
       <m.div
         key={currentPathname}
         initial={

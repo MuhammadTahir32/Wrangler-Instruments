@@ -94,25 +94,14 @@ export const SparklineKpiCard: React.FC<SparklineKpiCardProps> = ({ kpi }) => {
               animate={{ pathLength: 1 }}
               transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
             />
-            {/* Last active data dot with pulsing radar beacon */}
+            {/* Last active data dot */}
             {lastPoint && (
-              <g>
-                <circle
-                  cx={lastPoint.x}
-                  cy={lastPoint.y}
-                  r="5"
-                  className="fill-[var(--color-petrol-400)] opacity-40 animate-ping"
-                />
-                <m.circle
-                  cx={lastPoint.x}
-                  cy={lastPoint.y}
-                  r="3"
-                  className="fill-[var(--color-petrol-700)] stroke-white stroke-2"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.55, duration: 0.2 }}
-                />
-              </g>
+              <circle
+                cx={lastPoint.x}
+                cy={lastPoint.y}
+                r="3.5"
+                className="fill-[var(--color-petrol-700)] stroke-white stroke-[1.5]"
+              />
             )}
           </svg>
         </div>

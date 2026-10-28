@@ -194,14 +194,12 @@ export const TrendChartWidget: React.FC<TrendChartWidgetProps> = ({
               <g key={`bar-${item.date}`}>
                 <m.rect
                   x={item.centerX - barWidth / 2}
-                  y={item.rfqY}
                   width={barWidth}
-                  height={item.rfqHeight}
                   rx="2"
-                  initial={{ scaleY: 0, originY: 1 }}
-                  animate={{ scaleY: 1 }}
+                  initial={{ y: paddingTop + chartHeight, height: 0 }}
+                  animate={{ y: item.rfqY, height: item.rfqHeight }}
                   transition={{ duration: 0.45, delay: idx * 0.02, ease: [0.16, 1, 0.3, 1] }}
-                  className={`transition-all duration-200 ${
+                  className={`transition-colors duration-200 ${
                     isHovered
                       ? "fill-[var(--color-petrol-700)] filter drop-shadow(0 2px 5px rgba(10, 80, 95, 0.3))"
                       : "fill-[var(--color-petrol-500)] opacity-85 hover:opacity-100"
@@ -244,7 +242,7 @@ export const TrendChartWidget: React.FC<TrendChartWidgetProps> = ({
             transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           />
 
-          {/* Data points on gold line with radar beacon on hover */}
+          {/* Data points on gold line */}
           {chartPoints.map((item, idx) => {
             const isHovered = hoveredIndex === idx;
             return (
@@ -253,17 +251,17 @@ export const TrendChartWidget: React.FC<TrendChartWidgetProps> = ({
                   <circle
                     cx={item.centerX}
                     cy={item.orderY}
-                    r="8"
-                    className="fill-amber-400 opacity-40 animate-ping"
+                    r="7"
+                    className="fill-amber-400/25 stroke-amber-400/50 stroke-1 pointer-events-none"
                   />
                 )}
                 <m.circle
                   cx={item.centerX}
                   cy={item.orderY}
-                  r={isHovered ? 5.5 : 3.5}
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.25 + idx * 0.02, duration: 0.2 }}
+                  r={isHovered ? 5 : 3.5}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.3 + idx * 0.02, duration: 0.25 }}
                   className={`transition-all duration-150 ${
                     isHovered
                       ? "fill-[var(--color-tungsten-600)] stroke-white stroke-2 shadow-sm"
