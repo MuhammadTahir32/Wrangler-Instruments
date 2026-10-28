@@ -7,6 +7,7 @@
 
 import React, { useState, useMemo, useId } from "react";
 import { Info } from "lucide-react";
+import { m, AnimatePresence } from "motion/react";
 import type { TrendDataPoint, DashboardDateRange } from "./admin-dashboard-store";
 
 interface TrendChartWidgetProps {
@@ -111,7 +112,7 @@ export const TrendChartWidget: React.FC<TrendChartWidgetProps> = ({
   return (
     <div
       data-testid="trend-chart-widget"
-      className="bg-white border border-[#E9EDEE] rounded-lg p-5 shadow-xs flex flex-col justify-between"
+      className="bg-white border border-[#E9EDEE] rounded-lg p-5 shadow-xs hover:border-[var(--color-petrol-400)] hover:shadow-md transition-all duration-200 flex flex-col justify-between group"
     >
       {/* Header & Legend */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--color-steel-100)]">
@@ -186,20 +187,23 @@ export const TrendChartWidget: React.FC<TrendChartWidgetProps> = ({
             );
           })}
 
-          {/* Petrol Bars (RFQ Inquiries) */}
+          {/* Petrol Bars (RFQ Inquiries) with Staggered Entrance */}
           {chartPoints.map((item, idx) => {
             const isHovered = hoveredIndex === idx;
             return (
               <g key={`bar-${item.date}`}>
-                <rect
+                <m.rect
                   x={item.centerX - barWidth / 2}
                   y={item.rfqY}
                   width={barWidth}
                   height={item.rfqHeight}
                   rx="2"
-                  className={`transition-colors ${
+                  initial={{ scaleY: 0, originY: 1 }}
+                  animate={{ scaleY: 1 }}
+                  transition={{ duration: 0.45, delay: idx * 0.02, ease: [0.16, 1, 0.3, 1] }}
+                  className={`transition-all duration-200 ${
                     isHovered
-                      ? "fill-[var(--color-petrol-700)]"
+                      ? "fill-[var(--color-petrol-700)] filter drop-shadow(0 2px 5px rgba(10, 80, 95, 0.3))"
                       : "fill-[var(--color-petrol-500)] opacity-85 hover:opacity-100"
                   }`}
                 />
@@ -218,32 +222,55 @@ export const TrendChartWidget: React.FC<TrendChartWidgetProps> = ({
             );
           })}
 
-          {/* Gold Area & Line (COD Orders) */}
-          <path d={areaPathD} fill={`url(#${goldGradientId})`} />
-          <path
+          {/* Gold Area & Line (COD Orders) with Smooth Path Animation */}
+          <m.path
+            key={`area-${dateRange}`}
+            d={areaPathD}
+            fill={`url(#${goldGradientId})`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.15 }}
+          />
+          <m.path
+            key={`line-${dateRange}`}
             d={linePathD}
             fill="none"
             stroke="var(--color-tungsten-500)"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
+            initial={{ pathLength: 0, opacity: 0 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           />
 
-          {/* Data points on gold line */}
+          {/* Data points on gold line with radar beacon on hover */}
           {chartPoints.map((item, idx) => {
             const isHovered = hoveredIndex === idx;
             return (
-              <circle
-                key={`dot-${item.date}`}
-                cx={item.centerX}
-                cy={item.orderY}
-                r={isHovered ? 5 : 3}
-                className={`transition-transform ${
-                  isHovered
-                    ? "fill-[var(--color-tungsten-600)] stroke-white stroke-2"
-                    : "fill-[var(--color-tungsten-500)] stroke-white stroke-1"
-                }`}
-              />
+              <g key={`dot-${item.date}`}>
+                {isHovered && (
+                  <circle
+                    cx={item.centerX}
+                    cy={item.orderY}
+                    r="8"
+                    className="fill-amber-400 opacity-40 animate-ping"
+                  />
+                )}
+                <m.circle
+                  cx={item.centerX}
+                  cy={item.orderY}
+                  r={isHovered ? 5.5 : 3.5}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.25 + idx * 0.02, duration: 0.2 }}
+                  className={`transition-all duration-150 ${
+                    isHovered
+                      ? "fill-[var(--color-tungsten-600)] stroke-white stroke-2 shadow-sm"
+                      : "fill-[var(--color-tungsten-500)] stroke-white stroke-1"
+                  }`}
+                />
+              </g>
             );
           })}
 
@@ -268,54 +295,64 @@ export const TrendChartWidget: React.FC<TrendChartWidgetProps> = ({
 
           {/* Active Crosshair Guide when hovering */}
           {activePoint && (
-            <line
+            <m.line
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               x1={activePoint.centerX}
               y1={paddingTop}
               x2={activePoint.centerX}
               y2={paddingTop + chartHeight}
               stroke="var(--color-petrol-700)"
-              strokeWidth="1"
-              strokeDasharray="2 2"
+              strokeWidth="1.5"
+              strokeDasharray="3 3"
             />
           )}
         </svg>
 
-        {/* Floating Tooltip Card */}
-        {activePoint && (
-          <div
-            data-testid="trend-tooltip"
-            className="absolute z-20 top-2 transform -translate-x-1/2 pointer-events-none bg-[var(--color-ink-950)] text-white p-2.5 rounded-sm shadow-xl text-xs font-mono border border-[var(--color-steel-700)] min-w-[170px]"
-            style={{
-              left: `${(activePoint.centerX / svgWidth) * 100}%`,
-            }}
-          >
-            <div className="font-semibold text-[var(--color-tungsten-300)] border-b border-[var(--color-steel-800)] pb-1 mb-1.5">
-              {activePoint.date} ({activePoint.shortLabel})
-            </div>
-            <div className="space-y-1 text-[11px]">
-              <div className="flex items-center justify-between gap-3 text-[var(--color-steel-200)]">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[var(--color-petrol-400)] inline-block" />
-                  <span>RFQ Inquiries:</span>
-                </span>
-                <span className="font-bold text-white tabular-nums">{activePoint.rfqs}</span>
+        {/* Floating Tooltip Card with Glassmorphic Entrance */}
+        <AnimatePresence>
+          {activePoint && (
+            <m.div
+              key="trend-tooltip"
+              data-testid="trend-tooltip"
+              initial={{ opacity: 0, y: 6, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 4, scale: 0.95 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className="absolute z-20 top-2 transform -translate-x-1/2 pointer-events-none bg-[var(--color-ink-950)]/95 backdrop-blur-md text-white p-2.5 rounded-md shadow-2xl text-xs font-mono border border-[var(--color-petrol-600)] min-w-[175px] transition-all duration-150"
+              style={{
+                left: `${(activePoint.centerX / svgWidth) * 100}%`,
+              }}
+            >
+              <div className="font-semibold text-[var(--color-tungsten-300)] border-b border-[var(--color-steel-800)] pb-1 mb-1.5 flex items-center justify-between">
+                <span>{activePoint.date}</span>
+                <span className="text-[10px] text-[var(--color-steel-400)]">({activePoint.shortLabel})</span>
               </div>
-              <div className="flex items-center justify-between gap-3 text-[var(--color-steel-200)]">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[var(--color-tungsten-400)] inline-block" />
-                  <span>COD Domestic:</span>
-                </span>
-                <span className="font-bold text-white tabular-nums">{activePoint.orders}</span>
+              <div className="space-y-1 text-[11px]">
+                <div className="flex items-center justify-between gap-3 text-[var(--color-steel-200)]">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[var(--color-petrol-400)] inline-block shadow-xs" />
+                    <span>RFQ Inquiries:</span>
+                  </span>
+                  <span className="font-bold text-white tabular-nums">{activePoint.rfqs}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-[var(--color-steel-200)]">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[var(--color-tungsten-400)] inline-block shadow-xs" />
+                    <span>COD Domestic:</span>
+                  </span>
+                  <span className="font-bold text-white tabular-nums">{activePoint.orders}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-[var(--color-steel-300)] pt-1 border-t border-[var(--color-steel-800)]">
+                  <span>COD Value:</span>
+                  <span className="text-[var(--color-petrol-300)] font-bold tabular-nums">
+                    PKR {activePoint.revenuePkr.toLocaleString()}
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center justify-between gap-3 text-[var(--color-steel-300)] pt-1 border-t border-[var(--color-steel-800)]">
-                <span>COD Value:</span>
-                <span className="text-[var(--color-petrol-300)] font-semibold tabular-nums">
-                  PKR {activePoint.revenuePkr.toLocaleString()}
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
+            </m.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Summary Footer bar */}

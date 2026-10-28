@@ -7,6 +7,7 @@
 
 import React from "react";
 import { Link } from "@tanstack/react-router";
+import { m } from "motion/react";
 import {
   Calendar,
   Sparkles,
@@ -196,10 +197,17 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Sparkline KPI Cards Row (4 cards in responsive grid) */}
+      {/* 2. Sparkline KPI Cards Row (4 cards in responsive grid with staggered entrance) */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-        {kpis.map((kpi) => (
-          <SparklineKpiCard key={kpi.id} kpi={kpi} />
+        {kpis.map((kpi, idx) => (
+          <m.div
+            key={kpi.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <SparklineKpiCard kpi={kpi} />
+          </m.div>
         ))}
       </div>
 

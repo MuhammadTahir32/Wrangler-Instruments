@@ -7,6 +7,7 @@
 
 import React, { useId } from "react";
 import { TrendingUp, TrendingDown } from "lucide-react";
+import { m } from "motion/react";
 import type { DashboardKpi } from "./admin-dashboard-store";
 
 interface SparklineKpiCardProps {
@@ -75,23 +76,43 @@ export const SparklineKpiCard: React.FC<SparklineKpiCardProps> = ({ kpi }) => {
                 <stop offset="100%" stopColor="var(--color-petrol-500)" stopOpacity="0.0" />
               </linearGradient>
             </defs>
-            <path d={areaD} fill={`url(#${gradientId})`} />
-            <path
+            <m.path
+              d={areaD}
+              fill={`url(#${gradientId})`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.15 }}
+            />
+            <m.path
               d={pathD}
               fill="none"
               stroke="var(--color-petrol-600)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
             />
-            {/* Last active data dot */}
+            {/* Last active data dot with pulsing radar beacon */}
             {lastPoint && (
-              <circle
-                cx={lastPoint.x}
-                cy={lastPoint.y}
-                r="3"
-                className="fill-[var(--color-petrol-700)] stroke-white stroke-2"
-              />
+              <g>
+                <circle
+                  cx={lastPoint.x}
+                  cy={lastPoint.y}
+                  r="5"
+                  className="fill-[var(--color-petrol-400)] opacity-40 animate-ping"
+                />
+                <m.circle
+                  cx={lastPoint.x}
+                  cy={lastPoint.y}
+                  r="3"
+                  className="fill-[var(--color-petrol-700)] stroke-white stroke-2"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.55, duration: 0.2 }}
+                />
+              </g>
             )}
           </svg>
         </div>

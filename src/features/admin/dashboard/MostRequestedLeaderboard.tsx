@@ -20,7 +20,7 @@ export const MostRequestedLeaderboard: React.FC<MostRequestedLeaderboardProps> =
   return (
     <div
       data-testid="most-requested-leaderboard"
-      className="bg-white border border-[#E9EDEE] rounded-lg p-5 shadow-xs flex flex-col justify-between"
+      className="bg-white border border-[#E9EDEE] rounded-lg p-5 shadow-xs hover:border-[var(--color-petrol-400)] hover:shadow-md transition-all duration-200 flex flex-col justify-between group"
     >
       {/* Header */}
       <div>

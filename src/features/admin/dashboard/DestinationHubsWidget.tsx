@@ -8,6 +8,7 @@
 import React from "react";
 import { Globe2, ArrowUpRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { m } from "motion/react";
 import type { DestinationHub } from "./admin-dashboard-store";
 
 interface DestinationHubsWidgetProps {
@@ -20,7 +21,7 @@ export const DestinationHubsWidget: React.FC<DestinationHubsWidgetProps> = ({ hu
   return (
     <div
       data-testid="destination-hubs-widget"
-      className="bg-white border border-[#E9EDEE] rounded-lg p-5 shadow-xs flex flex-col justify-between"
+      className="bg-white border border-[#E9EDEE] rounded-lg p-5 shadow-xs hover:border-[var(--color-petrol-400)] hover:shadow-md transition-all duration-200 flex flex-col justify-between group"
     >
       {/* Header */}
       <div>
@@ -68,9 +69,11 @@ export const DestinationHubsWidget: React.FC<DestinationHubsWidgetProps> = ({ hu
 
               {/* Calibrated Gauge Bar */}
               <div className="w-full h-2 rounded-full bg-[var(--color-steel-100)] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[var(--color-petrol-600)] transition-all duration-500 ease-out"
-                  style={{ width: `${hub.percentage}%` }}
+                <m.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${hub.percentage}%` }}
+                  transition={{ duration: 0.75, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  className="h-full rounded-full bg-gradient-to-r from-[var(--color-petrol-700)] to-[var(--color-petrol-500)]"
                 />
               </div>
 
