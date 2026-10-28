@@ -54,7 +54,7 @@ export const SparklineKpiCard: React.FC<SparklineKpiCardProps> = ({ kpi }) => {
   return (
     <div
       data-testid={`kpi-card-${kpi.id}`}
-      className="bg-white border border-[#E9EDEE] rounded-lg p-5 shadow-xs hover:border-[var(--color-petrol-500)] hover:shadow-sm transition-all flex flex-col justify-between"
+      className="bg-white border border-[#E9EDEE] rounded-lg p-5 shadow-xs hover:border-[var(--color-petrol-500)] hover:shadow-md hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between group"
     >
       {/* Top Header: Eyebrow & Sparkline */}
       <div className="flex items-start justify-between gap-2">

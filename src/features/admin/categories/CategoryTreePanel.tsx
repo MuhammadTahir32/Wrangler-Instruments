@@ -11,6 +11,7 @@ import {
   ChevronUp,
   ChevronDown,
   Edit2,
+  Trash2,
   ExternalLink,
   Plus,
 } from "lucide-react";
@@ -21,6 +22,7 @@ export interface CategoryTreePanelProps {
   productCountsByCategory: Record<string, number>;
   searchQuery: string;
   onEditCategory: (category: AdminCategory) => void;
+  onDeleteCategory?: (category: AdminCategory) => void;
   onMoveCategory: (slug: string, direction: "up" | "down") => void;
   onReorderCategory: (sourceSlug: string, targetSlug: string) => void;
   onSetCategoryColumn: (slug: string, column: number) => void;
@@ -39,6 +41,7 @@ export function CategoryTreePanel({
   productCountsByCategory,
   searchQuery,
   onEditCategory,
+  onDeleteCategory,
   onMoveCategory,
   onReorderCategory,
   onSetCategoryColumn,
@@ -149,7 +152,7 @@ export function CategoryTreePanel({
                             ? "opacity-40 border-dashed border-[var(--color-petrol-500)] bg-[var(--color-petrol-50)]"
                             : isDropTarget
                             ? "border-[var(--color-petrol-600)] bg-[var(--color-petrol-50)] shadow-sm scale-[1.01]"
-                            : "bg-white border-[var(--color-steel-200)] hover:border-[var(--color-petrol-300)] hover:shadow-xs"
+                            : "bg-white border-[var(--color-steel-200)] hover:border-[var(--color-petrol-400)] hover:shadow-xs hover:-translate-y-0.5 transition-all duration-150"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -237,11 +240,24 @@ export function CategoryTreePanel({
                             <button
                               type="button"
                               onClick={() => onEditCategory(cat)}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-steel-50)] hover:bg-[var(--color-steel-200)] text-[var(--color-steel-800)] border border-[var(--color-steel-200)]"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[var(--color-steel-50)] hover:bg-[var(--color-steel-200)] text-[var(--color-steel-800)] border border-[var(--color-steel-200)] cursor-pointer"
                             >
                               <Edit2 className="w-3 h-3 text-[var(--color-petrol-600)]" />
                               <span>Edit</span>
                             </button>
+
+                            {onDeleteCategory && (
+                              <button
+                                type="button"
+                                onClick={() => onDeleteCategory(cat)}
+                                className="p-1 rounded text-[var(--color-steel-400)] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                title={`Delete ${cat.name}`}
+                                aria-label={`Delete category ${cat.name}`}
+                                data-testid={`delete-category-${cat.slug}`}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
 
                             <a
                               href={`/categories/${cat.slug}`}

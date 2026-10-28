@@ -113,5 +113,43 @@ describe("Admin Products List Page Suite (P6-03)", () => {
     // Verify bulk actions exist on dock
     expect(screen.getByTestId("bulk-action-set-live")).toBeInTheDocument();
     expect(screen.getByTestId("bulk-action-set-draft")).toBeInTheDocument();
+    expect(screen.getByTestId("bulk-action-delete-selected")).toBeInTheDocument();
+  });
+
+  it("defaults pagination to 10 products per page", () => {
+    render(
+      <AdminToastProvider>
+        <AdminProductsListPage />
+      </AdminToastProvider>,
+    );
+
+    const pagination = screen.getByTestId("admin-table-pagination");
+    expect(pagination).toHaveTextContent(/Showing 1 to 10 of/i);
+    const select = screen.getByTestId("table-page-size-select") as HTMLSelectElement;
+    expect(select.value).toBe("10");
+  });
+
+  it("opens delete confirmation modal and confirms product deletion", () => {
+    render(
+      <AdminToastProvider>
+        <AdminProductsListPage />
+      </AdminToastProvider>,
+    );
+
+    const deleteButtons = screen.getAllByTitle("Delete Instrument");
+    expect(deleteButtons.length).toBeGreaterThan(0);
+    const firstDeleteBtn = deleteButtons[0];
+    expect(firstDeleteBtn).toBeDefined();
+    if (firstDeleteBtn) {
+      fireEvent.click(firstDeleteBtn);
+    }
+
+    expect(screen.getByText("Delete Surgical Instrument?")).toBeInTheDocument();
+    const confirmBtn = screen.getByTestId("confirm-delete-product-btn");
+    expect(confirmBtn).toBeInTheDocument();
+    fireEvent.click(confirmBtn);
+
+    // Modal closes
+    expect(screen.queryByText("Delete Surgical Instrument?")).not.toBeInTheDocument();
   });
 });

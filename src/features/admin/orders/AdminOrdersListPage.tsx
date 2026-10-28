@@ -253,7 +253,7 @@ export function AdminOrdersListPage(): React.JSX.Element {
 
       {/* 4 Financial & Operational Metric Badges */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 bg-white border border-steel-200 rounded-lg shadow-sm">
+        <div className="p-4 bg-white border border-steel-200 rounded-lg shadow-xs hover:border-petrol-400 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-default">
           <div className="flex items-center justify-between text-steel-500 mb-1">
             <span className="text-[11px] font-bold uppercase tracking-wider">
               Total Domestic Orders
@@ -268,7 +268,7 @@ export function AdminOrdersListPage(): React.JSX.Element {
           </p>
         </div>
 
-        <div className="p-4 bg-white border border-steel-200 rounded-lg shadow-sm">
+        <div className="p-4 bg-white border border-steel-200 rounded-lg shadow-xs hover:border-petrol-400 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-default">
           <div className="flex items-center justify-between text-steel-500 mb-1">
             <span className="text-[11px] font-bold uppercase tracking-wider">
               COD In Transit
@@ -283,7 +283,7 @@ export function AdminOrdersListPage(): React.JSX.Element {
           </p>
         </div>
 
-        <div className="p-4 bg-white border border-steel-200 rounded-lg shadow-sm">
+        <div className="p-4 bg-white border border-steel-200 rounded-lg shadow-xs hover:border-petrol-400 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-default">
           <div className="flex items-center justify-between text-steel-500 mb-1">
             <span className="text-[11px] font-bold uppercase tracking-wider">
               Pending Remittance
@@ -298,7 +298,7 @@ export function AdminOrdersListPage(): React.JSX.Element {
           </p>
         </div>
 
-        <div className="p-4 bg-white border border-steel-200 rounded-lg shadow-sm">
+        <div className="p-4 bg-white border border-steel-200 rounded-lg shadow-xs hover:border-petrol-400 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-default">
           <div className="flex items-center justify-between text-steel-500 mb-1">
             <span className="text-[11px] font-bold uppercase tracking-wider">
               Settled in Habib Metro

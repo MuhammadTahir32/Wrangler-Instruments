@@ -130,10 +130,10 @@ export const AdminAuditPage: React.FC = () => {
   return (
     <div
       data-testid="admin-audit-page"
-      className="space-y-6 max-w-7xl mx-auto pb-12"
+      className="space-y-6 pb-12"
     >
       {/* 1. Header Banner */}
-      <div className="bg-white border border-[#E9EDEE] rounded-lg p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-steel-200">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono bg-[var(--color-petrol-50)] text-[var(--color-petrol-800)] border border-[var(--color-petrol-200)] font-semibold">
@@ -145,10 +145,10 @@ export const AdminAuditPage: React.FC = () => {
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-ink-950)]">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-ink-950 font-serif">
             Security & Governance Audit Log
           </h1>
-          <p className="text-xs sm:text-sm text-[var(--color-steel-600)]">
+          <p className="text-xs text-steel-600">
             Immutable non-repudiation ledger tracking state mutations, permissions, pricing shifts, and system logins.
           </p>
         </div>

@@ -88,4 +88,24 @@ describe("Admin Categories & Facets Page Component Suite (P6-04)", () => {
     expect(screen.getByText("Create New Surgical Category")).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/e\.g\. Microsurgical Scissors/i)).toBeInTheDocument();
   });
+
+  it("triggers category delete confirmation modal and confirms deletion", () => {
+    renderWithProviders(<AdminCategoriesPage />);
+
+    const deleteButtons = screen.getAllByTitle(/Delete /i);
+    expect(deleteButtons.length).toBeGreaterThan(0);
+    const firstDeleteBtn = deleteButtons[0];
+    expect(firstDeleteBtn).toBeDefined();
+    if (firstDeleteBtn) {
+      fireEvent.click(firstDeleteBtn);
+    }
+
+    expect(screen.getByText("Delete Category?")).toBeInTheDocument();
+    const confirmBtn = screen.getByTestId("confirm-delete-category-btn");
+    expect(confirmBtn).toBeInTheDocument();
+    fireEvent.click(confirmBtn);
+
+    // Modal closes
+    expect(screen.queryByText("Delete Category?")).not.toBeInTheDocument();
+  });
 });

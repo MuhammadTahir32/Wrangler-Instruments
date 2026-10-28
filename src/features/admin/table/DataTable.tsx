@@ -51,7 +51,7 @@ export function DataTable<TData, TValue>({
   entityLabel = "Instruments",
   isLoading = false,
   emptyMessage = "No matching records found",
-  defaultPageSize = 25,
+  defaultPageSize = 10,
   syncWithUrl = false,
   savedViewsNamespace,
   systemViews = [],

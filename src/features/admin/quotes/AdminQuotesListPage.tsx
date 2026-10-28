@@ -467,7 +467,7 @@ export function AdminQuotesListPage(): React.JSX.Element {
                       return (
                         <div
                           key={q.id}
-                          className="p-3 bg-white border border-steel-200 rounded-lg shadow-sm hover:shadow transition-shadow space-y-2.5"
+                          className="p-3 bg-white border border-steel-200 rounded-lg shadow-xs hover:shadow-md hover:border-petrol-400 hover:-translate-y-0.5 transition-all duration-200 space-y-2.5"
                         >
                           <div className="flex items-start justify-between gap-1">
                             <Link

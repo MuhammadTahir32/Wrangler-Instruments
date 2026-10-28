@@ -49,7 +49,7 @@ export function formatSortingToParam(sorting: SortingState): string | null {
 export function useTableUrlState(
   options: TableUrlStateOptions = {},
 ): UseTableUrlStateReturn {
-  const { defaultPageSize = 25, syncWithUrl = true } = options;
+  const { defaultPageSize = 10, syncWithUrl = true } = options;
 
   // Read initial values from window.location.search if in browser
   const initialParams = useMemo(() => {

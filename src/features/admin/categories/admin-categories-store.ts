@@ -207,6 +207,7 @@ export interface UseAdminCategoriesReturn {
   setCategoryColumn: (slug: string, column: number) => void;
   toggleCategoryActive: (slug: string) => void;
   addCategory: (category: Omit<AdminCategory, "id" | "order">) => void;
+  deleteCategory: (slug: string) => void;
   addFacetValue: (facetKey: string, newValue: string) => void;
   removeFacetValue: (facetKey: string, valueToRemove: string) => void;
   reorderFacetValue: (facetKey: string, fromIndex: number, toIndex: number) => void;
@@ -398,6 +399,27 @@ export function useAdminCategoriesStore(): UseAdminCategoriesReturn {
     [categories, persistCategories]
   );
 
+  const deleteCategory = useCallback(
+    (slug: string) => {
+      const targetCat = categories.find((c) => c.slug === slug);
+      if (!targetCat) return;
+
+      const remaining = categories.filter((c) => c.slug !== slug);
+      // Re-index order numbers in the same column
+      const reindexed = remaining.map((c) => {
+        if (c.column === targetCat.column && c.order > targetCat.order) {
+          return { ...c, order: c.order - 1 };
+        }
+        return c;
+      });
+
+      persistCategories(reindexed);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.all });
+      void executeCachePurge({ entityType: "category", slug });
+    },
+    [categories, persistCategories]
+  );
+
   const addFacetValue = useCallback(
     (facetKey: string, newValue: string) => {
       const trimmed = newValue.trim();
@@ -500,6 +522,7 @@ export function useAdminCategoriesStore(): UseAdminCategoriesReturn {
     setCategoryColumn,
     toggleCategoryActive,
     addCategory,
+    deleteCategory,
     addFacetValue,
     removeFacetValue,
     reorderFacetValue,

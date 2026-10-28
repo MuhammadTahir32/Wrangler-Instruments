@@ -10,6 +10,7 @@ import {
   X,
   Sparkles,
   Save,
+  Trash2,
   Globe,
   FileText,
   Activity,
@@ -24,6 +25,7 @@ export interface CategoryEditorModalProps {
   allCategories: AdminCategory[];
   onClose: () => void;
   onSave: (slug: string, updates: Partial<AdminCategory>) => void;
+  onDelete?: (category: AdminCategory) => void;
 }
 
 export function CategoryEditorModal({
@@ -32,6 +34,7 @@ export function CategoryEditorModal({
   allCategories,
   onClose,
   onSave,
+  onDelete,
 }: CategoryEditorModalProps): React.JSX.Element | null {
   const [formData, setFormData] = useState<Partial<AdminCategory>>({});
   const [newIndication, setNewIndication] = useState("");
@@ -419,28 +422,45 @@ export function CategoryEditorModal({
           </div>
 
           {/* Modal Footer Save Bar */}
-          <div className="pt-4 border-t border-[var(--color-steel-200)] flex items-center justify-between">
-            <a
-              href={`/categories/${category.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--color-petrol-700)] hover:underline"
-            >
-              <span>View live storefront</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+          <div className="pt-4 border-t border-[var(--color-steel-200)] flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <a
+                href={`/categories/${category.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--color-petrol-700)] hover:underline"
+              >
+                <span>View live storefront</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDelete(category);
+                    onClose();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs text-xs font-mono text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer"
+                  data-testid="editor-delete-category-btn"
+                >
+                  <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                  <span>Delete Category</span>
+                </button>
+              )}
+            </div>
 
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xs text-xs font-semibold text-[var(--color-steel-700)] hover:bg-[var(--color-steel-100)] border border-[var(--color-steel-300)]"
+                className="px-4 py-2 rounded-xs text-xs font-semibold text-[var(--color-steel-700)] hover:bg-[var(--color-steel-100)] border border-[var(--color-steel-300)] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xs text-xs font-semibold bg-[var(--color-petrol-700)] hover:bg-[var(--color-petrol-800)] text-white flex items-center gap-2 shadow-xs transition-colors"
+                className="px-5 py-2 rounded-xs text-xs font-semibold bg-[var(--color-petrol-700)] hover:bg-[var(--color-petrol-800)] text-white flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>Save Category Changes</span>

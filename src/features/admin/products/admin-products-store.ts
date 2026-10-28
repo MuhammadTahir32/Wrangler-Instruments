@@ -311,6 +311,7 @@ export interface UseAdminProductsStoreReturn {
   bulkUpdateStatus: (ids: string[], status: AdminProductStatus) => void;
   archiveProduct: (id: string) => void;
   deleteProduct: (id: string) => void;
+  bulkDeleteProducts: (ids: string[]) => void;
   resetToDefaults: () => void;
 }
 
@@ -462,7 +463,25 @@ export function useAdminProductsStore(): UseAdminProductsStoreReturn {
   }, []);
 
   const deleteProduct = useCallback((id: string): void => {
-    setProducts((prev) => prev.filter((item) => item.id !== id));
+    let deletedProduct: AdminProduct | undefined;
+    setProducts((prev) => {
+      deletedProduct = prev.find((item) => item.id === id);
+      return prev.filter((item) => item.id !== id);
+    });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.all });
+    if (deletedProduct) {
+      void executeCachePurge({
+        entityType: "product",
+        slug: (deletedProduct as AdminProduct).slug,
+        categorySlug: (deletedProduct as AdminProduct).category_slug,
+      });
+    }
+  }, []);
+
+  const bulkDeleteProducts = useCallback((ids: string[]): void => {
+    setProducts((prev) => prev.filter((item) => !ids.includes(item.id)));
+    void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.all });
+    void executeCachePurge({ entityType: "product" });
   }, []);
 
   const resetToDefaults = useCallback((): void => {
@@ -483,6 +502,7 @@ export function useAdminProductsStore(): UseAdminProductsStoreReturn {
       bulkUpdateStatus,
       archiveProduct,
       deleteProduct,
+      bulkDeleteProducts,
       resetToDefaults,
     }),
     [
@@ -494,6 +514,7 @@ export function useAdminProductsStore(): UseAdminProductsStoreReturn {
       bulkUpdateStatus,
       archiveProduct,
       deleteProduct,
+      bulkDeleteProducts,
       resetToDefaults,
     ],
   );

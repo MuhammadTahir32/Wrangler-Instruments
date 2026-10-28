@@ -21,6 +21,8 @@ import { AdminHeader } from "./AdminHeader";
 import { AdminCommandModal } from "./AdminCommandModal";
 import { AdminShortcutSheet } from "./AdminShortcutSheet";
 import { AdminLoginView } from "./AdminLoginView";
+import { AdminRouteTransition } from "./AdminRouteTransition";
+import { LazyMotionRoot } from "@/components/motion/LazyMotionRoot";
 import type { AdminBadgeCounts } from "../navigation/admin-nav-config";
 
 export interface AdminShellProps {
@@ -228,7 +230,9 @@ function AdminShellContent({
           data-testid="admin-main-canvas"
           className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto outline-none"
         >
-          {children || <Outlet />}
+          <AdminRouteTransition>
+            {children || <Outlet />}
+          </AdminRouteTransition>
         </main>
       </div>
 
@@ -265,5 +269,5 @@ export function AdminShell(props: AdminShellProps): React.JSX.Element {
     content = <AdminAuthProvider>{content}</AdminAuthProvider>;
   }
 
-  return content;
+  return <LazyMotionRoot>{content}</LazyMotionRoot>;
 }

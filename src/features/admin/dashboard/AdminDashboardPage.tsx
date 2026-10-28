@@ -13,7 +13,6 @@ import {
   Command,
   ArrowRight,
   RotateCcw,
-  CheckCircle2,
   FileText,
   Package,
   Layers,
@@ -106,7 +105,7 @@ export const AdminDashboardPage: React.FC = () => {
   return (
     <div
       data-testid="admin-dashboard-page"
-      className="space-y-8 max-w-7xl mx-auto pb-12"
+      className="space-y-6 pb-12"
     >
       {/* 1. Master Executive Top Bar & Filter Controls */}
       <div className="bg-white border border-[#E9EDEE] rounded-lg p-6 sm:p-7 shadow-xs relative overflow-hidden">
@@ -121,8 +120,11 @@ export const AdminDashboardPage: React.FC = () => {
                 <span>EXECUTIVE COCKPIT ONLINE</span>
               </span>
 
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <CheckCircle2 className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
                 <span>PKT (UTC+5) SYNC</span>
               </span>
             </div>
@@ -245,7 +247,7 @@ export const AdminDashboardPage: React.FC = () => {
               <Link
                 key={item.title}
                 to={item.href}
-                className="group p-4 bg-white rounded-lg border border-[#E9EDEE] hover:border-[var(--color-petrol-500)] hover:shadow-xs transition-all flex items-center justify-between"
+                className="group p-4 bg-white rounded-lg border border-[#E9EDEE] hover:border-[var(--color-petrol-500)] hover:shadow-md hover:-translate-y-1 transition-all duration-200 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-sm bg-[var(--color-steel-50)] text-[var(--color-petrol-700)] group-hover:bg-[var(--color-petrol-700)] group-hover:text-white transition-colors flex items-center justify-center border border-[var(--color-steel-200)] shrink-0">

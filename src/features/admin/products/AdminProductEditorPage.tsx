@@ -25,6 +25,7 @@ import {
   ArrowLeft,
   Save,
   RotateCcw,
+  Trash2,
   Layers,
   Wrench,
   Package,
@@ -52,7 +53,7 @@ export function AdminProductEditorPage({
   productId = "new",
 }: AdminProductEditorPageProps): React.JSX.Element {
   const navigate = useNavigate();
-  const { getProduct, updateProduct, createProduct } = useAdminProductsStore();
+  const { getProduct, updateProduct, createProduct, deleteProduct } = useAdminProductsStore();
   const { showSuccessToast } = useAdminToast();
 
   const isCreating = productId === "new";
@@ -61,6 +62,7 @@ export function AdminProductEditorPage({
   const [activeTab, setActiveTab] = useState<TabKey>("general");
   const [formData, setFormData] = useState<AdminProduct | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const {
     isDirty,
@@ -124,6 +126,18 @@ export function AdminProductEditorPage({
     }
   };
 
+  const handleDeleteProduct = (): void => {
+    if (!formData) return;
+    const name = formData.name;
+    const sku = formData.sku;
+    deleteProduct(formData.id);
+    showSuccessToast(
+      "Instrument Deleted",
+      `${sku} (${name}) has been permanently deleted from the catalog.`,
+    );
+    void navigate({ to: "/admin/products" });
+  };
+
   const handleDiscardClick = (): void => {
     guardedAction(() => {
       if (existingProduct) {
@@ -140,7 +154,7 @@ export function AdminProductEditorPage({
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-16">
+    <div className="space-y-6 pb-12">
       {/* 1. Sticky Top Save Bar */}
       <div
         data-testid="product-editor-sticky-bar"
@@ -213,6 +227,19 @@ export function AdminProductEditorPage({
             >
               ● Unsaved edits
             </span>
+          )}
+
+          {/* Delete Button (for existing products) */}
+          {!isCreating && (
+            <button
+              type="button"
+              onClick={() => setIsDeleteDialogOpen(true)}
+              data-testid="editor-delete-btn"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs border border-rose-200 bg-rose-50 text-xs font-mono text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+              <span className="hidden sm:inline">Delete</span>
+            </button>
           )}
 
           {/* Discard Button */}
@@ -301,6 +328,50 @@ export function AdminProductEditorPage({
         onCancel={cancelDiscard}
         onConfirmDiscard={confirmDiscard}
       />
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteDialogOpen && formData && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="editor-delete-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-2xs"
+        >
+          <div className="bg-white rounded-lg border border-steel-200 max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5 text-rose-600" />
+              </div>
+              <div className="space-y-1">
+                <h3 id="editor-delete-modal-title" className="text-base font-bold text-ink-950 font-serif">
+                  Delete Surgical Instrument?
+                </h3>
+                <p className="text-xs text-steel-600 leading-relaxed">
+                  Are you sure you want to permanently delete <span className="font-semibold text-ink-950">{formData.name}</span> (<span className="font-mono text-steel-800">{formData.sku}</span>)? This action cannot be reversed.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-steel-100">
+              <button
+                type="button"
+                onClick={() => setIsDeleteDialogOpen(false)}
+                className="px-3.5 py-2 rounded-xs border border-steel-300 text-xs font-mono text-steel-700 hover:bg-steel-50 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteProduct}
+                data-testid="editor-confirm-delete-btn"
+                className="px-4 py-2 rounded-xs bg-rose-600 hover:bg-rose-700 text-white text-xs font-mono font-semibold transition-colors shadow-2xs cursor-pointer"
+              >
+                Permanently Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

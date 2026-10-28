@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Download,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 import {
   useAdminCategoriesStore,
@@ -36,6 +37,7 @@ export function AdminCategoriesPage(): React.JSX.Element {
     reorderCategory,
     setCategoryColumn,
     addCategory,
+    deleteCategory,
     addFacetValue,
     removeFacetValue,
     reorderFacetValue,
@@ -48,9 +50,26 @@ export function AdminCategoriesPage(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState<"tree" | "facets">("tree");
   const [searchQuery, setSearchQuery] = useState("");
   const [editingCategory, setEditingCategory] = useState<AdminCategory | null>(null);
+  const [categoryToDelete, setCategoryToDelete] = useState<AdminCategory | null>(null);
   const [isCreatingModalOpen, setIsCreatingModalOpen] = useState(false);
   const [newCatName, setNewCatName] = useState("");
   const [newCatCol, setNewCatCol] = useState(1);
+
+  const handleDeleteCategoryRequest = (category: AdminCategory): void => {
+    setCategoryToDelete(category);
+  };
+
+  const confirmDeleteCategory = (): void => {
+    if (!categoryToDelete) return;
+    const name = categoryToDelete.name;
+    const slug = categoryToDelete.slug;
+    deleteCategory(slug);
+    showSuccessToast(
+      "Category Deleted",
+      `Deleted ${name} (/${slug}) from taxonomy.`
+    );
+    setCategoryToDelete(null);
+  };
 
   const handleSaveCategory = (slug: string, updates: Partial<AdminCategory>): void => {
     updateCategory(slug, updates);
@@ -149,9 +168,9 @@ export function AdminCategoriesPage(): React.JSX.Element {
   );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="space-y-6 pb-12">
       {/* 1. Header Toolbar */}
-      <div className="bg-white border border-[var(--color-steel-200)] rounded-sm p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-steel-200">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono bg-[var(--color-petrol-50)] text-[var(--color-petrol-800)] border border-[var(--color-petrol-200)] font-semibold">
@@ -163,7 +182,7 @@ export function AdminCategoriesPage(): React.JSX.Element {
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-ink-950)]">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-ink-950 font-serif">
             Surgical Categories & Procurement Facets
           </h1>
 
@@ -262,6 +281,7 @@ export function AdminCategoriesPage(): React.JSX.Element {
           productCountsByCategory={productCountsByCategory}
           searchQuery={searchQuery}
           onEditCategory={(cat) => setEditingCategory(cat)}
+          onDeleteCategory={handleDeleteCategoryRequest}
           onMoveCategory={handleMoveCategory}
           onReorderCategory={handleReorderCategory}
           onSetCategoryColumn={handleSetCategoryColumn}
@@ -284,6 +304,7 @@ export function AdminCategoriesPage(): React.JSX.Element {
         allCategories={categories}
         onClose={() => setEditingCategory(null)}
         onSave={handleSaveCategory}
+        onDelete={handleDeleteCategoryRequest}
       />
 
       {/* 5. Create New Category Modal */}
@@ -355,6 +376,55 @@ export function AdminCategoriesPage(): React.JSX.Element {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* 6. Delete Category Confirmation Modal */}
+      {categoryToDelete && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-category-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-2xs"
+        >
+          <div className="bg-white rounded-lg border border-steel-200 max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5 text-rose-600" />
+              </div>
+              <div className="space-y-1">
+                <h3 id="delete-category-modal-title" className="text-base font-bold text-ink-950 font-serif">
+                  Delete Category?
+                </h3>
+                <p className="text-xs text-steel-600 leading-relaxed">
+                  Are you sure you want to delete <span className="font-semibold text-ink-950">{categoryToDelete.name}</span> (/{categoryToDelete.slug})?
+                </p>
+                {(productCountsByCategory[categoryToDelete.slug] ?? 0) > 0 && (
+                  <p className="text-xs text-amber-700 bg-amber-50 p-2 rounded border border-amber-200">
+                    Warning: There are currently <span className="font-bold">{productCountsByCategory[categoryToDelete.slug] ?? 0} instruments</span> cataloged under this category.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-steel-100">
+              <button
+                type="button"
+                onClick={() => setCategoryToDelete(null)}
+                className="px-3.5 py-2 rounded-xs border border-steel-300 text-xs font-mono text-steel-700 hover:bg-steel-50 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteCategory}
+                data-testid="confirm-delete-category-btn"
+                className="px-4 py-2 rounded-xs bg-rose-600 hover:bg-rose-700 text-white text-xs font-mono font-semibold transition-colors shadow-2xs cursor-pointer"
+              >
+                Delete Category
+              </button>
+            </div>
           </div>
         </div>
       )}
