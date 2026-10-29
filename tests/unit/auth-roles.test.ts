@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import type {
   StaffMember,
   Role,
@@ -69,5 +71,32 @@ describe("RBAC Roles, Permissions & Custom Access Token Hook Modeling", () => {
     expect(staff.is_active).toBe(true);
     expect(staff.mfa_enforced).toBe(true);
     expect(staff.email).toMatch(/@wranglersurgical\.com$/);
+  });
+
+  describe("SEC-01 Privilege Escalation & bootstrap_owner Invariants (CWE-269 / CWE-426)", () => {
+    const migrationPath = path.resolve(
+      process.cwd(),
+      "supabase/migrations/20261007000006_auth_roles_permissions.sql"
+    );
+    const sqlContent = fs.readFileSync(migrationPath, "utf-8");
+
+    it("enforces SEC-01: revokes execution of bootstrap_owner from PUBLIC, anon, and authenticated", () => {
+      expect(sqlContent).toContain("REVOKE ALL ON FUNCTION public.bootstrap_owner(TEXT, UUID) FROM PUBLIC;");
+      expect(sqlContent).toContain("REVOKE ALL ON FUNCTION public.bootstrap_owner(TEXT, UUID) FROM anon;");
+      expect(sqlContent).toContain("REVOKE ALL ON FUNCTION public.bootstrap_owner(TEXT, UUID) FROM authenticated;");
+    });
+
+    it("enforces SEC-01: restricts bootstrap_owner execution strictly to service_role", () => {
+      expect(sqlContent).toContain("GRANT EXECUTE ON FUNCTION public.bootstrap_owner(TEXT, UUID) TO service_role;");
+    });
+
+    it("enforces SEC-01: implements unseeded staff roster guard condition", () => {
+      expect(sqlContent).toContain("IF EXISTS (SELECT 1 FROM public.staff_members) THEN");
+      expect(sqlContent).toContain("RAISE EXCEPTION 'Privilege escalation blocked: Staff roster is already seeded");
+    });
+
+    it("enforces SEC-01: pins search_path to public, pg_temp to prevent CWE-426 search path hijacking", () => {
+      expect(sqlContent).toMatch(/CREATE OR REPLACE FUNCTION public\.bootstrap_owner[\s\S]*?SET search_path = public, pg_temp/);
+    });
   });
 });

@@ -58,6 +58,11 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       expect(content).toContain("SELECT * FROM public.inventory_movements");
       expect(content).toContain("SELECT * FROM public.store_settings");
     });
+
+    it("verifies anonymous execution of bootstrap_owner is strictly blocked (SEC-01)", () => {
+      expect(content).toContain("public.bootstrap_owner");
+      expect(content).toContain("'42501'");
+    });
   });
 
   describe("02_cross_customer_isolation.sql coverage", () => {

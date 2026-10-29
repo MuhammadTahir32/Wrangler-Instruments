@@ -1201,13 +1201,33 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE;
 
--- 7. OWNER BOOTSTRAP UTILITY PROCEDURE
+-- 7. OWNER BOOTSTRAP UTILITY PROCEDURE (Hardened: SEC-01 / CWE-269 / CWE-426)
 CREATE OR REPLACE FUNCTION public.bootstrap_owner(owner_email TEXT, owner_user_id UUID)
-RETURNS VOID AS $$
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
 DECLARE
   owner_role_id UUID;
 BEGIN
+  -- Defensive validation: Check required parameters
+  IF owner_email IS NULL OR trim(owner_email) = '' OR owner_user_id IS NULL THEN
+    RAISE EXCEPTION 'Privilege escalation blocked: owner_email and owner_user_id must be provided'
+      USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+
+  -- Guard condition: Ensure invocation only on unseeded staff roster
+  IF EXISTS (SELECT 1 FROM public.staff_members) THEN
+    RAISE EXCEPTION 'Privilege escalation blocked: Staff roster is already seeded. bootstrap_owner can only be executed during initial unseeded setup.'
+      USING ERRCODE = 'integrity_constraint_violation';
+  END IF;
+
   SELECT id INTO owner_role_id FROM public.roles WHERE name = 'owner';
+  IF owner_role_id IS NULL THEN
+    RAISE EXCEPTION 'System role owner not found'
+      USING ERRCODE = 'undefined_object';
+  END IF;
 
   INSERT INTO public.staff_members (id, role_id, email, full_name, is_active, mfa_enforced)
   VALUES (
@@ -1221,7 +1241,16 @@ BEGIN
   ON CONFLICT (id) DO UPDATE
   SET role_id = owner_role_id, is_active = true, mfa_enforced = true;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
+
+-- Security hardening (SEC-01 / CWE-269):
+-- Revoke execute from PUBLIC, anon, and authenticated to prevent unauthorized RPC invocation
+REVOKE ALL ON FUNCTION public.bootstrap_owner(TEXT, UUID) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.bootstrap_owner(TEXT, UUID) FROM anon;
+REVOKE ALL ON FUNCTION public.bootstrap_owner(TEXT, UUID) FROM authenticated;
+
+-- Restrict strictly to service_role (backend worker / initial setup orchestration)
+GRANT EXECUTE ON FUNCTION public.bootstrap_owner(TEXT, UUID) TO service_role;
 
 -- 8. INDEXES
 CREATE INDEX IF NOT EXISTS idx_staff_members_role ON public.staff_members (role_id);

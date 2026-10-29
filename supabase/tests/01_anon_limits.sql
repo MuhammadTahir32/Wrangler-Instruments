@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 
-SELECT plan(8);
+SELECT plan(9);
 
 -- Test 1: Verify RLS is enabled on public catalog and commerce tables
 SELECT is(
@@ -75,6 +75,15 @@ SELECT is_empty(
 SELECT is_empty(
   'SELECT * FROM public.store_settings',
   'Anonymous users cannot view private store settings'
+);
+
+-- Test 9: Anonymous CANNOT execute bootstrap_owner procedure (SEC-01 / CWE-269)
+SELECT throws_ok(
+  $$
+    SELECT public.bootstrap_owner('attacker@evil.com', '00000000-0000-0000-0000-000000000000'::UUID)
+  $$,
+  '42501',
+  'Anonymous users cannot execute bootstrap_owner utility function'
 );
 
 SELECT * FROM finish();

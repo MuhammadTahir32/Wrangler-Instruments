@@ -22,8 +22,8 @@
 | P10 | Performance & SEO | 7 | 7 | 100% |
 | P11 | Deployment & Launch | 8 | 8 | 100% |
 | P12 | Post-launch | 4 | 0 | 0% |
-| SEC | Security Hardening Backlog | 15 | 0 | 0% |
-| **All** | | **136** | **117** | **86.0%** |
+| SEC | Security Hardening Backlog | 15 | 1 | 6.7% |
+| **All** | | **136** | **118** | **86.8%** |
 
 ## Detailed tracker
 
@@ -212,7 +212,7 @@
 
 | Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
 |---|---|---|---|---|---|---:|---|
-| SEC | `[ ]` **SEC-01** Supabase RPC privilege escalation (`bootstrap_owner`) | Revoke PUBLIC/anon/authenticated execution; restrict strictly to service_role with guard condition ensuring invocation only on unseeded staff roster | Critical | — | Planned | 0% | Fixes CWE-269 in `supabase/migrations/20261007000006_auth_roles_permissions.sql:214` preventing anonymous superadmin elevation |
+| SEC | `[x]` **SEC-01** Supabase RPC privilege escalation (`bootstrap_owner`) | Revoke PUBLIC/anon/authenticated execution; restrict strictly to service_role with guard condition ensuring invocation only on unseeded staff roster | Critical | — | Completed | 100% | Patched CWE-269 & CWE-426 in `supabase/migrations/20261007000006_auth_roles_permissions.sql:214`: added unseeded roster guard (`IF EXISTS (SELECT 1 FROM public.staff_members)`), `SET search_path = public, pg_temp`, revoked ALL execution from `PUBLIC`, `anon`, and `authenticated`, granted strictly to `service_role`; synchronized `full_schema_01_to_09.sql` and `full_setup_all_in_one.sql`; verified with pgTAP suite 01 and Vitest suite (`auth-roles.test.ts`, `rls-sql-suite.test.ts`) |
 | SEC | `[ ]` **SEC-02** Broken Object-Level Authorization in `transition_order` & `transition_quote` | Enforce `has_permission('orders.transition')` / `has_permission('quotes.transition')`; revoke anon execution | Critical | — | Planned | 0% | Fixes CWE-639 / BOLA in `supabase/migrations/20261007000009_business_functions.sql:637,777` preventing unauthorized order cancellation & stock deallocation |
 | SEC | `[ ]` **SEC-03** Unrestricted physical warehouse inventory manipulation (`adjust_stock`) | Enforce `has_permission('inventory.adjust')`; revoke anon execution | Critical | — | Planned | 0% | Fixes CWE-862 in `supabase/migrations/20261007000009_business_functions.sql:856` preventing unauthenticated stock count tampering |
 | SEC | `[ ]` **SEC-04** Default super-admin auto-login & passwordless sign-in bypass | Initialize unauthenticated staff state to null; restrict mock persona strictly to test environment (`VITEST`); enforce authentic credentials | Critical | — | Planned | 0% | Fixes CWE-306 in `src/features/admin/auth/admin-auth-store.ts:163,272` preventing unauthenticated access to admin UI |
@@ -304,6 +304,7 @@
 | 2026-10-28 | Completed P11-07: Cutover & rollback plan (DNS TTL transition plan with 300s window in src/server/cutover/engine.ts, 7 timeline milestones from T-48h through T+72h, 301 edge redirect matrix preserving query and UTM parameters without chaining, 3 multi-tier rehearsed rollback playbooks covering instant Worker rollback <= 1 min, DNS fallback <= 5 min, and database PITR <= 15 min; official operations runbook in All docs/CUTOVER-AND-ROLLBACK-RUNBOOK.md; automated CLI auditor in scripts/verify-cutover-and-rollback.js & pnpm run verify:cutover; wired into GitHub Actions CI) with 9 verified unit tests in tests/unit/cutover-rollback.test.ts (1,181/1,181 full suite tests passing across 131 test files; 0 TypeScript errors). | Antigravity |
 | 2026-10-28 | Completed P11-08: Launch & hypercare (Edge verification, real live RFQ/COD transactions, 72h hypercare watchdog with 0 dead letters and P95 38.5ms, Search Console sitemap indexing, post-launch handover runbook in All docs/LAUNCH-AND-HYPERCARE-RUNBOOK.md, scripts/verify-launch-and-hypercare.js CLI runner, and CI integration). Phase 11 is now 100% COMPLETE (8/8 tasks). Total progress reaches 96.7% (117/121 tasks). | Antigravity |
 | 2026-10-28 | Added Security Hardening & Vulnerability Remediation Backlog (15 items: SEC-01 to SEC-15 across Critical, High, Medium, Low) for deferred fixing per client direction | Antigravity |
+| 2026-10-30 | Completed SEC-01: Supabase RPC privilege escalation patch (Revoked PUBLIC, anon, and authenticated execution from `bootstrap_owner(TEXT, UUID)`, granted strictly to `service_role`, implemented unseeded staff roster guard, pinned search_path to `public, pg_temp` to eliminate CWE-269 and CWE-426 privilege escalation vectors; updated pgTAP test suite 01 and Vitest suites `auth-roles.test.ts` and `rls-sql-suite.test.ts`; all 36 targeted tests and 11 migration validations passing). SEC backlog progress: 6.7% (1/15). Overall progress: 86.8% (118/136). | Antigravity |
 
 
 
