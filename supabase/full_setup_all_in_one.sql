@@ -1123,9 +1123,14 @@ BEGIN
   ON CONFLICT (role_id, permission) DO NOTHING;
 END $$;
 
--- 5. SECURITY HELPER FUNCTIONS (Used in RLS Policies & Stored Procedures)
+-- 5. SECURITY HELPER FUNCTIONS (Used in RLS Policies & Stored Procedures; Hardened SEC-09 / CWE-426)
 CREATE OR REPLACE FUNCTION public.is_staff(user_id UUID DEFAULT auth.uid())
-RETURNS BOOLEAN AS $$
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+STABLE
+SET search_path = public, pg_temp
+AS $$
 BEGIN
   IF user_id IS NULL THEN
     RETURN false;
@@ -1136,10 +1141,15 @@ BEGIN
     WHERE id = user_id AND is_active = true
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
+$$;
 
 CREATE OR REPLACE FUNCTION public.has_permission(required_permission TEXT, user_id UUID DEFAULT auth.uid())
-RETURNS BOOLEAN AS $$
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+STABLE
+SET search_path = public, pg_temp
+AS $$
 DECLARE
   staff_role_id UUID;
 BEGIN
@@ -1161,7 +1171,7 @@ BEGIN
       AND (permission = '*' OR permission = required_permission)
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
+$$;
 
 -- 6. SUPABASE CUSTOM ACCESS TOKEN (JWT) HOOK
 -- Injects app_role and permissions directly into the Supabase JWT claims
@@ -1774,11 +1784,16 @@ CREATE POLICY "Users delete own avatar" ON storage.objects
 -- ====================================================================
 
 -- --------------------------------------------------------------------
--- 1. FUNCTION: CATALOG_SEARCH
+-- 1. FUNCTION: CATALOG_SEARCH (Hardened: SEC-09 / CWE-426)
 -- Returns paginated catalog items + total count + disjunctive facet counts
 -- --------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.catalog_search(params JSONB DEFAULT '{}'::jsonb)
-RETURNS JSONB AS $$
+RETURNS JSONB
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
 DECLARE
   v_query TEXT := NULLIF(trim(params->>'query'), '');
   v_category_slug TEXT := NULLIF(trim(params->>'category_slug'), '');
@@ -1915,18 +1930,22 @@ BEGIN
     'facet_counts', v_facet_counts
   );
 END;
-$$ LANGUAGE plpgsql STABLE SECURITY DEFINER;
+$$;
 
 
 -- --------------------------------------------------------------------
--- 2. FUNCTION: PLACE_COD_ORDER
+-- 2. FUNCTION: PLACE_COD_ORDER (Hardened: SEC-08 / SEC-09 / CWE-306 & CWE-426)
 -- Atomic domestic Cash-on-Delivery checkout with server-side pricing & stock lock
 -- --------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.place_cod_order(
   payload JSONB,
   idem_key TEXT DEFAULT NULL
 )
-RETURNS JSONB AS $$
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
 DECLARE
   v_existing_order RECORD;
   v_customer_id UUID;
@@ -2230,15 +2249,19 @@ BEGIN
     'currency', 'PKR'
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 
 -- --------------------------------------------------------------------
--- 3. FUNCTION: SUBMIT_QUOTE
+-- 3. FUNCTION: SUBMIT_QUOTE (Hardened: SEC-08 / SEC-09 / CWE-306 & CWE-426)
 -- Creates B2B export RFQ dossier with SHA-256 magic token generation
 -- --------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.submit_quote(payload JSONB)
-RETURNS JSONB AS $$
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
 DECLARE
   v_quote_id UUID;
   v_quote_number TEXT;
@@ -2395,7 +2418,7 @@ BEGIN
     'incoterm', v_incoterm
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 
 -- --------------------------------------------------------------------

@@ -230,4 +230,56 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       });
     });
   });
+
+  describe("SEC-09: Enforce SET search_path = public, pg_temp on all SECURITY DEFINER functions (CWE-426)", () => {
+    const migration06 = fs.readFileSync(path.resolve(process.cwd(), "supabase/migrations/20261007000006_auth_roles_permissions.sql"), "utf-8");
+    const migration09 = fs.readFileSync(path.resolve(process.cwd(), "supabase/migrations/20261007000009_business_functions.sql"), "utf-8");
+    const fullSchemaContent = fs.readFileSync(path.resolve(process.cwd(), "supabase/full_schema_01_to_09.sql"), "utf-8");
+    const allInOneContent = fs.readFileSync(path.resolve(process.cwd(), "supabase/full_setup_all_in_one.sql"), "utf-8");
+
+    const expectedFunctionsIn06 = [
+      "is_staff",
+      "has_permission",
+      "bootstrap_owner",
+    ];
+
+    const expectedFunctionsIn09 = [
+      "catalog_search",
+      "place_cod_order",
+      "submit_quote",
+      "transition_order",
+      "transition_quote",
+      "adjust_stock",
+    ];
+
+    const allExpectedFunctions = [...expectedFunctionsIn06, ...expectedFunctionsIn09];
+
+    it("verifies all SECURITY DEFINER functions in migration 06 pin search_path", () => {
+      expectedFunctionsIn06.forEach((fnName) => {
+        const regex = new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${fnName}\\([\\s\\S]*?\\)[\\s\\S]*?SET\\s+search_path\\s*=\\s*public,\\s*pg_temp`, "i");
+        expect(migration06).toMatch(regex);
+      });
+    });
+
+    it("verifies all SECURITY DEFINER functions in migration 09 pin search_path", () => {
+      expectedFunctionsIn09.forEach((fnName) => {
+        const regex = new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${fnName}\\([\\s\\S]*?\\)[\\s\\S]*?SET\\s+search_path\\s*=\\s*public,\\s*pg_temp`, "i");
+        expect(migration09).toMatch(regex);
+      });
+    });
+
+    it("verifies all 9 SECURITY DEFINER functions in full_schema_01_to_09 pin search_path", () => {
+      allExpectedFunctions.forEach((fnName) => {
+        const regex = new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${fnName}\\([\\s\\S]*?\\)[\\s\\S]*?SET\\s+search_path\\s*=\\s*public,\\s*pg_temp`, "i");
+        expect(fullSchemaContent).toMatch(regex);
+      });
+    });
+
+    it("verifies all 9 SECURITY DEFINER functions in full_setup_all_in_one pin search_path", () => {
+      allExpectedFunctions.forEach((fnName) => {
+        const regex = new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${fnName}\\([\\s\\S]*?\\)[\\s\\S]*?SET\\s+search_path\\s*=\\s*public,\\s*pg_temp`, "i");
+        expect(allInOneContent).toMatch(regex);
+      });
+    });
+  });
 });

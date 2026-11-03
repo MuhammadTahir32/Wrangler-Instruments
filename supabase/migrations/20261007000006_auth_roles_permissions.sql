@@ -132,9 +132,14 @@ BEGIN
   ON CONFLICT (role_id, permission) DO NOTHING;
 END $$;
 
--- 5. SECURITY HELPER FUNCTIONS (Used in RLS Policies & Stored Procedures)
+-- 5. SECURITY HELPER FUNCTIONS (Used in RLS Policies & Stored Procedures; Hardened SEC-09 / CWE-426)
 CREATE OR REPLACE FUNCTION public.is_staff(user_id UUID DEFAULT auth.uid())
-RETURNS BOOLEAN AS $$
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+STABLE
+SET search_path = public, pg_temp
+AS $$
 BEGIN
   IF user_id IS NULL THEN
     RETURN false;
@@ -145,10 +150,15 @@ BEGIN
     WHERE id = user_id AND is_active = true
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
+$$;
 
 CREATE OR REPLACE FUNCTION public.has_permission(required_permission TEXT, user_id UUID DEFAULT auth.uid())
-RETURNS BOOLEAN AS $$
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+STABLE
+SET search_path = public, pg_temp
+AS $$
 DECLARE
   staff_role_id UUID;
 BEGIN
@@ -170,7 +180,7 @@ BEGIN
       AND (permission = '*' OR permission = required_permission)
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
+$$;
 
 -- 6. SUPABASE CUSTOM ACCESS TOKEN (JWT) HOOK
 -- Injects app_role and permissions directly into the Supabase JWT claims
