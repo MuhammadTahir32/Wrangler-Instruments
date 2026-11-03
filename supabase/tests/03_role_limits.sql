@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 
-SELECT plan(12);
+SELECT plan(16);
 
 -- --------------------------------------------------------------------
 -- Test Fixtures Setup (Run as superuser / service context)
@@ -152,11 +152,39 @@ SELECT is(
   'Owner wildcard permission grants access to all modules'
 );
 
+-- Test 10: Sales has orders.transition (SEC-02)
+SELECT is(
+  public.has_permission('orders.transition', '33333333-3333-3333-3333-333333333333'::UUID),
+  true,
+  'Sales role has orders.transition permission'
+);
+
+-- Test 11: Sales has quotes.transition (SEC-02)
+SELECT is(
+  public.has_permission('quotes.transition', '33333333-3333-3333-3333-333333333333'::UUID),
+  true,
+  'Sales role has quotes.transition permission'
+);
+
+-- Test 12: Catalog Manager CANNOT transition orders (orders.transition is false)
+SELECT is(
+  public.has_permission('orders.transition', '44444444-4444-4444-4444-444444444444'::UUID),
+  false,
+  'Catalog Manager cannot transition order status'
+);
+
+-- Test 13: Viewer CANNOT transition quotes (quotes.transition is false)
+SELECT is(
+  public.has_permission('quotes.transition', '55555555-5555-5555-5555-555555555555'::UUID),
+  false,
+  'Viewer role cannot transition quote status'
+);
+
 -- --------------------------------------------------------------------
 -- 2. Session Simulation Under RLS
 -- --------------------------------------------------------------------
 
--- Test 10: Under Catalog Manager session, orders table returns zero rows
+-- Test 14: Under Catalog Manager session, orders table returns zero rows
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.role = 'authenticated';
 SET LOCAL request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
@@ -166,7 +194,7 @@ SELECT is_empty(
   'Catalog Manager session cannot view orders table due to RLS'
 );
 
--- Test 11: Under Sales session, orders table is accessible
+-- Test 15: Under Sales session, orders table is accessible
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.role = 'authenticated';
 SET LOCAL request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
@@ -177,7 +205,7 @@ SELECT is(
   'Sales session can view orders table via orders.read permission'
 );
 
--- Test 12: Sales session cannot see store settings
+-- Test 16: Sales session cannot see store settings
 SELECT is_empty(
   'SELECT * FROM public.store_settings WHERE key = ''rbac_test_key''',
   'Sales session cannot inspect store settings due to lack of settings.read'

@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 
-SELECT plan(9);
+SELECT plan(11);
 
 -- Test 1: Verify RLS is enabled on public catalog and commerce tables
 SELECT is(
@@ -84,6 +84,30 @@ SELECT throws_ok(
   $$,
   '42501',
   'Anonymous users cannot execute bootstrap_owner utility function'
+);
+
+-- Test 10: Anonymous CANNOT execute transition_order procedure (SEC-02 / CWE-639)
+SELECT throws_ok(
+  $$
+    SELECT public.transition_order(
+      '00000000-0000-0000-0000-000000000000'::UUID,
+      'cancelled'::public.order_status
+    )
+  $$,
+  '42501',
+  'Anonymous users cannot execute transition_order function'
+);
+
+-- Test 11: Anonymous CANNOT execute transition_quote procedure (SEC-02 / CWE-639)
+SELECT throws_ok(
+  $$
+    SELECT public.transition_quote(
+      '00000000-0000-0000-0000-000000000000'::UUID,
+      'rejected'::public.quote_status
+    )
+  $$,
+  '42501',
+  'Anonymous users cannot execute transition_quote function'
 );
 
 SELECT * FROM finish();

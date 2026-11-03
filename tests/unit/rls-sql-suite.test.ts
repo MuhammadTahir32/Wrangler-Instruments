@@ -63,6 +63,12 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       expect(content).toContain("public.bootstrap_owner");
       expect(content).toContain("'42501'");
     });
+
+    it("verifies anonymous execution of transition_order & transition_quote is strictly blocked (SEC-02)", () => {
+      expect(content).toContain("public.transition_order");
+      expect(content).toContain("public.transition_quote");
+      expect(content).toContain("'42501'");
+    });
   });
 
   describe("02_cross_customer_isolation.sql coverage", () => {
@@ -105,6 +111,13 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       expect(content).toContain("public.has_permission('catalog.read', '55555555-5555-5555-5555-555555555555'::UUID)");
       expect(content).toContain("public.has_permission('catalog.write', '55555555-5555-5555-5555-555555555555'::UUID)");
       expect(content).toContain("public.has_permission('orders.write', '55555555-5555-5555-5555-555555555555'::UUID)");
+    });
+
+    it("verifies state transition permissions for sales, catalog_manager, and viewer (SEC-02)", () => {
+      expect(content).toContain("public.has_permission('orders.transition', '33333333-3333-3333-3333-333333333333'::UUID)");
+      expect(content).toContain("public.has_permission('quotes.transition', '33333333-3333-3333-3333-333333333333'::UUID)");
+      expect(content).toContain("public.has_permission('orders.transition', '44444444-4444-4444-4444-444444444444'::UUID)");
+      expect(content).toContain("public.has_permission('quotes.transition', '55555555-5555-5555-5555-555555555555'::UUID)");
     });
 
     it("verifies owner wildcard grants all permissions", () => {

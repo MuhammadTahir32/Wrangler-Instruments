@@ -631,8 +631,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 
 -- --------------------------------------------------------------------
--- 4. FUNCTION: TRANSITION_ORDER
--- Enforces legal state machine transitions and adjusts inventory stock
+-- 4. FUNCTION: TRANSITION_ORDER (Hardened: SEC-02 / CWE-639 BOLA & CWE-426)
+-- Enforces legal state machine transitions, adjusts inventory stock,
+-- and validates caller authorization (orders.transition).
 -- --------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.transition_order(
   p_order_id UUID,
@@ -640,12 +641,42 @@ CREATE OR REPLACE FUNCTION public.transition_order(
   p_actor_id UUID DEFAULT NULL,
   p_comment TEXT DEFAULT NULL
 )
-RETURNS JSONB AS $$
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
 DECLARE
   v_order RECORD;
   v_item RECORD;
   v_is_legal BOOLEAN := false;
+  v_effective_actor_id UUID;
+  v_role TEXT;
 BEGIN
+  -- 0. Authorization & BOLA Safeguard (SEC-02 / CWE-639)
+  v_role := COALESCE(
+    current_setting('request.jwt.claim.role', true),
+    ''
+  );
+
+  IF v_role = 'anon' THEN
+    RAISE EXCEPTION 'Access denied: anonymous users cannot transition order states'
+      USING ERRCODE = '42501';
+  END IF;
+
+  -- Determine caller identity: authenticated JWT uid takes precedence over unverified p_actor_id
+  v_effective_actor_id := COALESCE(auth.uid(), p_actor_id);
+
+  IF NOT (
+    v_role = 'service_role'
+    OR current_user = 'postgres'
+    OR public.has_permission('orders.transition', v_effective_actor_id)
+    OR public.has_permission('orders.write', v_effective_actor_id)
+  ) THEN
+    RAISE EXCEPTION 'Access denied: caller lacks orders.transition permission'
+      USING ERRCODE = '42501';
+  END IF;
+
   -- 1. Fetch current order with row lock
   SELECT * INTO v_order FROM public.orders WHERE id = p_order_id FOR UPDATE;
 
@@ -703,7 +734,7 @@ BEGIN
         0,
         'reservation_cancellation',
         v_order.order_number,
-        p_actor_id,
+        v_effective_actor_id,
         'Released ' || v_item.quantity || ' reserved units due to order cancellation'
       );
     END LOOP;
@@ -731,7 +762,7 @@ BEGIN
         -v_item.quantity,
         'dispatch',
         v_order.order_number,
-        p_actor_id,
+        v_effective_actor_id,
         'Deducted ' || v_item.quantity || ' units for courier dispatch'
       );
     END LOOP;
@@ -755,7 +786,7 @@ BEGIN
     p_order_id,
     v_order.status,
     p_to_status,
-    p_actor_id,
+    v_effective_actor_id,
     'staff',
     COALESCE(p_comment, 'Status transitioned from ' || v_order.status || ' to ' || p_to_status)
   );
@@ -767,12 +798,20 @@ BEGIN
     'to_status', p_to_status
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
+
+-- Security hardening (SEC-02 / CWE-639 BOLA):
+-- Revoke execute from PUBLIC and anon; grant strictly to authenticated and service_role
+REVOKE ALL ON FUNCTION public.transition_order(UUID, order_status, UUID, TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.transition_order(UUID, order_status, UUID, TEXT) FROM anon;
+GRANT EXECUTE ON FUNCTION public.transition_order(UUID, order_status, UUID, TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.transition_order(UUID, order_status, UUID, TEXT) TO service_role;
 
 
 -- --------------------------------------------------------------------
--- 5. FUNCTION: TRANSITION_QUOTE
+-- 5. FUNCTION: TRANSITION_QUOTE (Hardened: SEC-02 / CWE-639 BOLA & CWE-426)
 -- Enforces legal RFQ dossier progression (quotes pipeline)
+-- and validates caller authorization (quotes.transition).
 -- --------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.transition_quote(
   p_quote_id UUID,
@@ -780,11 +819,41 @@ CREATE OR REPLACE FUNCTION public.transition_quote(
   p_actor_id UUID DEFAULT NULL,
   p_comment TEXT DEFAULT NULL
 )
-RETURNS JSONB AS $$
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
 DECLARE
   v_quote RECORD;
   v_is_legal BOOLEAN := false;
+  v_effective_actor_id UUID;
+  v_role TEXT;
 BEGIN
+  -- 0. Authorization & BOLA Safeguard (SEC-02 / CWE-639)
+  v_role := COALESCE(
+    current_setting('request.jwt.claim.role', true),
+    ''
+  );
+
+  IF v_role = 'anon' THEN
+    RAISE EXCEPTION 'Access denied: anonymous users cannot transition quote states'
+      USING ERRCODE = '42501';
+  END IF;
+
+  -- Determine caller identity: authenticated JWT uid takes precedence over unverified p_actor_id
+  v_effective_actor_id := COALESCE(auth.uid(), p_actor_id);
+
+  IF NOT (
+    v_role = 'service_role'
+    OR current_user = 'postgres'
+    OR public.has_permission('quotes.transition', v_effective_actor_id)
+    OR public.has_permission('quotes.write', v_effective_actor_id)
+  ) THEN
+    RAISE EXCEPTION 'Access denied: caller lacks quotes.transition permission'
+      USING ERRCODE = '42501';
+  END IF;
+
   SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id FOR UPDATE;
 
   IF v_quote IS NULL THEN
@@ -834,7 +903,7 @@ BEGIN
     p_quote_id,
     v_quote.status,
     p_to_status,
-    p_actor_id,
+    v_effective_actor_id,
     'staff',
     COALESCE(p_comment, 'Quote transitioned to ' || p_to_status)
   );
@@ -846,7 +915,14 @@ BEGIN
     'to_status', p_to_status
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
+
+-- Security hardening (SEC-02 / CWE-639 BOLA):
+-- Revoke execute from PUBLIC and anon; grant strictly to authenticated and service_role
+REVOKE ALL ON FUNCTION public.transition_quote(UUID, quote_status, UUID, TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.transition_quote(UUID, quote_status, UUID, TEXT) FROM anon;
+GRANT EXECUTE ON FUNCTION public.transition_quote(UUID, quote_status, UUID, TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.transition_quote(UUID, quote_status, UUID, TEXT) TO service_role;
 
 
 -- --------------------------------------------------------------------

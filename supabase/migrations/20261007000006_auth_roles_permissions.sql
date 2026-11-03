@@ -74,7 +74,7 @@ BEGIN
   VALUES
     (role_owner_id, '*'),
     (role_owner_id, 'orders.read'), (role_owner_id, 'orders.write'), (role_owner_id, 'orders.transition'),
-    (role_owner_id, 'quotes.read'), (role_owner_id, 'quotes.write'), (role_owner_id, 'quotes.price'),
+    (role_owner_id, 'quotes.read'), (role_owner_id, 'quotes.write'), (role_owner_id, 'quotes.price'), (role_owner_id, 'quotes.transition'),
     (role_owner_id, 'catalog.read'), (role_owner_id, 'catalog.write'), (role_owner_id, 'catalog.publish'),
     (role_owner_id, 'inventory.read'), (role_owner_id, 'inventory.adjust'),
     (role_owner_id, 'customers.read'), (role_owner_id, 'customers.write'),
@@ -88,7 +88,7 @@ BEGIN
   INSERT INTO public.role_permissions (role_id, permission)
   VALUES
     (role_admin_id, 'orders.read'), (role_admin_id, 'orders.write'), (role_admin_id, 'orders.transition'),
-    (role_admin_id, 'quotes.read'), (role_admin_id, 'quotes.write'), (role_admin_id, 'quotes.price'),
+    (role_admin_id, 'quotes.read'), (role_admin_id, 'quotes.write'), (role_admin_id, 'quotes.price'), (role_admin_id, 'quotes.transition'),
     (role_admin_id, 'catalog.read'), (role_admin_id, 'catalog.write'), (role_admin_id, 'catalog.publish'),
     (role_admin_id, 'inventory.read'), (role_admin_id, 'inventory.adjust'),
     (role_admin_id, 'customers.read'), (role_admin_id, 'customers.write'),
@@ -101,7 +101,7 @@ BEGIN
   INSERT INTO public.role_permissions (role_id, permission)
   VALUES
     (role_sales_id, 'orders.read'), (role_sales_id, 'orders.write'), (role_sales_id, 'orders.transition'),
-    (role_sales_id, 'quotes.read'), (role_sales_id, 'quotes.write'), (role_sales_id, 'quotes.price'),
+    (role_sales_id, 'quotes.read'), (role_sales_id, 'quotes.write'), (role_sales_id, 'quotes.price'), (role_sales_id, 'quotes.transition'),
     (role_sales_id, 'catalog.read'),
     (role_sales_id, 'inventory.read'),
     (role_sales_id, 'customers.read'), (role_sales_id, 'customers.write')

@@ -227,6 +227,39 @@ describe("SQL Business Functions & Stored Procedures (P3-10)", () => {
       expect(orderTransition.to_status).toBe("confirmed");
       expect(quoteTransition.to_status).toBe("under_review");
     });
+
+    describe("SEC-02 Authorization & BOLA Invariants (CWE-639)", () => {
+      it("enforces permission checks in transition_order", () => {
+        expect(sql).toContain("orders.transition");
+        expect(sql).toContain("caller lacks orders.transition permission");
+        expect(sql).toContain("anonymous users cannot transition order states");
+      });
+
+      it("enforces permission checks in transition_quote", () => {
+        expect(sql).toContain("quotes.transition");
+        expect(sql).toContain("caller lacks quotes.transition permission");
+        expect(sql).toContain("anonymous users cannot transition quote states");
+      });
+
+      it("revokes execution from PUBLIC and anon for both transition functions", () => {
+        expect(sql).toContain("REVOKE ALL ON FUNCTION public.transition_order(UUID, order_status, UUID, TEXT) FROM PUBLIC;");
+        expect(sql).toContain("REVOKE ALL ON FUNCTION public.transition_order(UUID, order_status, UUID, TEXT) FROM anon;");
+        expect(sql).toContain("REVOKE ALL ON FUNCTION public.transition_quote(UUID, quote_status, UUID, TEXT) FROM PUBLIC;");
+        expect(sql).toContain("REVOKE ALL ON FUNCTION public.transition_quote(UUID, quote_status, UUID, TEXT) FROM anon;");
+      });
+
+      it("grants execution strictly to authenticated and service_role", () => {
+        expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.transition_order(UUID, order_status, UUID, TEXT) TO authenticated;");
+        expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.transition_order(UUID, order_status, UUID, TEXT) TO service_role;");
+        expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.transition_quote(UUID, quote_status, UUID, TEXT) TO authenticated;");
+        expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.transition_quote(UUID, quote_status, UUID, TEXT) TO service_role;");
+      });
+
+      it("pins search_path to public, pg_temp on transition functions", () => {
+        expect(sql).toMatch(/CREATE OR REPLACE FUNCTION public\.transition_order[\s\S]*?SET search_path = public, pg_temp/);
+        expect(sql).toMatch(/CREATE OR REPLACE FUNCTION public\.transition_quote[\s\S]*?SET search_path = public, pg_temp/);
+      });
+    });
   });
 
   describe("adjust_stock double-entry inventory ledger", () => {
