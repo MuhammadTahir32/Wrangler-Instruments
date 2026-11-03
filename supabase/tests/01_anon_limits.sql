@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 
-SELECT plan(13);
+SELECT plan(15);
 
 -- Test 1: Verify RLS is enabled on public catalog and commerce tables
 SELECT is(
@@ -128,6 +128,24 @@ SELECT throws_ok(
 SELECT is_empty(
   'SELECT * FROM public.v_quote_magic_status',
   'Anonymous users cannot enumerate quotes or magic tokens via v_quote_magic_status'
+);
+
+-- Test 14: Anonymous CANNOT execute place_cod_order directly (SEC-08 / CWE-306)
+SELECT throws_ok(
+  $$
+    SELECT public.place_cod_order('{}'::jsonb, 'test_key')
+  $$,
+  '42501',
+  'Anonymous users cannot execute place_cod_order function directly'
+);
+
+-- Test 15: Anonymous CANNOT execute submit_quote directly (SEC-08 / CWE-306)
+SELECT throws_ok(
+  $$
+    SELECT public.submit_quote('{}'::jsonb)
+  $$,
+  '42501',
+  'Anonymous users cannot execute submit_quote function directly'
 );
 
 SELECT * FROM finish();

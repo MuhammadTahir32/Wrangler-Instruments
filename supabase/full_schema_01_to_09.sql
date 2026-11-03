@@ -2821,3 +2821,15 @@ REVOKE ALL ON FUNCTION public.adjust_stock(UUID, TEXT, INT, TEXT, TEXT, UUID, TE
 GRANT EXECUTE ON FUNCTION public.adjust_stock(UUID, TEXT, INT, TEXT, TEXT, UUID, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.adjust_stock(UUID, TEXT, INT, TEXT, TEXT, UUID, TEXT) TO service_role;
 
+-- Security hardening (SEC-08 / CWE-306): Direct PostgREST RPC bypass of Edge Turnstile on COD & Quote submission
+-- Revoke execute from PUBLIC and anon on place_cod_order & submit_quote; grant strictly to authenticated and service_role
+REVOKE ALL ON FUNCTION public.place_cod_order(JSONB, TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.place_cod_order(JSONB, TEXT) FROM anon;
+GRANT EXECUTE ON FUNCTION public.place_cod_order(JSONB, TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.place_cod_order(JSONB, TEXT) TO service_role;
+
+REVOKE ALL ON FUNCTION public.submit_quote(JSONB) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.submit_quote(JSONB) FROM anon;
+GRANT EXECUTE ON FUNCTION public.submit_quote(JSONB) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.submit_quote(JSONB) TO service_role;
+

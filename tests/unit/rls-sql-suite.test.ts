@@ -79,6 +79,13 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       expect(content).toContain("SELECT * FROM public.v_quote_magic_status");
       expect(content).toContain("Anonymous users cannot enumerate quotes or magic tokens via v_quote_magic_status");
     });
+
+    it("verifies anonymous cannot directly execute place_cod_order or submit_quote (SEC-08)", () => {
+      expect(content).toContain("public.place_cod_order");
+      expect(content).toContain("public.submit_quote");
+      expect(content).toContain("Anonymous users cannot execute place_cod_order function directly");
+      expect(content).toContain("Anonymous users cannot execute submit_quote function directly");
+    });
   });
 
   describe("02_cross_customer_isolation.sql coverage", () => {
@@ -193,6 +200,34 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       );
       expect(viewMatch).toBeDefined();
       expect(viewMatch?.[0]).not.toContain("magic_token_hash");
+    });
+  });
+
+  describe("SEC-08: Revoke anon execution on place_cod_order & submit_quote (CWE-306)", () => {
+    const migrationFile = path.resolve(process.cwd(), "supabase/migrations/20261007000009_business_functions.sql");
+    const fullSchemaFile = path.resolve(process.cwd(), "supabase/full_schema_01_to_09.sql");
+    const allInOneFile = path.resolve(process.cwd(), "supabase/full_setup_all_in_one.sql");
+
+    const migrationContent = fs.readFileSync(migrationFile, "utf-8");
+    const fullSchemaContent = fs.readFileSync(fullSchemaFile, "utf-8");
+    const allInOneContent = fs.readFileSync(allInOneFile, "utf-8");
+
+    it("revokes execute on place_cod_order from PUBLIC and anon; grants to service_role", () => {
+      [migrationContent, fullSchemaContent, allInOneContent].forEach((sql) => {
+        expect(sql).toContain("REVOKE ALL ON FUNCTION public.place_cod_order(JSONB, TEXT) FROM PUBLIC;");
+        expect(sql).toContain("REVOKE ALL ON FUNCTION public.place_cod_order(JSONB, TEXT) FROM anon;");
+        expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.place_cod_order(JSONB, TEXT) TO authenticated;");
+        expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.place_cod_order(JSONB, TEXT) TO service_role;");
+      });
+    });
+
+    it("revokes execute on submit_quote from PUBLIC and anon; grants to service_role", () => {
+      [migrationContent, fullSchemaContent, allInOneContent].forEach((sql) => {
+        expect(sql).toContain("REVOKE ALL ON FUNCTION public.submit_quote(JSONB) FROM PUBLIC;");
+        expect(sql).toContain("REVOKE ALL ON FUNCTION public.submit_quote(JSONB) FROM anon;");
+        expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.submit_quote(JSONB) TO authenticated;");
+        expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.submit_quote(JSONB) TO service_role;");
+      });
     });
   });
 });
