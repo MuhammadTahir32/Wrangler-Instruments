@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 
-SELECT plan(12);
+SELECT plan(13);
 
 -- Test 1: Verify RLS is enabled on public catalog and commerce tables
 SELECT is(
@@ -122,6 +122,12 @@ SELECT throws_ok(
   $$,
   '42501',
   'Anonymous users cannot execute adjust_stock function'
+);
+
+-- Test 13: Anonymous CANNOT dump quotes or magic tokens via v_quote_magic_status (SEC-06 / CWE-200)
+SELECT is_empty(
+  'SELECT * FROM public.v_quote_magic_status',
+  'Anonymous users cannot enumerate quotes or magic tokens via v_quote_magic_status'
 );
 
 SELECT * FROM finish();

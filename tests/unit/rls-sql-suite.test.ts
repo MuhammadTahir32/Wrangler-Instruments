@@ -74,6 +74,11 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       expect(content).toContain("public.adjust_stock");
       expect(content).toContain("'42501'");
     });
+
+    it("verifies anonymous cannot dump quotes or magic tokens via v_quote_magic_status (SEC-06)", () => {
+      expect(content).toContain("SELECT * FROM public.v_quote_magic_status");
+      expect(content).toContain("Anonymous users cannot enumerate quotes or magic tokens via v_quote_magic_status");
+    });
   });
 
   describe("02_cross_customer_isolation.sql coverage", () => {
@@ -158,6 +163,36 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       expect(content).toContain("Duplicate email outbox idempotency_key");
       expect(content).toContain("Duplicate quote magic_token_hash");
       expect(content).toContain("'23505'"); // unique_violation
+    });
+  });
+
+  describe("SEC-06: v_quote_magic_status Security Invoker & Token Protection", () => {
+    const migrationFile = path.resolve(process.cwd(), "supabase/migrations/20261007000007_rls_policies_and_views.sql");
+    const fullSchemaFile = path.resolve(process.cwd(), "supabase/full_schema_01_to_09.sql");
+    const allInOneFile = path.resolve(process.cwd(), "supabase/full_setup_all_in_one.sql");
+
+    const migrationContent = fs.readFileSync(migrationFile, "utf-8");
+    const fullSchemaContent = fs.readFileSync(fullSchemaFile, "utf-8");
+    const allInOneContent = fs.readFileSync(allInOneFile, "utf-8");
+
+    it("enforces WITH (security_invoker = true) across migration and schema bundles", () => {
+      expect(migrationContent).toMatch(
+        /CREATE OR REPLACE VIEW public\.v_quote_magic_status\s+WITH\s*\(\s*security_invoker\s*=\s*true\s*\)\s+AS/i
+      );
+      expect(fullSchemaContent).toMatch(
+        /CREATE OR REPLACE VIEW public\.v_quote_magic_status\s+WITH\s*\(\s*security_invoker\s*=\s*true\s*\)\s+AS/i
+      );
+      expect(allInOneContent).toMatch(
+        /CREATE OR REPLACE VIEW public\.v_quote_magic_status\s+WITH\s*\(\s*security_invoker\s*=\s*true\s*\)\s+AS/i
+      );
+    });
+
+    it("strips magic_token_hash from public view column selection to prevent enumeration (CWE-200)", () => {
+      const viewMatch = migrationContent.match(
+        /CREATE OR REPLACE VIEW public\.v_quote_magic_status[\s\S]*?FROM public\.quotes/i
+      );
+      expect(viewMatch).toBeDefined();
+      expect(viewMatch?.[0]).not.toContain("magic_token_hash");
     });
   });
 });

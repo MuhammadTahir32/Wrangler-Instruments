@@ -332,10 +332,11 @@ JOIN public.categories c ON c.id = p.primary_category_id
 WHERE p.status = 'active';
 
 -- Magic Link Public Quote DTO View (Excludes internal notes & sensitive staff data)
-CREATE OR REPLACE VIEW public.v_quote_magic_status AS
+-- Hardened with security_invoker = true to enforce RLS and stripped magic_token_hash (SEC-06 / CWE-200)
+CREATE OR REPLACE VIEW public.v_quote_magic_status
+WITH (security_invoker = true) AS
 SELECT
   q.quote_number,
-  q.magic_token_hash,
   q.status,
   q.target_currency,
   q.incoterm,
