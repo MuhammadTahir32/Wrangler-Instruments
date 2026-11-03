@@ -110,13 +110,115 @@ export function applySecurityHeaders(
 }
 
 // =============================================================================
-// 2. Sliding-Window Rate Limiting Engine
+// 2. Sliding-Window Rate Limiting Engine (Hardened for Edge & KV: SEC-07 / CWE-799)
 // =============================================================================
+
+import { RATE_LIMIT_MATRIX } from "./edge-security/config";
+import type { RateLimitRule } from "./edge-security/types";
+
+/**
+ * Storage adapter interface for distributed edge rate limiting (SEC-07 / CWE-799)
+ */
+export interface RateLimitStorage {
+  get(key: string): Promise<number[] | null> | number[] | null;
+  set(key: string, timestamps: number[], ttlSeconds: number): Promise<void> | void;
+  delete(key: string): Promise<void> | void;
+  clear?(): Promise<void> | void;
+}
+
+/**
+ * Default in-memory rate limiting storage backend (for local dev and testing).
+ */
+export class MemoryRateLimitStorage implements RateLimitStorage {
+  private readonly hits: Map<string, number[]> = new Map();
+
+  public get(key: string): number[] | null {
+    return this.hits.get(key) ?? null;
+  }
+
+  public set(key: string, timestamps: number[]): void {
+    this.hits.set(key, timestamps);
+  }
+
+  public delete(key: string): void {
+    this.hits.delete(key);
+  }
+
+  public clear(): void {
+    this.hits.clear();
+  }
+
+  public prune(windowMs: number, now: number = Date.now()): void {
+    const windowStart = now - windowMs;
+    for (const [key, timestamps] of this.hits.entries()) {
+      const active = timestamps.filter((t) => t > windowStart);
+      if (active.length === 0) {
+        this.hits.delete(key);
+      } else {
+        this.hits.set(key, active);
+      }
+    }
+  }
+}
+
+/**
+ * Cloudflare KV-like interface for distributed edge worker storage.
+ */
+export interface KVNamespaceLike {
+  get(key: string, type?: "text" | "json"): Promise<unknown>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+  delete(key: string): Promise<void>;
+}
+
+/**
+ * Cloudflare KV storage adapter persisting rate limits across global edge isolates (SEC-07 / CWE-799).
+ */
+export class CloudflareKVRateLimitStorage implements RateLimitStorage {
+  private readonly kv: KVNamespaceLike;
+  private readonly prefix: string;
+
+  constructor(kv: KVNamespaceLike, prefix = "rl:") {
+    this.kv = kv;
+    this.prefix = prefix;
+  }
+
+  public async get(key: string): Promise<number[] | null> {
+    try {
+      const data = await this.kv.get(`${this.prefix}${key}`, "json");
+      if (Array.isArray(data) && data.every((item) => typeof item === "number")) {
+        return data as number[];
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  public async set(key: string, timestamps: number[], ttlSeconds: number): Promise<void> {
+    try {
+      // Cloudflare KV minimum TTL is 60 seconds
+      const expirationTtl = Math.max(60, ttlSeconds);
+      await this.kv.put(`${this.prefix}${key}`, JSON.stringify(timestamps), { expirationTtl });
+    } catch {
+      // Gracefully fall back if KV is temporarily unavailable
+    }
+  }
+
+  public async delete(key: string): Promise<void> {
+    try {
+      await this.kv.delete(`${this.prefix}${key}`);
+    } catch {
+      // Fall back
+    }
+  }
+}
 
 export interface RateLimitConfig {
   windowMs: number;
   maxRequests: number;
   name?: string;
+  storage?: RateLimitStorage;
+  edgeRuleId?: string;
 }
 
 export interface RateLimitResult {
@@ -130,18 +232,44 @@ export class SlidingWindowRateLimiter {
   private readonly windowMs: number;
   private readonly maxRequests: number;
   public readonly name: string;
-  private readonly hits: Map<string, number[]>;
+  public readonly edgeRuleId?: string;
+  private readonly storage: RateLimitStorage;
+  private readonly memoryCache: Map<string, number[]>;
 
   constructor(config: RateLimitConfig) {
     this.windowMs = config.windowMs;
     this.maxRequests = config.maxRequests;
     this.name = config.name ?? "default";
-    this.hits = new Map();
+    this.edgeRuleId = config.edgeRuleId;
+    this.storage = config.storage ?? new MemoryRateLimitStorage();
+    this.memoryCache = new Map();
+  }
+
+  public isDistributed(): boolean {
+    return !(this.storage instanceof MemoryRateLimitStorage);
+  }
+
+  public getEdgeRule(): RateLimitRule | undefined {
+    if (!this.edgeRuleId) return undefined;
+    return RATE_LIMIT_MATRIX.find((r) => r.id === this.edgeRuleId);
+  }
+
+  public withStorage(storage: RateLimitStorage): SlidingWindowRateLimiter {
+    return new SlidingWindowRateLimiter({
+      windowMs: this.windowMs,
+      maxRequests: this.maxRequests,
+      name: this.name,
+      edgeRuleId: this.edgeRuleId,
+      storage,
+    });
   }
 
   public check(key: string, now: number = Date.now()): RateLimitResult {
     const windowStart = now - this.windowMs;
-    const existingHits = this.hits.get(key) ?? [];
+    const syncHits = this.storage.get(key);
+    const existingHits = Array.isArray(syncHits)
+      ? syncHits
+      : (this.memoryCache.get(key) ?? []);
 
     // Filter hits within the sliding window
     const validHits = existingHits.filter((timestamp) => timestamp > windowStart);
@@ -160,7 +288,47 @@ export class SlidingWindowRateLimiter {
 
     // Register new hit
     validHits.push(now);
-    this.hits.set(key, validHits);
+    this.memoryCache.set(key, validHits);
+    const ttlSeconds = Math.ceil(this.windowMs / 1000);
+    void this.storage.set(key, validHits, ttlSeconds);
+
+    return {
+      allowed: true,
+      limit: this.maxRequests,
+      remaining: Math.max(0, this.maxRequests - validHits.length),
+      resetMs: this.windowMs,
+    };
+  }
+
+  public async checkAsync(key: string, now: number = Date.now()): Promise<RateLimitResult> {
+    const windowStart = now - this.windowMs;
+    let existingHits: number[] = [];
+
+    const storedHits = await this.storage.get(key);
+    if (Array.isArray(storedHits)) {
+      existingHits = storedHits;
+    } else {
+      existingHits = this.memoryCache.get(key) ?? [];
+    }
+
+    const validHits = existingHits.filter((timestamp) => timestamp > windowStart);
+
+    if (validHits.length >= this.maxRequests) {
+      const oldestHit = validHits[0] ?? now;
+      const resetMs = oldestHit + this.windowMs - now;
+
+      return {
+        allowed: false,
+        limit: this.maxRequests,
+        remaining: 0,
+        resetMs: Math.max(0, resetMs),
+      };
+    }
+
+    validHits.push(now);
+    const ttlSeconds = Math.ceil(this.windowMs / 1000);
+    await this.storage.set(key, validHits, ttlSeconds);
+    this.memoryCache.set(key, validHits);
 
     return {
       allowed: true,
@@ -180,49 +348,72 @@ export class SlidingWindowRateLimiter {
   }
 
   public prune(now: number = Date.now()): void {
+    if (this.storage instanceof MemoryRateLimitStorage) {
+      this.storage.prune(this.windowMs, now);
+    }
     const windowStart = now - this.windowMs;
-    for (const [key, timestamps] of this.hits.entries()) {
+    for (const [key, timestamps] of this.memoryCache.entries()) {
       const active = timestamps.filter((t) => t > windowStart);
       if (active.length === 0) {
-        this.hits.delete(key);
+        this.memoryCache.delete(key);
       } else {
-        this.hits.set(key, active);
+        this.memoryCache.set(key, active);
       }
     }
   }
 
   public reset(key?: string): void {
     if (key) {
-      this.hits.delete(key);
+      this.memoryCache.delete(key);
+      void this.storage.delete(key);
     } else {
-      this.hits.clear();
+      this.memoryCache.clear();
+      if (this.storage.clear) {
+        void this.storage.clear();
+      }
+    }
+  }
+
+  public async resetAsync(key?: string): Promise<void> {
+    if (key) {
+      this.memoryCache.delete(key);
+      await this.storage.delete(key);
+    } else {
+      this.memoryCache.clear();
+      if (this.storage.clear) {
+        await this.storage.clear();
+      }
     }
   }
 }
 
-// Pre-configured limiters for critical public write avenues
+// Pre-configured limiters for critical public write avenues with Cloudflare Edge linkage (SEC-07)
 export const INQUIRY_RATE_LIMITER = new SlidingWindowRateLimiter({
   name: "contact_inquiry",
   windowMs: 10 * 60 * 1000, // 10 minutes
   maxRequests: 5,
+  edgeRuleId: "rl-api-writes",
 });
 
 export const RFQ_RATE_LIMITER = new SlidingWindowRateLimiter({
   name: "quote_rfq",
   windowMs: 10 * 60 * 1000, // 10 minutes
   maxRequests: 5,
+  edgeRuleId: "rl-quote-intake",
 });
 
 export const COD_CHECKOUT_RATE_LIMITER = new SlidingWindowRateLimiter({
   name: "cod_checkout",
   windowMs: 15 * 60 * 1000, // 15 minutes
   maxRequests: 5,
+  edgeRuleId: "rl-cod-checkout",
 });
 
 export const AUTH_RATE_LIMITER = new SlidingWindowRateLimiter({
   name: "auth_attempt",
   windowMs: 15 * 60 * 1000, // 15 minutes
   maxRequests: 5,
+  edgeRuleId: "rl-auth-bruteforce",
 });
 
 // =============================================================================

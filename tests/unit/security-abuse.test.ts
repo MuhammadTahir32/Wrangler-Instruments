@@ -6,6 +6,13 @@ import {
   buildContentSecurityPolicy,
   CANONICAL_SECURITY_HEADERS,
   SlidingWindowRateLimiter,
+  MemoryRateLimitStorage,
+  CloudflareKVRateLimitStorage,
+  INQUIRY_RATE_LIMITER,
+  RFQ_RATE_LIMITER,
+  COD_CHECKOUT_RATE_LIMITER,
+  AUTH_RATE_LIMITER,
+  type KVNamespaceLike,
   sanitizeUploadFilename,
   DISALLOWED_EXTENSIONS,
   verifyOrderAccess,
@@ -131,6 +138,108 @@ describe("Security, Abuse Prevention & RLS Verification Suite (P9-06)", () => {
       const renewedRes = limiter.check("client-c", futureTime);
       expect(renewedRes.allowed).toBe(true);
       expect(renewedRes.remaining).toBe(2);
+    });
+
+    it("links pre-configured limiters to Cloudflare Edge RATE_LIMIT_MATRIX rules (SEC-07)", () => {
+      expect(INQUIRY_RATE_LIMITER.edgeRuleId).toBe("rl-api-writes");
+      expect(INQUIRY_RATE_LIMITER.getEdgeRule()?.id).toBe("rl-api-writes");
+      expect(INQUIRY_RATE_LIMITER.getEdgeRule()?.action).toBe("managed_challenge");
+
+      expect(RFQ_RATE_LIMITER.edgeRuleId).toBe("rl-quote-intake");
+      expect(RFQ_RATE_LIMITER.getEdgeRule()?.id).toBe("rl-quote-intake");
+      expect(RFQ_RATE_LIMITER.getEdgeRule()?.action).toBe("managed_challenge");
+
+      expect(COD_CHECKOUT_RATE_LIMITER.edgeRuleId).toBe("rl-cod-checkout");
+      expect(COD_CHECKOUT_RATE_LIMITER.getEdgeRule()?.id).toBe("rl-cod-checkout");
+
+      expect(AUTH_RATE_LIMITER.edgeRuleId).toBe("rl-auth-bruteforce");
+      expect(AUTH_RATE_LIMITER.getEdgeRule()?.id).toBe("rl-auth-bruteforce");
+      expect(AUTH_RATE_LIMITER.getEdgeRule()?.action).toBe("block_429");
+    });
+
+    it("persists distributed rate limits across simulated edge isolates via CloudflareKVRateLimitStorage (SEC-07 / CWE-799)", async () => {
+      const kvStore = new Map<string, string>();
+      const mockKv: KVNamespaceLike = {
+        async get(key: string, type?: "text" | "json") {
+          const val = kvStore.get(key);
+          if (!val) return null;
+          return type === "json" ? JSON.parse(val) : val;
+        },
+        async put(key: string, value: string) {
+          kvStore.set(key, value);
+        },
+        async delete(key: string) {
+          kvStore.delete(key);
+        },
+      };
+
+      const kvStorage = new CloudflareKVRateLimitStorage(mockKv, "test-rl:");
+
+      // Simulate Isolate A (e.g. Frankfurt edge) and Isolate B (e.g. Dubai edge)
+      const isolateA = new SlidingWindowRateLimiter({
+        name: "distributed_test",
+        windowMs: 60000,
+        maxRequests: 3,
+        storage: kvStorage,
+      });
+
+      const isolateB = new SlidingWindowRateLimiter({
+        name: "distributed_test",
+        windowMs: 60000,
+        maxRequests: 3,
+        storage: kvStorage,
+      });
+
+      expect(isolateA.isDistributed()).toBe(true);
+      expect(isolateB.isDistributed()).toBe(true);
+
+      const now = 2000000;
+      // Request 1 arrives at Isolate A
+      const res1 = await isolateA.checkAsync("client-global-ip", now);
+      expect(res1.allowed).toBe(true);
+      expect(res1.remaining).toBe(2);
+
+      // Request 2 arrives at Isolate B (different worker isolate, shared KV)
+      const res2 = await isolateB.checkAsync("client-global-ip", now + 50);
+      expect(res2.allowed).toBe(true);
+      expect(res2.remaining).toBe(1);
+
+      // Request 3 arrives at Isolate A
+      const res3 = await isolateA.checkAsync("client-global-ip", now + 100);
+      expect(res3.allowed).toBe(true);
+      expect(res3.remaining).toBe(0);
+
+      // Request 4 arrives at Isolate B — must be BLOCKED across distributed edge
+      const res4 = await isolateB.checkAsync("client-global-ip", now + 150);
+      expect(res4.allowed).toBe(false);
+      expect(res4.remaining).toBe(0);
+      expect(res4.resetMs).toBeGreaterThan(0);
+    });
+
+    it("handles KV network faults gracefully without throwing", async () => {
+      const brokenKv: KVNamespaceLike = {
+        async get() {
+          throw new Error("Cloudflare KV connection timeout");
+        },
+        async put() {
+          throw new Error("Cloudflare KV write failure");
+        },
+        async delete() {
+          throw new Error("Cloudflare KV delete failure");
+        },
+      };
+
+      const resilientLimiter = new SlidingWindowRateLimiter({
+        name: "faulty_kv_test",
+        windowMs: 60000,
+        maxRequests: 5,
+        storage: new CloudflareKVRateLimitStorage(brokenKv),
+      });
+
+      // Must fall back to local memory without crashing
+      const result = await resilientLimiter.checkAsync("ip-test-fault");
+      expect(result.allowed).toBe(true);
+      expect(result.remaining).toBe(4);
     });
   });
 
