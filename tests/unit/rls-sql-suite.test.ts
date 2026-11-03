@@ -69,6 +69,11 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       expect(content).toContain("public.transition_quote");
       expect(content).toContain("'42501'");
     });
+
+    it("verifies anonymous execution of adjust_stock is strictly blocked (SEC-03)", () => {
+      expect(content).toContain("public.adjust_stock");
+      expect(content).toContain("'42501'");
+    });
   });
 
   describe("02_cross_customer_isolation.sql coverage", () => {
@@ -118,6 +123,12 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       expect(content).toContain("public.has_permission('quotes.transition', '33333333-3333-3333-3333-333333333333'::UUID)");
       expect(content).toContain("public.has_permission('orders.transition', '44444444-4444-4444-4444-444444444444'::UUID)");
       expect(content).toContain("public.has_permission('quotes.transition', '55555555-5555-5555-5555-555555555555'::UUID)");
+    });
+
+    it("verifies inventory.adjust permissions for catalog_manager, sales, and viewer (SEC-03)", () => {
+      expect(content).toContain("public.has_permission('inventory.adjust', '44444444-4444-4444-4444-444444444444'::UUID)");
+      expect(content).toContain("public.has_permission('inventory.adjust', '33333333-3333-3333-3333-333333333333'::UUID)");
+      expect(content).toContain("public.has_permission('inventory.adjust', '55555555-5555-5555-5555-555555555555'::UUID)");
     });
 
     it("verifies owner wildcard grants all permissions", () => {

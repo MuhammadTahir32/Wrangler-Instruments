@@ -285,5 +285,27 @@ describe("SQL Business Functions & Stored Procedures (P3-10)", () => {
         stockResult.on_hand_quantity - stockResult.allocated_quantity
       );
     });
+
+    describe("SEC-03 Authorization & Stock Manipulation Invariants (CWE-862)", () => {
+      it("enforces inventory.adjust permission check in adjust_stock", () => {
+        expect(sql).toContain("inventory.adjust");
+        expect(sql).toContain("caller lacks inventory.adjust permission");
+        expect(sql).toContain("anonymous users cannot adjust inventory stock");
+      });
+
+      it("revokes execution from PUBLIC and anon for adjust_stock", () => {
+        expect(sql).toContain("REVOKE ALL ON FUNCTION public.adjust_stock(UUID, TEXT, INT, TEXT, TEXT, UUID, TEXT) FROM PUBLIC;");
+        expect(sql).toContain("REVOKE ALL ON FUNCTION public.adjust_stock(UUID, TEXT, INT, TEXT, TEXT, UUID, TEXT) FROM anon;");
+      });
+
+      it("grants execution strictly to authenticated and service_role", () => {
+        expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.adjust_stock(UUID, TEXT, INT, TEXT, TEXT, UUID, TEXT) TO authenticated;");
+        expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.adjust_stock(UUID, TEXT, INT, TEXT, TEXT, UUID, TEXT) TO service_role;");
+      });
+
+      it("pins search_path to public, pg_temp on adjust_stock", () => {
+        expect(sql).toMatch(/CREATE OR REPLACE FUNCTION public\.adjust_stock[\s\S]*?SET search_path = public, pg_temp/);
+      });
+    });
   });
 });

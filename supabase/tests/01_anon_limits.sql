@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 
-SELECT plan(11);
+SELECT plan(12);
 
 -- Test 1: Verify RLS is enabled on public catalog and commerce tables
 SELECT is(
@@ -108,6 +108,20 @@ SELECT throws_ok(
   $$,
   '42501',
   'Anonymous users cannot execute transition_quote function'
+);
+
+-- Test 12: Anonymous CANNOT execute adjust_stock procedure (SEC-03 / CWE-862)
+SELECT throws_ok(
+  $$
+    SELECT public.adjust_stock(
+      '00000000-0000-0000-0000-000000000000'::UUID,
+      'SIALKOT_CENTRAL',
+      10,
+      'tampered_stock_delta'
+    )
+  $$,
+  '42501',
+  'Anonymous users cannot execute adjust_stock function'
 );
 
 SELECT * FROM finish();

@@ -2693,8 +2693,9 @@ GRANT EXECUTE ON FUNCTION public.transition_quote(UUID, quote_status, UUID, TEXT
 
 
 -- --------------------------------------------------------------------
--- 6. FUNCTION: ADJUST_STOCK
+-- 6. FUNCTION: ADJUST_STOCK (Hardened: SEC-03 / CWE-862 & CWE-426)
 -- Performs double-entry ledger adjustment on warehouse inventory levels
+-- and validates caller authorization (inventory.adjust).
 -- --------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.adjust_stock(
   p_variant_id UUID,
@@ -2705,11 +2706,40 @@ CREATE OR REPLACE FUNCTION public.adjust_stock(
   p_actor_id UUID DEFAULT NULL,
   p_notes TEXT DEFAULT NULL
 )
-RETURNS JSONB AS $$
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
 DECLARE
   v_inv RECORD;
   v_new_on_hand INT;
+  v_effective_actor_id UUID;
+  v_role TEXT;
 BEGIN
+  -- 0. Authorization & CWE-862 Safeguard (SEC-03)
+  v_role := COALESCE(
+    current_setting('request.jwt.claim.role', true),
+    ''
+  );
+
+  IF v_role = 'anon' THEN
+    RAISE EXCEPTION 'Access denied: anonymous users cannot adjust inventory stock'
+      USING ERRCODE = '42501';
+  END IF;
+
+  -- Determine caller identity: authenticated JWT uid takes precedence over unverified p_actor_id
+  v_effective_actor_id := COALESCE(auth.uid(), p_actor_id);
+
+  IF NOT (
+    v_role = 'service_role'
+    OR current_user = 'postgres'
+    OR public.has_permission('inventory.adjust', v_effective_actor_id)
+  ) THEN
+    RAISE EXCEPTION 'Access denied: caller lacks inventory.adjust permission'
+      USING ERRCODE = '42501';
+  END IF;
+
   -- 1. Lock or Insert inventory level row
   SELECT * INTO v_inv
   FROM public.inventory_levels
@@ -2768,7 +2798,7 @@ BEGIN
     p_delta,
     p_reason,
     p_reference_id,
-    p_actor_id,
+    v_effective_actor_id,
     p_notes
   );
 
@@ -2781,5 +2811,12 @@ BEGIN
     'available_quantity', (v_inv.on_hand_quantity - v_inv.allocated_quantity)
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
+
+-- Security hardening (SEC-03 / CWE-862):
+-- Revoke execute from PUBLIC and anon; grant strictly to authenticated and service_role
+REVOKE ALL ON FUNCTION public.adjust_stock(UUID, TEXT, INT, TEXT, TEXT, UUID, TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.adjust_stock(UUID, TEXT, INT, TEXT, TEXT, UUID, TEXT) FROM anon;
+GRANT EXECUTE ON FUNCTION public.adjust_stock(UUID, TEXT, INT, TEXT, TEXT, UUID, TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.adjust_stock(UUID, TEXT, INT, TEXT, TEXT, UUID, TEXT) TO service_role;
 

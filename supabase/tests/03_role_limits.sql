@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 
-SELECT plan(16);
+SELECT plan(19);
 
 -- --------------------------------------------------------------------
 -- Test Fixtures Setup (Run as superuser / service context)
@@ -180,11 +180,32 @@ SELECT is(
   'Viewer role cannot transition quote status'
 );
 
+-- Test 14: Catalog Manager has inventory.adjust (SEC-03)
+SELECT is(
+  public.has_permission('inventory.adjust', '44444444-4444-4444-4444-444444444444'::UUID),
+  true,
+  'Catalog Manager has inventory.adjust permission'
+);
+
+-- Test 15: Sales CANNOT adjust inventory (inventory.adjust is false) (SEC-03)
+SELECT is(
+  public.has_permission('inventory.adjust', '33333333-3333-3333-3333-333333333333'::UUID),
+  false,
+  'Sales role cannot adjust warehouse inventory levels'
+);
+
+-- Test 16: Viewer CANNOT adjust inventory (inventory.adjust is false) (SEC-03)
+SELECT is(
+  public.has_permission('inventory.adjust', '55555555-5555-5555-5555-555555555555'::UUID),
+  false,
+  'Viewer role cannot adjust warehouse inventory levels'
+);
+
 -- --------------------------------------------------------------------
 -- 2. Session Simulation Under RLS
 -- --------------------------------------------------------------------
 
--- Test 14: Under Catalog Manager session, orders table returns zero rows
+-- Test 17: Under Catalog Manager session, orders table returns zero rows
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.role = 'authenticated';
 SET LOCAL request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
@@ -194,7 +215,7 @@ SELECT is_empty(
   'Catalog Manager session cannot view orders table due to RLS'
 );
 
--- Test 15: Under Sales session, orders table is accessible
+-- Test 18: Under Sales session, orders table is accessible
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.role = 'authenticated';
 SET LOCAL request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
@@ -205,7 +226,7 @@ SELECT is(
   'Sales session can view orders table via orders.read permission'
 );
 
--- Test 16: Sales session cannot see store settings
+-- Test 19: Sales session cannot see store settings
 SELECT is_empty(
   'SELECT * FROM public.store_settings WHERE key = ''rbac_test_key''',
   'Sales session cannot inspect store settings due to lack of settings.read'
