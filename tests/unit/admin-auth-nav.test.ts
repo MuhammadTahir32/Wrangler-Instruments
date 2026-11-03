@@ -11,6 +11,8 @@ import {
   ROLE_PERMISSIONS_MAP,
   ROLE_TITLES,
   DEFAULT_ADMIN_STAFF,
+  getInitialStaffUser,
+  ADMIN_AUTH_STORAGE_KEY,
   type StaffMemberProfile,
   type StaffRoleName,
 } from "@/features/admin/auth/admin-auth-store";
@@ -147,6 +149,56 @@ describe("Admin RBAC & Auth Store (P6-01)", () => {
       // Sections with only orders or quotes should be pruned
       const sectionIds = filtered.map((s) => s.id);
       expect(sectionIds).not.toContain("commerce");
+    });
+  });
+
+  describe("SEC-04: Default Super-Admin Auto-Login & Passwordless Sign-in Bypass Prevention", () => {
+    it("defaults to null for unauthenticated visitors in production runtime (CWE-306)", () => {
+      window.localStorage.clear();
+      // overrideIsTest = false simulates non-test / production browser execution
+      const initialUser = getInitialStaffUser(undefined, false);
+      expect(initialUser).toBeNull();
+    });
+
+    it("defaults to mock staff in automated test runner environment when no explicit state is passed", () => {
+      window.localStorage.clear();
+      const initialUser = getInitialStaffUser(undefined, true);
+      expect(initialUser).not.toBeNull();
+      expect(initialUser?.id).toBe(DEFAULT_ADMIN_STAFF.id);
+      expect(initialUser?.role).toBe("owner");
+    });
+
+    it("respects explicitly passed initialStaff=null regardless of test environment", () => {
+      window.localStorage.clear();
+      const initialUser = getInitialStaffUser(null, true);
+      expect(initialUser).toBeNull();
+    });
+
+    it("restores valid session from localStorage in production runtime", () => {
+      const testSession: StaffMemberProfile = {
+        id: "staff-admin-99",
+        email: "ops@wranglersurgical.com",
+        fullName: "Operations Director",
+        role: "admin",
+        roleTitle: ROLE_TITLES.admin,
+        permissions: ROLE_PERMISSIONS_MAP.admin,
+        isActive: true,
+        mfaEnforced: false,
+      };
+      window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, JSON.stringify(testSession));
+
+      const initialUser = getInitialStaffUser(undefined, false);
+      expect(initialUser).toEqual(testSession);
+      window.localStorage.clear();
+    });
+
+    it("safely falls back to null if localStorage contains corrupted or incomplete session data", () => {
+      window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, "invalid-json-data{{{");
+      expect(getInitialStaffUser(undefined, false)).toBeNull();
+
+      window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, JSON.stringify({ notAStaff: true }));
+      expect(getInitialStaffUser(undefined, false)).toBeNull();
+      window.localStorage.clear();
     });
   });
 });

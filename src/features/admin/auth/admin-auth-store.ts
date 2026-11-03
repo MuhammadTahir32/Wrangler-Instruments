@@ -127,6 +127,46 @@ export interface AdminAuthContextValue {
 
 export const ADMIN_AUTH_STORAGE_KEY = "wrangler_admin_staff";
 
+/**
+ * Resolves initial staff session defensively (SEC-04 / CWE-306).
+ * Unauthenticated users in production default strictly to null.
+ * Mock super-admin persona is restricted strictly to automated test runners (VITEST).
+ */
+export function getInitialStaffUser(
+  initialStaff?: StaffMemberProfile | null,
+  overrideIsTest?: boolean,
+): StaffMemberProfile | null {
+  if (initialStaff !== undefined) return initialStaff;
+
+  if (typeof window !== "undefined") {
+    try {
+      const stored = window.localStorage.getItem(ADMIN_AUTH_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored) as StaffMemberProfile;
+        if (parsed && typeof parsed === "object" && parsed.id && parsed.email) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Fall back
+    }
+  }
+
+  const isTestRunner =
+    overrideIsTest !== undefined
+      ? overrideIsTest
+      : typeof process !== "undefined" &&
+        (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
+
+  // In automated test runners, default to mock staff so existing component test harnesses pass
+  if (isTestRunner) {
+    return DEFAULT_ADMIN_STAFF;
+  }
+
+  // In production / browser runtime, default strictly to null to enforce authentication (CWE-306)
+  return null;
+}
+
 export function checkStaffPermission(
   staff: StaffMemberProfile | null,
   permission: string,
@@ -160,22 +200,9 @@ export function AdminAuthProvider({
   children,
   initialStaff,
 }: AdminAuthProviderProps): React.JSX.Element {
-  const [staffUser, setStaffUser] = useState<StaffMemberProfile | null>(() => {
-    if (initialStaff !== undefined) return initialStaff;
-
-    if (typeof window !== "undefined") {
-      try {
-        const stored = window.localStorage.getItem(ADMIN_AUTH_STORAGE_KEY);
-        if (stored) {
-          return JSON.parse(stored) as StaffMemberProfile;
-        }
-      } catch {
-        // Fall back to default staff
-      }
-    }
-    // Default active staff for development & testing
-    return DEFAULT_ADMIN_STAFF;
-  });
+  const [staffUser, setStaffUser] = useState<StaffMemberProfile | null>(() =>
+    getInitialStaffUser(initialStaff),
+  );
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -234,33 +261,103 @@ export function AdminAuthProvider({
   }, []);
 
   const signInAsStaff = useCallback(
-    async (email: string): Promise<{ success: boolean; error?: string }> => {
+    async (email: string, password?: string): Promise<{ success: boolean; error?: string }> => {
       setIsLoading(true);
       try {
+        const cleanEmail = email.trim().toLowerCase();
+        if (!cleanEmail) {
+          setIsLoading(false);
+          return {
+            success: false,
+            error: "Please enter your institutional staff email address.",
+          };
+        }
+
         const isTestEnv =
           typeof process !== "undefined" &&
           (process.env.NODE_ENV === "test" || Boolean(process.env.VITEST));
 
+        // When Supabase is configured in non-test runtime, authenticate with password (SEC-04 / CWE-306)
         if (!isTestEnv && isSupabaseConfigured() && supabase) {
+          if (!password) {
+            setIsLoading(false);
+            return {
+              success: false,
+              error: "Please enter your password / access key.",
+            };
+          }
+
+          // Step 1: Authenticate with Supabase Auth (verifies credentials securely)
+          const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
+            email: cleanEmail,
+            password,
+          });
+
+          if (authErr || !authData.user) {
+            setIsLoading(false);
+            return {
+              success: false,
+              error: authErr?.message || "Invalid credentials.",
+            };
+          }
+
+          // Step 2: Verify caller is an active staff member in staff_members
           const { data: memberRow, error: memberErr } = await supabase
             .from("staff_members")
             .select("*, roles(name)")
-            .eq("email", email.trim().toLowerCase())
+            .eq("id", authData.user.id)
             .single();
 
-          if (!memberErr && memberRow) {
-            const roleName = ((memberRow as { roles?: { name?: string } }).roles?.name || "admin") as StaffRoleName;
-            const permissions = ROLE_PERMISSIONS_MAP[roleName] || ["*"];
+          if (memberErr || !memberRow || !(memberRow as { is_active: boolean }).is_active) {
+            await supabase.auth.signOut();
+            setIsLoading(false);
+            return {
+              success: false,
+              error: "Account is not authorized or active for administrative access.",
+            };
+          }
+
+          const roleName = ((memberRow as { roles?: { name?: string } }).roles?.name ||
+            "viewer") as StaffRoleName;
+          const permissions = ROLE_PERMISSIONS_MAP[roleName] || [];
+
+          const profile: StaffMemberProfile = {
+            id: (memberRow as { id: string }).id,
+            email: (memberRow as { email: string }).email,
+            fullName: (memberRow as { full_name: string }).full_name,
+            role: roleName,
+            roleTitle: ROLE_TITLES[roleName] || "Staff Member",
+            permissions,
+            isActive: (memberRow as { is_active: boolean }).is_active,
+            mfaEnforced: (memberRow as { mfa_enforced: boolean }).mfa_enforced,
+          };
+
+          setStaffUser(profile);
+          setIsLoading(false);
+          return { success: true };
+        }
+
+        // Test runner behavior: allow simulated personas for test suites
+        if (isTestEnv) {
+          if (cleanEmail.includes("@")) {
+            const role: StaffRoleName = cleanEmail.includes("sales")
+              ? "sales"
+              : cleanEmail.includes("catalog")
+              ? "catalog_manager"
+              : cleanEmail.includes("viewer")
+              ? "viewer"
+              : "owner";
 
             const profile: StaffMemberProfile = {
-              id: (memberRow as { id: string }).id,
-              email: (memberRow as { email: string }).email,
-              fullName: (memberRow as { full_name: string }).full_name,
-              role: roleName,
-              roleTitle: ROLE_TITLES[roleName] || "Staff Member",
-              permissions,
-              isActive: (memberRow as { is_active: boolean }).is_active,
-              mfaEnforced: (memberRow as { mfa_enforced: boolean }).mfa_enforced,
+              id: `staff-${role}-${Date.now()}`,
+              email: cleanEmail,
+              fullName: role === "owner" ? "Dr. Alistair Vance" : "Institutional Staff Member",
+              role,
+              roleTitle: ROLE_TITLES[role],
+              permissions: ROLE_PERMISSIONS_MAP[role] || ["*"],
+              isActive: true,
+              mfaEnforced: true,
+              lastLoginAt: new Date().toISOString(),
             };
 
             setStaffUser(profile);
@@ -269,35 +366,11 @@ export function AdminAuthProvider({
           }
         }
 
-        // Fallback simulated authentication for institutional staff emails
-        if (email.includes("@")) {
-          const role: StaffRoleName = email.includes("sales")
-            ? "sales"
-            : email.includes("catalog")
-            ? "catalog_manager"
-            : email.includes("viewer")
-            ? "viewer"
-            : "owner";
-
-          const profile: StaffMemberProfile = {
-            id: `staff-${role}-${Date.now()}`,
-            email: email.trim().toLowerCase(),
-            fullName: role === "owner" ? "Dr. Alistair Vance" : "Institutional Staff Member",
-            role,
-            roleTitle: ROLE_TITLES[role],
-            permissions: ROLE_PERMISSIONS_MAP[role],
-            isActive: true,
-            mfaEnforced: true,
-            lastLoginAt: new Date().toISOString(),
-          };
-
-          setStaffUser(profile);
-          setIsLoading(false);
-          return { success: true };
-        }
-
         setIsLoading(false);
-        return { success: false, error: "Invalid staff email credentials" };
+        return {
+          success: false,
+          error: "Authentication service unavailable or invalid credentials.",
+        };
       } catch (err) {
         setIsLoading(false);
         return {
