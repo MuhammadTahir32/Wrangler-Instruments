@@ -12,6 +12,8 @@
  */
 
 import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import {
   analyzeClientDist,
   auditDependencies,
@@ -61,6 +63,23 @@ describe("Bundle Analysis & Code-Split Engine (P10-02)", () => {
       expect(depAudit.violations).toEqual([]);
       expect(depAudit.dependencyCount).toBeGreaterThan(20);
       expect(depAudit.devDependencyCount).toBeGreaterThan(15);
+    });
+
+    it("enforces SEC-05: @tanstack/react-form is >=0.42.1 to prevent prototype pollution (GHSA-ggv3-vmgw-xv2q)", () => {
+      const pkgPath = path.resolve(process.cwd(), "package.json");
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as {
+        dependencies: Record<string, string>;
+      };
+      const formVer = pkg.dependencies["@tanstack/react-form"];
+      expect(formVer).toBeDefined();
+
+      const cleanVer = formVer.replace(/^[^0-9]*/, "");
+      const [major, minor, patch] = cleanVer.split(".").map(Number);
+      const isSecure =
+        major > 0 ||
+        (major === 0 && minor > 42) ||
+        (major === 0 && minor === 42 && patch >= 1);
+      expect(isSecure).toBe(true);
     });
   });
 });
