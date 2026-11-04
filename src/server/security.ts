@@ -12,6 +12,8 @@
  * Matches 01-PRD.md §12, 03-IMPLEMENTATION-PLAN.md §15-16, and 04-ROADMAP.md §P9-06
  */
 
+import crypto from "node:crypto";
+
 // =============================================================================
 // 1. HTTP Security Headers
 // =============================================================================
@@ -592,11 +594,42 @@ export function verifyOrderAccess(
 }
 
 /**
+ * Constant-time string equality comparison (SEC-12 / CWE-208)
+ * Eliminates timing side-channel attacks on hex hashes and tokens by using
+ * crypto.timingSafeEqual. Protects against character-by-character timing inference.
+ *
+ * @param a - First string (e.g. stored secret hash)
+ * @param b - Second string (e.g. candidate user token hash)
+ * @returns boolean indicating whether strings are identical, evaluated in constant time
+ */
+export function timingSafeEqualString(a: string, b: string): boolean {
+  if (typeof a !== "string" || typeof b !== "string") {
+    return false;
+  }
+
+  const encoder = new TextEncoder();
+  const bufA = encoder.encode(a);
+  const bufB = encoder.encode(b);
+
+  // If byte lengths differ or are empty, perform dummy comparison against bufA
+  // to maintain constant-time execution characteristics without throwing a
+  // Node byteLength mismatch exception.
+  if (bufA.byteLength !== bufB.byteLength || bufA.byteLength === 0) {
+    if (bufA.byteLength > 0) {
+      crypto.timingSafeEqual(bufA, bufA);
+    }
+    return false;
+  }
+
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+/**
  * Verifies quote access, protecting against unauthorized inspection.
  * Requires:
  *  1. Authenticated customer owner, OR
  *  2. Authenticated staff, OR
- *  3. Valid cryptographic magic token matching quote.magic_token_hash
+ *  3. Valid cryptographic magic token matching quote.magic_token_hash (constant-time verified)
  */
 export function verifyQuoteAccess(
   quote: {
@@ -616,9 +649,9 @@ export function verifyQuoteAccess(
     return true;
   }
 
-  // Cryptographic token hash match (constant time comparison simulation)
+  // Cryptographic token hash match using constant-time comparison (SEC-12 / CWE-208)
   if (quote.magic_token_hash && tokenHashProvided) {
-    return quote.magic_token_hash === tokenHashProvided;
+    return timingSafeEqualString(quote.magic_token_hash, tokenHashProvided);
   }
 
   return false;

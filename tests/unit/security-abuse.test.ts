@@ -18,6 +18,7 @@ import {
   DISALLOWED_EXTENSIONS,
   verifyOrderAccess,
   verifyQuoteAccess,
+  timingSafeEqualString,
   sanitizePublicEntityPayload,
 } from "@/server/security";
 import {
@@ -454,6 +455,36 @@ describe("Security, Abuse Prevention & RLS Verification Suite (P9-06)", () => {
       // Guessing sequential IDs or incorrect tokens fails
       expect(verifyQuoteAccess(mockQuote, null, "guessed-token-hash")).toBe(false);
       expect(verifyQuoteAccess(mockQuote, null, undefined)).toBe(false);
+    });
+
+    it("eliminates timing side-channels with constant-time comparison (SEC-12 / CWE-208)", () => {
+      const validHash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+      const matchingHash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+      const lastByteDiff = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b856";
+      const firstByteDiff = "f3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+      const shortHash = "e3b0c44298fc1c14";
+
+      // Constant-time utility verification
+      expect(timingSafeEqualString(validHash, matchingHash)).toBe(true);
+      expect(timingSafeEqualString(validHash, lastByteDiff)).toBe(false);
+      expect(timingSafeEqualString(validHash, firstByteDiff)).toBe(false);
+      expect(timingSafeEqualString(validHash, shortHash)).toBe(false);
+      expect(timingSafeEqualString(validHash, "")).toBe(false);
+      expect(timingSafeEqualString("", "")).toBe(false);
+      expect(timingSafeEqualString(null as unknown as string, validHash)).toBe(false);
+      expect(timingSafeEqualString(validHash, undefined as unknown as string)).toBe(false);
+
+      // verifyQuoteAccess integration with 64-character SHA-256 tokens
+      const realQuote = {
+        customer_id: null,
+        magic_token_hash: validHash,
+      };
+
+      expect(verifyQuoteAccess(realQuote, null, matchingHash)).toBe(true);
+      expect(verifyQuoteAccess(realQuote, null, lastByteDiff)).toBe(false);
+      expect(verifyQuoteAccess(realQuote, null, firstByteDiff)).toBe(false);
+      expect(verifyQuoteAccess(realQuote, null, shortHash)).toBe(false);
+      expect(verifyQuoteAccess(realQuote, null, "")).toBe(false);
     });
 
     it("sanitizes public entity payloads by stripping internal staff margins and notes", () => {
