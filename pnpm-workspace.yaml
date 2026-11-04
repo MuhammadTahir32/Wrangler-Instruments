@@ -2,3 +2,14 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+
+overrides:
+  ws: ">=8.21.0"
+  undici: ">=8.12.2"
+  fast-uri: ">=3.1.9"
+  sharp: ">=0.35.5"
+  "@fastify/busboy": ">=3.2.2"
+  esbuild: ">=0.25.0"
+  seroval: ">=1.6.10"
+  turbo-stream: ">=3.0.0"
+  minimatch: ">=11.0.1"

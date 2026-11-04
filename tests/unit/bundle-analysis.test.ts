@@ -94,5 +94,19 @@ describe("Bundle Analysis & Code-Split Engine (P10-02)", () => {
       expect(content).toMatch(/process\.env\.SOURCEMAP\s*===\s*["']hidden["']/);
       expect(content).toContain("CWE-540");
     });
+
+    it("enforces SEC-14: Toolchain dev dependency overrides are configured for ws, undici, sharp, fast-uri (CWE-1395)", () => {
+      const workspacePath = path.resolve(process.cwd(), "pnpm-workspace.yaml");
+      const content = fs.readFileSync(workspacePath, "utf-8");
+
+      expect(content).toContain("overrides:");
+      expect(content).toMatch(/ws:\s*["']>=8\.21\.0["']/);
+      expect(content).toMatch(/undici:\s*["']>=8\.12\.2["']/);
+      expect(content).toMatch(/fast-uri:\s*["']>=3\.1\.9["']/);
+      expect(content).toMatch(/sharp:\s*["']>=0\.35\.5["']/);
+      expect(content).toMatch(/esbuild:\s*["']>=0\.25\.0["']/);
+      expect(content).toMatch(/turbo-stream:\s*["']>=3\.0\.0["']/);
+      expect(content).toMatch(/minimatch:\s*["']>=11\.0\.1["']/);
+    });
   });
 });
