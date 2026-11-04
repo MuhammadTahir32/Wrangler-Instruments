@@ -81,5 +81,18 @@ describe("Bundle Analysis & Code-Split Engine (P10-02)", () => {
         (major === 0 && minor === 42 && patch >= 1);
       expect(isSecure).toBe(true);
     });
+
+    it("enforces SEC-13: Production sourcemaps are disabled or hidden to prevent source code exposure (CWE-540)", () => {
+      const viteConfigPath = path.resolve(process.cwd(), "vite.config.ts");
+      const content = fs.readFileSync(viteConfigPath, "utf-8");
+
+      // Verify that sourcemap is not statically hardcoded to true
+      expect(content).not.toMatch(/build:\s*\{[\s\S]*?sourcemap:\s*true/);
+
+      // Verify conditional production sourcemap configuration (false or 'hidden')
+      expect(content).toMatch(/sourcemap:\s*isProduction/);
+      expect(content).toMatch(/process\.env\.SOURCEMAP\s*===\s*["']hidden["']/);
+      expect(content).toContain("CWE-540");
+    });
   });
 });

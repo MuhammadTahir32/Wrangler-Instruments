@@ -4,28 +4,32 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [
-    tailwindcss(),
-    react(),
-  ],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
+export default defineConfig(({ mode = "production" } = {}) => {
+  const isProduction = mode === "production" || process.env.NODE_ENV === "production";
+
+  return {
+    plugins: [
+      tailwindcss(),
+      react(),
+    ],
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
+      },
     },
-  },
-  server: {
-    port: 3000,
-    host: "localhost",
-    hmr: {
-      clientPort: 3000,
+    server: {
+      port: 3000,
+      host: "localhost",
+      hmr: {
+        clientPort: 3000,
+      },
     },
-  },
-  build: {
-    target: "esnext",
-    outDir: "dist/client",
-    sourcemap: true,
-    chunkSizeWarningLimit: 1000,
+    build: {
+      target: "esnext",
+      outDir: "dist/client",
+      // SEC-13 (CWE-540): Disable client source maps in production to eliminate source code exposure
+      sourcemap: isProduction ? (process.env.SOURCEMAP === "hidden" ? "hidden" : false) : true,
+      chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -89,4 +93,5 @@ export default defineConfig({
       },
     },
   },
+  };
 });
