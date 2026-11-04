@@ -26,6 +26,16 @@ export interface SystemHealthReport {
   };
 }
 
+export interface SanitizedHealthReport {
+  status: HealthStatus;
+  timestamp: string;
+  restricted: true;
+  message: string;
+  publicEndpoint: "/api/health/live";
+}
+
+export type HealthCheckResponse = SystemHealthReport | SanitizedHealthReport;
+
 export interface Breadcrumb {
   category: "navigation" | "http" | "database" | "auth" | "ui";
   message: string;

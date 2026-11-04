@@ -18,6 +18,9 @@ import {
   checkLiveness,
   checkReadiness,
   checkSystemHealth,
+  isAuthorizedForDeepTelemetry,
+  TelemetryAccessDeniedError,
+  handleHealthCheckRequest,
 } from "@/server/observability/health";
 import {
   trackQuoteRequested,
@@ -163,6 +166,154 @@ describe("Observability, Health Probes & Telemetry Suite (P11-04)", () => {
 
       expect(health.status).toBe("degraded");
       expect(health.dependencies.database.status).toBe("degraded");
+    });
+  });
+
+  describe("Deep Health Telemetry Access Guard (SEC-15 / CWE-200)", () => {
+    it("rejects unauthorized access when no credentials or headers are present", () => {
+      expect(isAuthorizedForDeepTelemetry()).toBe(false);
+      expect(isAuthorizedForDeepTelemetry({})).toBe(false);
+      expect(isAuthorizedForDeepTelemetry({ headers: {} })).toBe(false);
+      expect(isAuthorizedForDeepTelemetry(new Request("https://wranglersurgical.com/api/health"))).toBe(false);
+    });
+
+    it("authorizes when isStaff flag is explicitly true", () => {
+      expect(isAuthorizedForDeepTelemetry({ isStaff: true })).toBe(true);
+    });
+
+    it("authorizes when Cloudflare Access Zero Trust headers are present", () => {
+      const jwtReq = new Request("https://wranglersurgical.com/api/health", {
+        headers: { "cf-access-jwt-assertion": "eyJhbGciOiJSUzI1Ni..." },
+      });
+      expect(isAuthorizedForDeepTelemetry(jwtReq)).toBe(true);
+
+      const emailReq = new Request("https://wranglersurgical.com/api/health", {
+        headers: { "cf-access-authenticated-user-email": "admin@wranglersurgical.com" },
+      });
+      expect(isAuthorizedForDeepTelemetry(emailReq)).toBe(true);
+
+      expect(isAuthorizedForDeepTelemetry({
+        headers: { "cf-access-jwt-assertion": "eyJhb..." },
+      })).toBe(true);
+    });
+
+    it("authorizes when staff token or bearer authorization header is present", () => {
+      const staffTokenReq = new Request("https://wranglersurgical.com/api/health", {
+        headers: { "x-staff-auth": "secret-ops-token" },
+      });
+      expect(isAuthorizedForDeepTelemetry(staffTokenReq)).toBe(true);
+
+      const bearerReq = new Request("https://wranglersurgical.com/api/health", {
+        headers: { authorization: "Bearer op-session-12345" },
+      });
+      expect(isAuthorizedForDeepTelemetry(bearerReq)).toBe(true);
+    });
+
+    it("returns sanitized report and hides internal dependencies when unauthenticated accessContext is passed", async () => {
+      const unauthReq = new Request("https://wranglersurgical.com/api/health");
+      const health = await checkSystemHealth({}, { request: unauthReq });
+
+      expect("restricted" in health && health.restricted).toBe(true);
+      expect(health.status).toBe("healthy");
+      expect((health as Record<string, unknown>).dependencies).toBeUndefined();
+      expect((health as Record<string, unknown>).version).toBeUndefined();
+      expect((health as Record<string, unknown>).environment).toBeUndefined();
+    });
+
+    it("throws TelemetryAccessDeniedError when throwOnUnauthorized is true", async () => {
+      await expect(
+        checkSystemHealth({}, { isStaff: false, throwOnUnauthorized: true }),
+      ).rejects.toThrow(TelemetryAccessDeniedError);
+    });
+
+    it("returns full dependency report when accessContext is authorized", async () => {
+      const health = await checkSystemHealth(
+        {
+          databaseProbe: async () => ({ success: true, latencyMs: 20 }),
+        },
+        { isStaff: true },
+      );
+
+      expect("dependencies" in health).toBe(true);
+      if ("dependencies" in health) {
+        expect(health.version).toBeDefined();
+        expect(health.environment).toBeDefined();
+        expect(health.dependencies.database.latencyMs).toBe(20);
+      }
+    });
+
+    describe("handleHealthCheckRequest HTTP Handler", () => {
+      it("allows public access to /api/health/live (fast liveness probe)", async () => {
+        const req = new Request("https://wranglersurgical.com/api/health/live");
+        const res = await handleHealthCheckRequest(req);
+
+        expect(res.status).toBe(200);
+        const data = await res.json();
+        expect(data.status).toBe("alive");
+      });
+
+      it("allows public access to /api/health/ready with 200 on healthy probe", async () => {
+        const req = new Request("https://wranglersurgical.com/api/health/ready");
+        const res = await handleHealthCheckRequest(req, {
+          databaseProbe: async () => ({ success: true, latencyMs: 15 }),
+        });
+
+        expect(res.status).toBe(200);
+        const data = await res.json();
+        expect(data.ready).toBe(true);
+      });
+
+      it("returns 503 on /api/health/ready when database is unready", async () => {
+        const req = new Request("https://wranglersurgical.com/api/health/ready");
+        const res = await handleHealthCheckRequest(req, {
+          databaseProbe: async () => ({ success: false, latencyMs: 2000, message: "DB down" }),
+        });
+
+        expect(res.status).toBe(503);
+        const data = await res.json();
+        expect(data.ready).toBe(false);
+      });
+
+      it("returns HTTP 403 Forbidden with sanitized payload on unauthorized /api/health request", async () => {
+        const req = new Request("https://wranglersurgical.com/api/health");
+        const res = await handleHealthCheckRequest(req);
+
+        expect(res.status).toBe(403);
+        const data = await res.json();
+        expect(data.restricted).toBe(true);
+        expect(data.dependencies).toBeUndefined();
+        expect(data.version).toBeUndefined();
+        expect(data.publicEndpoint).toBe("/api/health/live");
+      });
+
+      it("returns HTTP 200 with full telemetry on /api/health when Cloudflare Access JWT header is present", async () => {
+        const req = new Request("https://wranglersurgical.com/api/health", {
+          headers: { "cf-access-jwt-assertion": "valid.cf.jwt.token" },
+        });
+        const res = await handleHealthCheckRequest(req, {
+          databaseProbe: async () => ({ success: true, latencyMs: 25 }),
+        });
+
+        expect(res.status).toBe(200);
+        const data = await res.json();
+        expect(data.status).toBe("healthy");
+        expect(data.version).toBeDefined();
+        expect(data.dependencies.database.latencyMs).toBe(25);
+      });
+
+      it("returns HTTP 503 with full telemetry on /api/health when an authorized system is unhealthy", async () => {
+        const req = new Request("https://wranglersurgical.com/api/health", {
+          headers: { authorization: "Bearer valid-token" },
+        });
+        const res = await handleHealthCheckRequest(req, {
+          databaseProbe: async () => ({ success: false, latencyMs: 5000, message: "Fatal error" }),
+        });
+
+        expect(res.status).toBe(503);
+        const data = await res.json();
+        expect(data.status).toBe("unhealthy");
+        expect(data.dependencies.database.status).toBe("unhealthy");
+      });
     });
   });
 
