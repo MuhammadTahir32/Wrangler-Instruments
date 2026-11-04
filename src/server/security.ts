@@ -417,13 +417,33 @@ export const AUTH_RATE_LIMITER = new SlidingWindowRateLimiter({
 });
 
 // =============================================================================
-// 3. File Upload Safety & Path Traversal Prevention
+// 3. File Upload Safety & Path Traversal Prevention (Hardened: SEC-11 / CWE-434)
 // =============================================================================
 
+/**
+ * Strict file extension allowlist matching storage bucket MIME policy (SEC-11 / CWE-434)
+ * Allows standard document and raster image formats.
+ * Defuses Stored XSS vectors (.svg, .html, .xml) and arbitrary executable scripts.
+ */
+export const ALLOWED_UPLOAD_EXTENSIONS = new Set([
+  "pdf",
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+  "zip",
+  "docx",
+  "xlsx",
+]);
+
+/**
+ * Known dangerous executable/script extensions (retained for backward compatibility and threat logging)
+ */
 export const DISALLOWED_EXTENSIONS = new Set([
   "exe", "bat", "cmd", "sh", "bash", "ps1", "php", "phtml", "php3", "php4", "php5",
   "pl", "cgi", "py", "pyw", "js", "vbs", "vbe", "jse", "wsf", "wsh", "msc", "jar",
   "dll", "scr", "msi", "com", "hta", "cpl", "asp", "aspx", "jsp", "jspx", "app",
+  "html", "htm", "xhtml", "svg", "xml", "shtml", "phar", "wasm",
 ]);
 
 export interface FilenameSanitizationResult {
@@ -437,10 +457,14 @@ export interface FilenameSanitizationResult {
  * Sanitizes uploaded filenames, defusing:
  *  - Path traversal sequences (`../`, `..\`)
  *  - Null byte injection (`\0`, `%00`)
- *  - Executable/script extensions
+ *  - Unapproved file extensions via strict allowlist (SEC-11 / CWE-434)
+ *  - Stored XSS payloads (.html, .svg, .xml)
  *  - Shell characters and hidden dotfiles
  */
-export function sanitizeUploadFilename(filename: string): FilenameSanitizationResult {
+export function sanitizeUploadFilename(
+  filename: string,
+  customAllowedExtensions?: Set<string> | string[],
+): FilenameSanitizationResult {
   // 1. Check for null byte injection
   if (filename.includes("\0") || filename.includes("%00")) {
     return {
@@ -478,13 +502,34 @@ export function sanitizeUploadFilename(filename: string): FilenameSanitizationRe
 
   const rawExtension = (parts[parts.length - 1] ?? "").toLowerCase().trim();
 
-  // Check against prohibited extensions
-  if (DISALLOWED_EXTENSIONS.has(rawExtension)) {
+  // Resolve active allowlist
+  let allowedSet: Set<string>;
+  if (customAllowedExtensions) {
+    if (customAllowedExtensions instanceof Set) {
+      allowedSet = new Set(Array.from(customAllowedExtensions).map((ext) => ext.toLowerCase().trim()));
+    } else {
+      allowedSet = new Set(customAllowedExtensions.map((ext) => ext.toLowerCase().trim()));
+    }
+  } else {
+    allowedSet = ALLOWED_UPLOAD_EXTENSIONS;
+  }
+
+  // Enforce strict allowlist matching storage bucket MIME policy (SEC-11 / CWE-434)
+  if (!allowedSet.has(rawExtension)) {
+    if (DISALLOWED_EXTENSIONS.has(rawExtension)) {
+      return {
+        safeName: "",
+        extension: rawExtension,
+        isBlocked: true,
+        reason: `Executable or script extension '.${rawExtension}' is strictly prohibited`,
+      };
+    }
+
     return {
       safeName: "",
       extension: rawExtension,
       isBlocked: true,
-      reason: `Executable or script extension '.${rawExtension}' is strictly prohibited`,
+      reason: `File extension '.${rawExtension}' is not permitted. Only approved document and image formats are permitted (${Array.from(allowedSet).sort().join(", ")}); all other extensions are strictly prohibited`,
     };
   }
 

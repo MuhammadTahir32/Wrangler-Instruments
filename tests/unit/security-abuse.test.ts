@@ -14,6 +14,7 @@ import {
   AUTH_RATE_LIMITER,
   type KVNamespaceLike,
   sanitizeUploadFilename,
+  ALLOWED_UPLOAD_EXTENSIONS,
   DISALLOWED_EXTENSIONS,
   verifyOrderAccess,
   verifyQuoteAccess,
@@ -286,9 +287,9 @@ describe("Security, Abuse Prevention & RLS Verification Suite (P9-06)", () => {
     it("neutralizes directory path traversal sequences", () => {
       const traversalAttempts = [
         "../../../../etc/passwd.pdf",
-        "..\\..\\windows\\system32\\calc.dwg",
+        "..\\..\\windows\\system32\\calc.png",
         "uploads/sub/../../tender-specs.xlsx",
-        "....//....//blueprint.step",
+        "....//....//blueprint.zip",
       ];
 
       traversalAttempts.forEach((filename) => {
@@ -298,6 +299,67 @@ describe("Security, Abuse Prevention & RLS Verification Suite (P9-06)", () => {
         expect(result.safeName).not.toContain("\\");
         expect(result.safeName).not.toContain("..");
       });
+    });
+
+    it("strictly blocks unapproved file extensions and Stored XSS vectors (SEC-11 / CWE-434)", () => {
+      const xssAndDisallowedFiles = [
+        "vector-badge.svg",
+        "malicious.html",
+        "phishing.htm",
+        "exploit.xhtml",
+        "payload.xml",
+        "server.shtml",
+        "drawing.dwg",
+        "cad.step",
+        "data.csv",
+        "unknown.xyz",
+      ];
+
+      xssAndDisallowedFiles.forEach((filename) => {
+        const result = sanitizeUploadFilename(filename);
+        expect(result.isBlocked, `Expected ${filename} to be blocked`).toBe(true);
+        expect(result.reason).toContain("strictly prohibited");
+      });
+    });
+
+    it("strictly allows only approved document and image formats matching storage bucket policy (SEC-11)", () => {
+      const approvedFiles = [
+        "catalogue-specification.pdf",
+        "specimen-photo.jpg",
+        "macro-detail.jpeg",
+        "clamp-profile.png",
+        "surface-finish.webp",
+        "complete-dossier.zip",
+        "boq-requirements.docx",
+        "order-breakdown.xlsx",
+      ];
+
+      approvedFiles.forEach((filename) => {
+        const result = sanitizeUploadFilename(filename);
+        expect(result.isBlocked, `Expected ${filename} to be allowed`).toBe(false);
+        expect(result.safeName).toBeDefined();
+      });
+
+      expect(ALLOWED_UPLOAD_EXTENSIONS.has("pdf")).toBe(true);
+      expect(ALLOWED_UPLOAD_EXTENSIONS.has("jpg")).toBe(true);
+      expect(ALLOWED_UPLOAD_EXTENSIONS.has("jpeg")).toBe(true);
+      expect(ALLOWED_UPLOAD_EXTENSIONS.has("png")).toBe(true);
+      expect(ALLOWED_UPLOAD_EXTENSIONS.has("webp")).toBe(true);
+      expect(ALLOWED_UPLOAD_EXTENSIONS.has("zip")).toBe(true);
+      expect(ALLOWED_UPLOAD_EXTENSIONS.has("docx")).toBe(true);
+      expect(ALLOWED_UPLOAD_EXTENSIONS.has("xlsx")).toBe(true);
+      expect(ALLOWED_UPLOAD_EXTENSIONS.has("svg")).toBe(false);
+      expect(ALLOWED_UPLOAD_EXTENSIONS.has("html")).toBe(false);
+    });
+
+    it("supports customizable allowlist option parameter", () => {
+      const customAllow = new Set(["custom", "step"]);
+      const customResult = sanitizeUploadFilename("blueprint.step", customAllow);
+      expect(customResult.isBlocked).toBe(false);
+      expect(customResult.safeName).toBe("blueprint.step");
+
+      const blockedResult = sanitizeUploadFilename("document.pdf", customAllow);
+      expect(blockedResult.isBlocked).toBe(true);
     });
 
     it("sanitizes spaces, special symbols, and creates safe canonical filenames", () => {
