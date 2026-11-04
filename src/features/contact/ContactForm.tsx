@@ -392,14 +392,18 @@ export function ContactForm({
               type="url"
               value={formData.attachment_url}
               onChange={(e) => setFormData((prev) => ({ ...prev, attachment_url: e.target.value }))}
-              placeholder="https://drive.google.com/boq-specs.pdf"
+              placeholder="https://wranglersurgical.com/docs/boq-specs.pdf"
               className={`w-full pl-9 pr-3 py-2 text-sm bg-[var(--canvas)] border rounded-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--color-petrol-500)] ${
                 fieldErrors.attachment_url ? "border-[var(--color-error-solid)]" : "border-[var(--border-default)]"
               }`}
             />
           </div>
-          {fieldErrors.attachment_url && (
+          {fieldErrors.attachment_url ? (
             <p className="text-[11px] font-mono text-[var(--color-error-solid)]">{fieldErrors.attachment_url[0]}</p>
+          ) : (
+            <p className="text-[10px] text-[var(--text-muted)] font-mono">
+              Accepted hosts: *.supabase.co, *.wranglersurgical.com (HTTPS only).
+            </p>
           )}
         </div>
       </div>

@@ -308,14 +308,18 @@ export function OemArtworkIntake({ onSuccess }: OemArtworkIntakeProps): React.JS
                   type="url"
                   value={formData.attachment_url}
                   onChange={handleChange}
-                  placeholder="https://dropbox.com/s/your-drawing.step"
+                  placeholder="https://wranglersurgical.com/uploads/your-drawing.step"
                   className="w-full pl-9 pr-3.5 py-2.5 text-xs bg-[var(--canvas)] border border-[var(--border-strong)] rounded-sm focus-visible"
                 />
                 <FileUp className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-3" />
               </div>
-              <p className="text-[10px] text-[var(--text-muted)] font-mono">
-                Provide public link to AI, SVG, PDF, STEP, or DWG file (or reply via email later).
-              </p>
+              {fieldErrors.attachment_url ? (
+                <p className="text-[11px] text-[var(--color-error-solid)] font-mono">{fieldErrors.attachment_url[0]}</p>
+              ) : (
+                <p className="text-[10px] text-[var(--text-muted)] font-mono">
+                  Provide HTTPS link hosted on *.wranglersurgical.com or *.supabase.co (or reply via email later).
+                </p>
+              )}
             </div>
           </div>
 

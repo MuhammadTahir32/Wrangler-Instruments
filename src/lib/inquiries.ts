@@ -1,4 +1,15 @@
 import { z } from "zod";
+import {
+  attachmentUrlSchema,
+  isTrustedAttachmentUrl,
+  TRUSTED_ATTACHMENT_DOMAINS,
+} from "./url-validation";
+
+export {
+  attachmentUrlSchema,
+  isTrustedAttachmentUrl,
+  TRUSTED_ATTACHMENT_DOMAINS,
+};
 
 /**
  * Client-Safe Inquiry Types & Submission Engine
@@ -23,7 +34,7 @@ export const inquiryInputSchema = z.object({
     "r_and_d_custom",
   ]),
   message: z.string().trim().min(10, "Message must be at least 10 characters").max(3000),
-  attachment_url: z.string().url("Must be a valid document URL").optional().nullable(),
+  attachment_url: attachmentUrlSchema,
   turnstile_token: z.string().optional().nullable(),
 });
 

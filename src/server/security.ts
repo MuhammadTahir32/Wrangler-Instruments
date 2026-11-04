@@ -610,3 +610,13 @@ export function sanitizePublicEntityPayload<T extends Record<string, unknown>>(
 
   return copy as T;
 }
+
+// =============================================================================
+// 5. URL Scheme & SSRF / Phishing Protection (SEC-10 / CWE-918)
+// =============================================================================
+
+export {
+  isTrustedAttachmentUrl,
+  TRUSTED_ATTACHMENT_DOMAINS,
+  attachmentUrlSchema,
+} from "../lib/url-validation";

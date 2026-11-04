@@ -1,5 +1,16 @@
 import { z } from "zod";
 import type { ServerEnv } from "./env";
+import {
+  attachmentUrlSchema,
+  isTrustedAttachmentUrl,
+  TRUSTED_ATTACHMENT_DOMAINS,
+} from "../lib/url-validation";
+
+export {
+  attachmentUrlSchema,
+  isTrustedAttachmentUrl,
+  TRUSTED_ATTACHMENT_DOMAINS,
+};
 
 export const inquiryInputSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
@@ -15,7 +26,7 @@ export const inquiryInputSchema = z.object({
     "r_and_d_custom",
   ]),
   message: z.string().trim().min(10, "Message must be at least 10 characters").max(3000),
-  attachment_url: z.string().url("Must be a valid document URL").optional().nullable(),
+  attachment_url: attachmentUrlSchema,
   turnstile_token: z.string().optional().nullable(),
 });
 
