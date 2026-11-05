@@ -120,7 +120,7 @@ export interface AdminAuthContextValue {
   hasPermission: (permission: string) => boolean;
   hasAnyPermission: (permissions: string[]) => boolean;
   hasAllPermissions: (permissions: string[]) => boolean;
-  switchRolePersona: (role: StaffRoleName) => void;
+  switchRolePersona: (role: StaffRoleName, overrideIsTest?: boolean) => void;
   signInAsStaff: (email: string, password?: string) => Promise<{ success: boolean; error?: string }>;
   signOutStaff: () => Promise<void>;
 }
@@ -245,20 +245,41 @@ export function AdminAuthProvider({
     [staffUser],
   );
 
-  const switchRolePersona = useCallback((role: StaffRoleName) => {
-    const permissions = ROLE_PERMISSIONS_MAP[role] || [];
-    setStaffUser({
-      id: `staff-${role}-simulated`,
-      email: `${role}@wranglersurgical.com`,
-      fullName: role === "owner" ? "Dr. Alistair Vance" : `Staff (${role.toUpperCase()})`,
-      role,
-      roleTitle: ROLE_TITLES[role],
-      permissions,
-      isActive: true,
-      mfaEnforced: role === "owner" || role === "admin",
-      lastLoginAt: new Date().toISOString(),
-    });
-  }, []);
+  const switchRolePersona = useCallback(
+    (role: StaffRoleName, overrideIsTest?: boolean) => {
+      const isDevOrTest =
+        overrideIsTest !== undefined
+          ? overrideIsTest
+          : (typeof import.meta !== "undefined" &&
+              import.meta.env &&
+              (import.meta.env.DEV || import.meta.env.MODE === "development")) ||
+            (typeof process !== "undefined" &&
+              (process.env.NODE_ENV === "development" ||
+                process.env.NODE_ENV === "test" ||
+                Boolean(process.env.VITEST)));
+
+      if (!isDevOrTest) {
+        console.warn(
+          "Privilege escalation blocked: Role persona switching is strictly disabled in production (VULN-02).",
+        );
+        return;
+      }
+
+      const permissions = ROLE_PERMISSIONS_MAP[role] || [];
+      setStaffUser({
+        id: `staff-${role}-simulated`,
+        email: `${role}@wranglersurgical.com`,
+        fullName: role === "owner" ? "Dr. Alistair Vance" : `Staff (${role.toUpperCase()})`,
+        role,
+        roleTitle: ROLE_TITLES[role],
+        permissions,
+        isActive: true,
+        mfaEnforced: role === "owner" || role === "admin",
+        lastLoginAt: new Date().toISOString(),
+      });
+    },
+    [],
+  );
 
   const signInAsStaff = useCallback(
     async (email: string, password?: string): Promise<{ success: boolean; error?: string }> => {

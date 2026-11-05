@@ -6,6 +6,8 @@
  */
 
 import { describe, it, expect } from "vitest";
+import React from "react";
+import { renderHook, act } from "@testing-library/react";
 import {
   checkStaffPermission,
   ROLE_PERMISSIONS_MAP,
@@ -13,6 +15,8 @@ import {
   DEFAULT_ADMIN_STAFF,
   getInitialStaffUser,
   ADMIN_AUTH_STORAGE_KEY,
+  AdminAuthProvider,
+  useAdminAuth,
   type StaffMemberProfile,
   type StaffRoleName,
 } from "@/features/admin/auth/admin-auth-store";
@@ -199,6 +203,56 @@ describe("Admin RBAC & Auth Store (P6-01)", () => {
       window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, JSON.stringify({ notAStaff: true }));
       expect(getInitialStaffUser(undefined, false)).toBeNull();
       window.localStorage.clear();
+    });
+  });
+
+  describe("VULN-02: Privilege Escalation Prevention via Role Persona Switcher", () => {
+    it("permits role persona switching in automated test runner environment", () => {
+      const { result } = renderHook(() => useAdminAuth(), {
+        wrapper: ({ children }) =>
+          React.createElement(
+            AdminAuthProvider,
+            { initialStaff: { ...DEFAULT_ADMIN_STAFF, role: "viewer" } },
+            children,
+          ),
+      });
+
+      expect(result.current.staffUser?.role).toBe("viewer");
+      act(() => {
+        result.current.switchRolePersona("sales", true);
+      });
+      expect(result.current.staffUser?.role).toBe("sales");
+      expect(result.current.hasPermission("quotes.read")).toBe(true);
+    });
+
+    it("strictly blocks privilege escalation when overrideIsTest is false (production mode)", () => {
+      const initialViewer: StaffMemberProfile = {
+        ...DEFAULT_ADMIN_STAFF,
+        id: "staff-viewer-100",
+        role: "viewer",
+        permissions: ROLE_PERMISSIONS_MAP.viewer,
+      };
+
+      const { result } = renderHook(() => useAdminAuth(), {
+        wrapper: ({ children }) =>
+          React.createElement(
+            AdminAuthProvider,
+            { initialStaff: initialViewer },
+            children,
+          ),
+      });
+
+      expect(result.current.staffUser?.role).toBe("viewer");
+
+      // Attempt privilege escalation to super-admin owner in simulated production mode
+      act(() => {
+        result.current.switchRolePersona("owner", false);
+      });
+
+      // Role must NOT have changed! Remains viewer!
+      expect(result.current.staffUser?.role).toBe("viewer");
+      expect(result.current.staffUser?.permissions).toEqual(ROLE_PERMISSIONS_MAP.viewer);
+      expect(result.current.hasPermission("settings.write")).toBe(false);
     });
   });
 });

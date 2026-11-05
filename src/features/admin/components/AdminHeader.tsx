@@ -45,6 +45,15 @@ export function AdminHeader({
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
 
+  const isDevOrTest =
+    (typeof import.meta !== "undefined" &&
+      import.meta.env &&
+      (import.meta.env.DEV || import.meta.env.MODE === "development")) ||
+    (typeof process !== "undefined" &&
+      (process.env.NODE_ENV === "development" ||
+        process.env.NODE_ENV === "test" ||
+        Boolean(process.env.VITEST)));
+
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 
@@ -291,32 +300,34 @@ export function AdminHeader({
                 </div>
               </div>
 
-              {/* Dev Simulation: Switch Role Persona */}
-              <div className="p-1 space-y-1">
-                <div className="px-2 text-[10px] font-mono uppercase text-[var(--color-steel-500)] font-semibold">
-                  Simulate Role Persona (Dev)
+              {/* Dev Simulation: Switch Role Persona (Gated strictly to dev/test environments: VULN-02) */}
+              {isDevOrTest && (
+                <div className="p-1 space-y-1">
+                  <div className="px-2 text-[10px] font-mono uppercase text-[var(--color-steel-500)] font-semibold">
+                    Simulate Role Persona (Dev)
+                  </div>
+                  {(["owner", "sales", "catalog_manager", "viewer"] as StaffRoleName[]).map(
+                    (role) => (
+                      <button
+                        key={role}
+                        type="button"
+                        onClick={() => {
+                          switchRolePersona(role);
+                          setIsUserMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-2 py-1.5 rounded-xs text-[11px] font-mono text-left hover:bg-[var(--color-steel-100)] transition-colors cursor-pointer ${
+                          staffUser?.role === role
+                            ? "bg-[var(--color-petrol-50)] text-[var(--color-petrol-800)] font-semibold"
+                            : "text-[var(--color-steel-700)]"
+                        }`}
+                      >
+                        <span className="capitalize">{role.replace("_", " ")}</span>
+                        {staffUser?.role === role && <span>●</span>}
+                      </button>
+                    ),
+                  )}
                 </div>
-                {(["owner", "sales", "catalog_manager", "viewer"] as StaffRoleName[]).map(
-                  (role) => (
-                    <button
-                      key={role}
-                      type="button"
-                      onClick={() => {
-                        switchRolePersona(role);
-                        setIsUserMenuOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-2 py-1.5 rounded-xs text-[11px] font-mono text-left hover:bg-[var(--color-steel-100)] transition-colors cursor-pointer ${
-                        staffUser?.role === role
-                          ? "bg-[var(--color-petrol-50)] text-[var(--color-petrol-800)] font-semibold"
-                          : "text-[var(--color-steel-700)]"
-                      }`}
-                    >
-                      <span className="capitalize">{role.replace("_", " ")}</span>
-                      {staffUser?.role === role && <span>●</span>}
-                    </button>
-                  ),
-                )}
-              </div>
+              )}
 
               {/* Sign out */}
               <div className="pt-1 border-t border-[var(--color-steel-100)]">
