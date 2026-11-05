@@ -37,7 +37,6 @@ import {
   deleteUserAddress,
   signOutCustomer,
   reorderFromQuote,
-  SEED_PROFILE,
 } from "./auth-store";
 import { AuthPage } from "./AuthPage";
 
@@ -66,18 +65,23 @@ export function AccountPage(): React.JSX.Element {
     const loadedUser = getStoredUser();
     if (loadedUser) {
       setUser(loadedUser);
+      setOrders(getUserOrders(loadedUser.id));
+      setQuotes(getUserQuotes(loadedUser.id));
+      setAddresses(getUserAddresses(loadedUser.id));
     } else {
-      // In local dev/demo mode, default to seeded practitioner profile
-      setUser(SEED_PROFILE);
+      setUser(null);
+      setOrders([]);
+      setQuotes([]);
+      setAddresses([]);
     }
-    setOrders(getUserOrders());
-    setQuotes(getUserQuotes());
-    setAddresses(getUserAddresses());
   }, []);
 
   const handleSignOut = (): void => {
     signOutCustomer();
     setUser(null);
+    setOrders([]);
+    setQuotes([]);
+    setAddresses([]);
   };
 
   const handleReorder = (quote: AccountQuoteSummary): void => {
@@ -96,19 +100,22 @@ export function AccountPage(): React.JSX.Element {
       return;
     }
 
-    saveUserAddress({
-      recipient_name: newRecipientName,
-      company_name: newCompanyName || undefined,
-      street_line_1: newStreetLine1,
-      city: newCity,
-      state_province: newStateProvince,
-      phone: newPhone,
-      country_code: "PK",
-      address_type: newAddressType,
-      is_default: newIsDefault,
-    });
+    saveUserAddress(
+      {
+        recipient_name: newRecipientName,
+        company_name: newCompanyName || undefined,
+        street_line_1: newStreetLine1,
+        city: newCity,
+        state_province: newStateProvince,
+        phone: newPhone,
+        country_code: "PK",
+        address_type: newAddressType,
+        is_default: newIsDefault,
+      },
+      user?.id,
+    );
 
-    setAddresses(getUserAddresses());
+    setAddresses(getUserAddresses(user?.id));
     setShowAddressForm(false);
     // Reset form
     setNewRecipientName("");
@@ -119,15 +126,25 @@ export function AccountPage(): React.JSX.Element {
   };
 
   const handleDeleteAddress = (id: string): void => {
-    deleteUserAddress(id);
-    setAddresses(getUserAddresses());
+    deleteUserAddress(id, user?.id);
+    setAddresses(getUserAddresses(user?.id));
   };
 
   // If user is not authenticated, show Auth Page
   if (!user) {
     return (
       <div className="py-12">
-        <AuthPage onSuccess={() => setUser(getStoredUser() || SEED_PROFILE)} />
+        <AuthPage
+          onSuccess={() => {
+            const u = getStoredUser();
+            setUser(u);
+            if (u) {
+              setOrders(getUserOrders(u.id));
+              setQuotes(getUserQuotes(u.id));
+              setAddresses(getUserAddresses(u.id));
+            }
+          }}
+        />
       </div>
     );
   }

@@ -215,4 +215,80 @@ describe("Account & Authentication Functional Engine (P5-11)", () => {
       expect(loaded).toHaveLength(2);
     });
   });
+
+  describe("VULN-04: Customer Authentication Hardening & Data Isolation", () => {
+    it("rejects sign-in attempt when password is empty or missing", async () => {
+      const res = await signInCustomer({ email: "victim@hospital.org" });
+      expect(res.success).toBe(false);
+      expect(res.error).toContain("Password is required");
+      expect(getStoredUser()).toBeNull();
+    });
+
+    it("rejects sign-in attempt when password is shorter than 6 characters", async () => {
+      const res = await signInCustomer({ email: "victim@hospital.org", password: "123" });
+      expect(res.success).toBe(false);
+      expect(res.error).toContain("at least 6 characters");
+      expect(getStoredUser()).toBeNull();
+    });
+
+    it("prevents cross-customer data leakage by isolating orders, quotes, and addresses to customer UUID", async () => {
+      // Sign in as new customer Klaus
+      const klausRes = await signInCustomer({
+        email: "klaus@charite.de",
+        password: "securePassword123",
+      });
+      expect(klausRes.success).toBe(true);
+      expect(klausRes.user?.id).not.toBe(SEED_PROFILE.id);
+
+      // Klaus must have ZERO orders, ZERO quotes, and ZERO addresses (cannot see Dr. Hamza's seeded records)
+      expect(getUserOrders()).toEqual([]);
+      expect(getUserQuotes()).toEqual([]);
+      expect(getUserAddresses()).toEqual([]);
+    });
+
+    it("isolates saved addresses to active customer and prevents access across customer accounts", async () => {
+      // 1. Sign in as Klaus and save an address
+      const klausRes = await signInCustomer({
+        email: "klaus@charite.de",
+        password: "securePassword123",
+      });
+      expect(klausRes.success).toBe(true);
+
+      const klausAddr = saveUserAddress({
+        recipient_name: "Dr. Klaus Mueller",
+        street_line_1: "Chariteplatz 1",
+        city: "Berlin",
+        state_province: "Berlin",
+        country_code: "DE",
+        phone: "+49 30 45050",
+        address_type: "shipping",
+        is_default: true,
+      });
+
+      expect(getUserAddresses()).toHaveLength(1);
+      expect(getUserAddresses()[0]?.recipient_name).toBe("Dr. Klaus Mueller");
+
+      // 2. Sign out Klaus and sign in as Aisha
+      signOutCustomer();
+      expect(getStoredUser()).toBeNull();
+
+      const aishaRes = await signInCustomer({
+        email: "aisha@aku.edu.pk",
+        password: "password456!",
+      });
+      expect(aishaRes.success).toBe(true);
+
+      // Aisha must have an empty address book (cannot see Klaus's Berlin address)
+      expect(getUserAddresses()).toEqual([]);
+
+      // 3. Switch back to Klaus
+      signOutCustomer();
+      await signInCustomer({
+        email: "klaus@charite.de",
+        password: "securePassword123",
+      });
+      expect(getUserAddresses()).toHaveLength(1);
+      expect(getUserAddresses()[0]?.id).toBe(klausAddr.id);
+    });
+  });
 });
