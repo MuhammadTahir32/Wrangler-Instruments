@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 
-SELECT plan(15);
+SELECT plan(16);
 
 -- Test 1: Verify RLS is enabled on public catalog and commerce tables
 SELECT is(
@@ -146,6 +146,15 @@ SELECT throws_ok(
   $$,
   '42501',
   'Anonymous users cannot execute submit_quote function directly'
+);
+
+-- Test 16: Anonymous CANNOT execute custom_access_token_hook directly (VULN-07 / CWE-284)
+SELECT throws_ok(
+  $$
+    SELECT public.custom_access_token_hook('{"claims": {}}'::jsonb)
+  $$,
+  '42501',
+  'Anonymous users cannot execute custom_access_token_hook function directly'
 );
 
 SELECT * FROM finish();

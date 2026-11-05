@@ -99,4 +99,29 @@ describe("RBAC Roles, Permissions & Custom Access Token Hook Modeling", () => {
       expect(sqlContent).toMatch(/CREATE OR REPLACE FUNCTION public\.bootstrap_owner[\s\S]*?SET search_path = public, pg_temp/);
     });
   });
+
+  describe("VULN-07 Access Token Hook Execution Hardening & Revocation (CWE-284 / CWE-269 / CWE-426)", () => {
+    const migrationPath = path.resolve(
+      process.cwd(),
+      "supabase/migrations/20261007000006_auth_roles_permissions.sql"
+    );
+    const sqlContent = fs.readFileSync(migrationPath, "utf-8");
+
+    it("enforces VULN-07: revokes execution of custom_access_token_hook from PUBLIC, anon, and authenticated", () => {
+      expect(sqlContent).toContain("REVOKE ALL ON FUNCTION public.custom_access_token_hook(JSONB) FROM PUBLIC;");
+      expect(sqlContent).toContain("REVOKE ALL ON FUNCTION public.custom_access_token_hook(JSONB) FROM anon;");
+      expect(sqlContent).toContain("REVOKE ALL ON FUNCTION public.custom_access_token_hook(JSONB) FROM authenticated;");
+    });
+
+    it("enforces VULN-07: restricts custom_access_token_hook execution strictly to supabase_auth_admin and service_role", () => {
+      expect(sqlContent).toContain("GRANT EXECUTE ON FUNCTION public.custom_access_token_hook(JSONB) TO service_role;");
+      expect(sqlContent).toContain("GRANT EXECUTE ON FUNCTION public.custom_access_token_hook(JSONB) TO supabase_auth_admin;");
+    });
+
+    it("enforces VULN-07: marks custom_access_token_hook as SECURITY DEFINER and pins search_path to public, pg_temp", () => {
+      expect(sqlContent).toMatch(
+        /CREATE OR REPLACE FUNCTION public\.custom_access_token_hook[\s\S]*?SECURITY DEFINER[\s\S]*?SET search_path = public, pg_temp/
+      );
+    });
+  });
 });

@@ -1173,10 +1173,15 @@ BEGIN
 END;
 $$;
 
--- 6. SUPABASE CUSTOM ACCESS TOKEN (JWT) HOOK
+-- 6. SUPABASE CUSTOM ACCESS TOKEN (JWT) HOOK (Hardened: VULN-07 / CWE-284 / CWE-426)
 -- Injects app_role and permissions directly into the Supabase JWT claims
 CREATE OR REPLACE FUNCTION public.custom_access_token_hook(event JSONB)
-RETURNS JSONB AS $$
+RETURNS JSONB
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
 DECLARE
   claims JSONB;
   user_id UUID;
@@ -1209,7 +1214,22 @@ BEGIN
   event := jsonb_set(event, '{claims}', claims);
   RETURN event;
 END;
-$$ LANGUAGE plpgsql STABLE;
+$$;
+
+-- Security hardening (VULN-07 / CWE-284 / CWE-269 / CWE-426):
+-- Revoke execute from PUBLIC, anon, and authenticated to prevent unauthorized RPC invocation
+REVOKE ALL ON FUNCTION public.custom_access_token_hook(JSONB) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.custom_access_token_hook(JSONB) FROM anon;
+REVOKE ALL ON FUNCTION public.custom_access_token_hook(JSONB) FROM authenticated;
+
+-- Restrict execution strictly to Supabase Auth Admin and service_role
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_auth_admin') THEN
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.custom_access_token_hook(JSONB) TO supabase_auth_admin;';
+  END IF;
+END $$;
+GRANT EXECUTE ON FUNCTION public.custom_access_token_hook(JSONB) TO service_role;
 
 -- 7. OWNER BOOTSTRAP UTILITY PROCEDURE (Hardened: SEC-01 / CWE-269 / CWE-426)
 CREATE OR REPLACE FUNCTION public.bootstrap_owner(owner_email TEXT, owner_user_id UUID)

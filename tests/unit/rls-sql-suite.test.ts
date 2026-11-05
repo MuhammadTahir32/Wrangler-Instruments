@@ -86,6 +86,12 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       expect(content).toContain("Anonymous users cannot execute place_cod_order function directly");
       expect(content).toContain("Anonymous users cannot execute submit_quote function directly");
     });
+
+    it("verifies anonymous cannot directly execute custom_access_token_hook (VULN-07)", () => {
+      expect(content).toContain("public.custom_access_token_hook");
+      expect(content).toContain("Anonymous users cannot execute custom_access_token_hook function directly");
+      expect(content).toContain("'42501'");
+    });
   });
 
   describe("02_cross_customer_isolation.sql coverage", () => {
@@ -241,6 +247,7 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       "is_staff",
       "has_permission",
       "bootstrap_owner",
+      "custom_access_token_hook",
     ];
 
     const expectedFunctionsIn09 = [
@@ -268,14 +275,14 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       });
     });
 
-    it("verifies all 9 SECURITY DEFINER functions in full_schema_01_to_09 pin search_path", () => {
+    it("verifies all 10 SECURITY DEFINER functions in full_schema_01_to_09 pin search_path", () => {
       allExpectedFunctions.forEach((fnName) => {
         const regex = new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${fnName}\\([\\s\\S]*?\\)[\\s\\S]*?SET\\s+search_path\\s*=\\s*public,\\s*pg_temp`, "i");
         expect(fullSchemaContent).toMatch(regex);
       });
     });
 
-    it("verifies all 9 SECURITY DEFINER functions in full_setup_all_in_one pin search_path", () => {
+    it("verifies all 10 SECURITY DEFINER functions in full_setup_all_in_one pin search_path", () => {
       allExpectedFunctions.forEach((fnName) => {
         const regex = new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${fnName}\\([\\s\\S]*?\\)[\\s\\S]*?SET\\s+search_path\\s*=\\s*public,\\s*pg_temp`, "i");
         expect(allInOneContent).toMatch(regex);
