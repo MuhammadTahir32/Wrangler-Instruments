@@ -79,3 +79,28 @@ export interface AccessJwtValidationResult {
   expiresAt?: number;
   error?: string;
 }
+
+export interface CloudflareJwk {
+  kty: string;
+  kid?: string;
+  alg?: string;
+  use?: string;
+  n?: string;
+  e?: string;
+  crv?: string;
+  x?: string;
+  y?: string;
+}
+
+export interface CloudflareJwks {
+  keys: CloudflareJwk[];
+}
+
+export interface VerifyAccessJwtSignatureOptions {
+  jwks?: CloudflareJwks;
+  jwksUrl?: string;
+  audience?: string;
+  teamDomain?: string;
+  isDevelopment?: boolean;
+  overrideIsTest?: boolean;
+}

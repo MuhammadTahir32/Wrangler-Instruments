@@ -17,9 +17,12 @@ import {
 import {
   verifyTurnstileToken,
   validateCloudflareAccessHeaders,
+  verifyCloudflareAccessJwtSignature,
+  validateCloudflareAccessHeadersAsync,
   buildEdgeContentSecurityPolicy,
   synthesizeEdgeSecurityHeaders,
 } from "@/server/edge-security/verifier";
+import type { CloudflareJwks } from "@/server/edge-security/types";
 import { runEdgeSecurityAudit } from "../../scripts/verify-edge-security.js";
 
 describe("Edge Security, WAF & Zero Trust Access Suite (P11-03)", () => {
@@ -234,6 +237,137 @@ describe("Edge Security, WAF & Zero Trust Access Suite (P11-03)", () => {
     it("omits HSTS in local development mode", () => {
       const devHeaders = synthesizeEdgeSecurityHeaders({ isDevelopment: true });
       expect(devHeaders.get("Strict-Transport-Security")).toBeNull();
+    });
+  });
+
+  describe("VULN-06: Cryptographic Signature Verification of Cloudflare Access JWTs", () => {
+    async function createSignedTestJwt(payload: Record<string, unknown>, alg = "RS256", kid = "test-cf-kid") {
+      const keyPair = await crypto.subtle.generateKey(
+        {
+          name: "RSASSA-PKCS1-v1_5",
+          modulusLength: 2048,
+          publicExponent: new Uint8Array([1, 0, 1]),
+          hash: "SHA-256",
+        },
+        true,
+        ["sign", "verify"],
+      );
+
+      const exportedJwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey);
+      exportedJwk.kid = kid;
+      exportedJwk.alg = alg;
+
+      const jwks: CloudflareJwks = {
+        keys: [exportedJwk as unknown as CloudflareJwks["keys"][0]],
+      };
+
+      const header = Buffer.from(JSON.stringify({ alg, kid, typ: "JWT" })).toString("base64url");
+      const payloadB64 = Buffer.from(JSON.stringify(payload)).toString("base64url");
+      const dataToSign = new TextEncoder().encode(`${header}.${payloadB64}`);
+
+      const signatureBuffer = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", keyPair.privateKey, dataToSign);
+      const signatureB64 = Buffer.from(signatureBuffer).toString("base64url");
+
+      const jwt = `${header}.${payloadB64}.${signatureB64}`;
+      return { jwt, jwks, header, payloadB64, signatureB64 };
+    }
+
+    it("cryptographically verifies an authentic RS256 Cloudflare Access JWT against JWKS", async () => {
+      const { jwt, jwks } = await createSignedTestJwt({
+        email: "sarah.jenkins@wranglersurgical.com",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+        iss: "https://wrangler.cloudflareaccess.com",
+        roles: ["administrator"],
+      });
+
+      const result = await verifyCloudflareAccessJwtSignature(jwt, { jwks });
+      expect(result.isValid).toBe(true);
+      expect(result.identityEmail).toBe("sarah.jenkins@wranglersurgical.com");
+      expect(result.roles).toContain("administrator");
+    });
+
+    it("strictly rejects JWT when signature is tampered with (CWE-347)", async () => {
+      const { jwt, jwks } = await createSignedTestJwt({
+        email: "sarah.jenkins@wranglersurgical.com",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
+
+      // Tamper signature by replacing trailing characters
+      const tamperedJwt = jwt.slice(0, -8) + "tampered";
+      const result = await verifyCloudflareAccessJwtSignature(tamperedJwt, { jwks });
+
+      expect(result.isValid).toBe(false);
+      expect(result.error).toContain("Cryptographic signature verification failed");
+    });
+
+    it("strictly rejects JWT when payload is tampered with after signing", async () => {
+      const { jwks, header, signatureB64 } = await createSignedTestJwt({
+        email: "sarah.jenkins@wranglersurgical.com",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
+
+      // Tamper payload to another corporate user without recalculating signature
+      const tamperedPayloadB64 = Buffer.from(
+        JSON.stringify({
+          email: "director@wranglersurgical.com",
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        }),
+      ).toString("base64url");
+
+      const forgedJwt = `${header}.${tamperedPayloadB64}.${signatureB64}`;
+      const result = await verifyCloudflareAccessJwtSignature(forgedJwt, { jwks });
+
+      expect(result.isValid).toBe(false);
+      expect(result.error).toContain("Cryptographic signature verification failed");
+    });
+
+    it("strictly rejects unsecured JWTs with algorithm 'none' (CWE-347)", async () => {
+      const header = Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url");
+      const payload = Buffer.from(
+        JSON.stringify({
+          email: "sarah.jenkins@wranglersurgical.com",
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        }),
+      ).toString("base64url");
+
+      const unsecuredJwt = `${header}.${payload}.fakesig`;
+      const result = await verifyCloudflareAccessJwtSignature(unsecuredJwt);
+
+      expect(result.isValid).toBe(false);
+      expect(result.error).toContain("Unsecured JWT algorithm 'none' is strictly forbidden");
+    });
+
+    it("strictly rejects JWT when signature part is missing or empty in validateCloudflareAccessHeaders", () => {
+      const header = Buffer.from(JSON.stringify({ alg: "RS256" })).toString("base64url");
+      const payload = Buffer.from(
+        JSON.stringify({
+          email: "sarah.jenkins@wranglersurgical.com",
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        }),
+      ).toString("base64url");
+
+      const missingSigJwt = `${header}.${payload}.`;
+      const result = validateCloudflareAccessHeaders({
+        "Cf-Access-Jwt-Assertion": missingSigJwt,
+      });
+
+      expect(result.isValid).toBe(false);
+      expect(result.error).toContain("Missing cryptographic signature");
+    });
+
+    it("asynchronously validates full headers with validateCloudflareAccessHeadersAsync", async () => {
+      const { jwt, jwks } = await createSignedTestJwt({
+        email: "sarah.jenkins@wranglersurgical.com",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
+
+      const result = await validateCloudflareAccessHeadersAsync(
+        { "Cf-Access-Jwt-Assertion": jwt },
+        { jwks },
+      );
+
+      expect(result.isValid).toBe(true);
+      expect(result.identityEmail).toBe("sarah.jenkins@wranglersurgical.com");
     });
   });
 
