@@ -9,6 +9,10 @@ import {
   placeCodOrderWithTurnstile,
   submitQuoteWithTurnstile,
 } from "@/server/transactions";
+import { placeCodOrder } from "@/features/checkout/checkout-client";
+import { submitQuote } from "@/features/quote/quote-client";
+import type { CodOrderPayload } from "@/features/checkout/types";
+import type { QuoteSubmissionPayload } from "@/features/quote/types";
 
 describe("SEC-08: Turnstile-Gated Transaction Gateway", () => {
   describe("placeCodOrderWithTurnstile", () => {
@@ -88,6 +92,152 @@ describe("SEC-08: Turnstile-Gated Transaction Gateway", () => {
       );
       expect(result.turnstileVerified).toBe(true);
       expect(result.success).toBe(true);
+    });
+  });
+
+  describe("BUG-01: Client Checkout & Quote Wiring to Turnstile Server Gateway", () => {
+    const sampleCodPayload: CodOrderPayload = {
+      items: [
+        {
+          variant_id: "var-mayo-1",
+          sku: "WR-101-140",
+          product_name: "Mayo Dissecting Scissors",
+          quantity: 2,
+          unit_price_pkr: 2500,
+        },
+      ],
+      shipping_address: {
+        full_name: "Dr. Ayesha Malik",
+        phone: "0300-1234567",
+        city: "Lahore",
+        province: "Punjab",
+        street_address: "Jail Road Clinic 4",
+        postal_code: "54000",
+      },
+      guest_info: {
+        full_name: "Dr. Ayesha Malik",
+        phone: "0300-1234567",
+        email: "ayesha@clinic.pk",
+      },
+      delivery_zone_code: "ZONE_MAJOR_URBAN",
+    };
+
+    const sampleBasketItems = [
+      {
+        id: "var-mayo-1",
+        productId: "prod-mayo",
+        sku: "WR-101-140",
+        name: "Mayo Dissecting Scissors",
+        category: "Scissors",
+        price_pkr: 2500,
+        quantity: 2,
+        moq: 1,
+        inStock: true,
+      },
+    ];
+
+    const sampleQuotePayload: QuoteSubmissionPayload = {
+      guest_info: {
+        full_name: "Dr. Jonathan Smith",
+        email: "jonathan@hospital.org.uk",
+        phone: "+44 7911 123456",
+        company_name: "NHS Trust General Hospital",
+        procurement_type: "hospital_direct",
+      },
+      destination_country: "United Kingdom",
+      destination_port_city: "London LHR",
+      incoterm: "CIF (Cost, Insurance & Freight)",
+      target_currency: "USD",
+      items: [
+        {
+          sku: "WR-201-160",
+          product_name: "Metzenbaum Scissors",
+          requested_quantity: 100,
+        },
+      ],
+    };
+
+    const sampleQuoteItems = [
+      {
+        id: "item-1",
+        productId: "prod-metz",
+        sku: "WR-201-160",
+        name: "Metzenbaum Scissors",
+        category: "Scissors",
+        quantity: 100,
+        moq: 10,
+        finish: "Satin Matte" as const,
+        packaging: "Sterile Pouch" as const,
+      },
+    ];
+
+    it("enforces BUG-01: placeCodOrder rejects submission when Turnstile verification fails (missing token)", async () => {
+      await expect(
+        placeCodOrder(sampleCodPayload, "idem-test-null", sampleBasketItems, {
+          forceGateway: true,
+          turnstileToken: null,
+        }),
+      ).rejects.toThrow(/Turnstile/i);
+    });
+
+    it("enforces BUG-01: placeCodOrder rejects submission when Turnstile verification fails (invalid token)", async () => {
+      await expect(
+        placeCodOrder(sampleCodPayload, "idem-test-inv", sampleBasketItems, {
+          forceGateway: true,
+          turnstileToken: "   ",
+        }),
+      ).rejects.toThrow(/Turnstile/i);
+    });
+
+    it("enforces BUG-01: placeCodOrder executes successfully via gateway when valid Turnstile token is supplied", async () => {
+      const result = await placeCodOrder(
+        sampleCodPayload,
+        "idem-test-valid",
+        sampleBasketItems,
+        {
+          forceGateway: true,
+          turnstileToken: "mock-turnstile-checkout-token",
+        },
+      );
+
+      expect(result.orderId).toBeDefined();
+      expect(result.orderNumber).toBeDefined();
+      expect(result.currency).toBe("PKR");
+      expect(result.trackingUrl).toContain("/order/confirmation/");
+    });
+
+    it("enforces BUG-01: submitQuote rejects submission when Turnstile verification fails (missing token)", async () => {
+      await expect(
+        submitQuote(sampleQuotePayload, sampleQuoteItems, {
+          forceGateway: true,
+          turnstileToken: null,
+        }),
+      ).rejects.toThrow(/Turnstile/i);
+    });
+
+    it("enforces BUG-01: submitQuote rejects submission when Turnstile verification fails (invalid token)", async () => {
+      await expect(
+        submitQuote(sampleQuotePayload, sampleQuoteItems, {
+          forceGateway: true,
+          turnstileToken: "   ",
+        }),
+      ).rejects.toThrow(/Turnstile/i);
+    });
+
+    it("enforces BUG-01: submitQuote executes successfully via gateway when valid Turnstile token is supplied", async () => {
+      const result = await submitQuote(
+        sampleQuotePayload,
+        sampleQuoteItems,
+        {
+          forceGateway: true,
+          turnstileToken: "mock-turnstile-quote-token",
+        },
+      );
+
+      expect(result.quoteId).toBeDefined();
+      expect(result.referenceId).toBeDefined();
+      expect(result.magicLinkUrl).toContain("/quote/status/");
+      expect(result.data.email).toBe("jonathan@hospital.org.uk");
     });
   });
 });

@@ -1,4 +1,4 @@
-import { getBrowserSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import type {
   IncotermOption,
   QuoteDetailRecord,
@@ -41,10 +41,29 @@ export function generateQuoteReference(): string {
  * Submits an RFQ dossier to Supabase RPC (submit_quote) or generates
  * a local persistent record with cryptographic magic-link token when offline.
  */
+export interface SubmitQuoteOptions {
+  turnstileToken?: string | null;
+  forceGateway?: boolean;
+}
+
+/**
+ * Submits an RFQ dossier.
+ * In production/staging, routes through the Turnstile Server Gateway (BUG-01 / SEC-08)
+ * to verify Cloudflare bot tokens and execute elevated service_role RPC.
+ * Falls back to deterministic persistent local storage in offline/unconfigured environments.
+ */
 export async function submitQuote(
   payload: QuoteSubmissionPayload,
   quoteItems: QuoteItem[],
+  optionsOrToken?: string | null | SubmitQuoteOptions,
 ): Promise<QuoteSubmissionResult> {
+  const options: SubmitQuoteOptions =
+    typeof optionsOrToken === "string" || optionsOrToken === null || optionsOrToken === undefined
+      ? { turnstileToken: optionsOrToken }
+      : optionsOrToken;
+
+  const turnstileToken = options.turnstileToken;
+
   const quoteId =
     typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
       ? crypto.randomUUID()
@@ -57,12 +76,12 @@ export async function submitQuote(
     typeof process !== "undefined" &&
     (process.env.NODE_ENV === "test" || Boolean(process.env.VITEST));
 
-  // If Supabase remote service is configured, attempt the official RPC call
-  if (!isTestEnv && isSupabaseConfigured()) {
+  // 1. Attempt Server Gateway Execution (Hardened: BUG-01 / SEC-08 / CWE-306)
+  if (options.forceGateway || (!isTestEnv && isSupabaseConfigured())) {
     try {
-      const supabase = getBrowserSupabase();
-      const { data, error } = await supabase.rpc("submit_quote", {
-        payload: {
+      const { submitQuoteWithTurnstile } = await import("@/server/transactions");
+      const gatewayResult = await submitQuoteWithTurnstile(
+        {
           guest_info: payload.guest_info,
           destination_country: payload.destination_country,
           destination_port_city: payload.destination_port_city,
@@ -71,10 +90,17 @@ export async function submitQuote(
           special_instructions: payload.special_instructions,
           items: payload.items,
         },
-      });
+        turnstileToken,
+      );
 
-      if (!error && data && typeof data === "object") {
-        const rpcResult = data as {
+      if (!gatewayResult.success) {
+        throw new Error(
+          gatewayResult.error || "Automated submission blocked: Cloudflare Turnstile verification failed."
+        );
+      }
+
+      if (gatewayResult.data && typeof gatewayResult.data === "object") {
+        const rpcResult = gatewayResult.data as {
           quote_id?: string;
           quote_number?: string;
           raw_token?: string;
@@ -138,7 +164,13 @@ export async function submitQuote(
         }
       }
     } catch (err) {
-      console.warn("Remote submit_quote RPC unavailable; falling back to local storage:", err);
+      if (err instanceof Error && err.message.includes("Turnstile")) {
+        throw err;
+      }
+      if (options.forceGateway) {
+        throw err;
+      }
+      console.warn("Remote submit_quote gateway unavailable; falling back to local storage:", err);
     }
   }
 

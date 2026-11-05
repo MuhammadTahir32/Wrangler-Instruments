@@ -1,4 +1,4 @@
-import { getBrowserSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import type { BasketItem } from "@/features/basket/types";
 import type {
   CodOrderPayload,
@@ -69,11 +69,30 @@ export function getOrderLocally(idOrNumber: string): OrderDetailRecord | null {
  * calls Supabase place_cod_order RPC when available or falls back to
  * persistent local storage in offline/test environments.
  */
+export interface PlaceCodOrderOptions {
+  turnstileToken?: string | null;
+  forceGateway?: boolean;
+}
+
+/**
+ * Places a Cash-on-Delivery (COD) order.
+ * In production/staging, routes through the Turnstile Server Gateway (BUG-01 / SEC-08)
+ * to verify Cloudflare bot tokens and execute elevated service_role RPC.
+ * Falls back to deterministic persistent local storage in offline/unconfigured environments.
+ */
 export async function placeCodOrder(
   payload: CodOrderPayload,
   idempotencyKey: string,
   basketItems: BasketItem[],
+  optionsOrToken?: string | null | PlaceCodOrderOptions,
 ): Promise<CodOrderResult> {
+  const options: PlaceCodOrderOptions =
+    typeof optionsOrToken === "string" || optionsOrToken === null || optionsOrToken === undefined
+      ? { turnstileToken: optionsOrToken }
+      : optionsOrToken;
+
+  const turnstileToken = options.turnstileToken;
+
   const orderId =
     typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
       ? crypto.randomUUID()
@@ -88,12 +107,12 @@ export async function placeCodOrder(
     typeof process !== "undefined" &&
     (process.env.NODE_ENV === "test" || Boolean(process.env.VITEST));
 
-  // 1. Attempt Supabase Remote RPC Execution
-  if (!isTestEnv && isSupabaseConfigured()) {
+  // 1. Attempt Server Gateway Execution (Hardened: BUG-01 / SEC-08 / CWE-306)
+  if (options.forceGateway || (!isTestEnv && isSupabaseConfigured())) {
     try {
-      const supabase = getBrowserSupabase();
-      const { data, error } = await supabase.rpc("place_cod_order", {
-        payload: {
+      const { placeCodOrderWithTurnstile } = await import("@/server/transactions");
+      const gatewayResult = await placeCodOrderWithTurnstile(
+        {
           items: payload.items,
           shipping_address: payload.shipping_address,
           billing_address: payload.billing_address || payload.shipping_address,
@@ -101,11 +120,18 @@ export async function placeCodOrder(
           delivery_zone_code: payload.delivery_zone_code,
           customer_notes: payload.customer_notes,
         },
-        idem_key: idempotencyKey,
-      });
+        idempotencyKey,
+        turnstileToken,
+      );
 
-      if (!error && data && typeof data === "object") {
-        const rpc = data as {
+      if (!gatewayResult.success) {
+        throw new Error(
+          gatewayResult.error || "Automated submission blocked: Cloudflare Turnstile verification failed."
+        );
+      }
+
+      if (gatewayResult.data && typeof gatewayResult.data === "object") {
+        const rpc = gatewayResult.data as {
           order_id?: string;
           order_number?: string;
           subtotal_amount?: number;
@@ -166,7 +192,13 @@ export async function placeCodOrder(
         }
       }
     } catch (err) {
-      console.warn("Remote place_cod_order RPC unavailable; falling back to local storage:", err);
+      if (err instanceof Error && err.message.includes("Turnstile")) {
+        throw err;
+      }
+      if (options.forceGateway) {
+        throw err;
+      }
+      console.warn("Remote place_cod_order gateway unavailable; falling back to local storage:", err);
     }
   }
 
