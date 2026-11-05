@@ -17,15 +17,30 @@ import type {
   TurnstileVerificationResult,
 } from "./types";
 
+export interface VerifyTurnstileOptions {
+  secretKeyOverride?: string;
+  remoteIp?: string;
+  isTestEnvironment?: boolean;
+}
+
 /**
  * Verifies a Cloudflare Turnstile token using Cloudflare Siteverify API.
- * Includes graceful bypass for test tokens in CI/test environments.
+ * Includes graceful bypass for test tokens strictly in CI/test environments (VULN-01).
+ * Test bypass is strictly blocked in production and live environments.
  */
 export async function verifyTurnstileToken(
   token: string | null | undefined,
-  secretKeyOverride?: string,
+  secretKeyOverrideOrOptions?: string | VerifyTurnstileOptions,
   remoteIp?: string,
 ): Promise<TurnstileVerificationResult> {
+  const options: VerifyTurnstileOptions =
+    typeof secretKeyOverrideOrOptions === "object" && secretKeyOverrideOrOptions !== null
+      ? secretKeyOverrideOrOptions
+      : {
+          secretKeyOverride: secretKeyOverrideOrOptions,
+          remoteIp,
+        };
+
   if (!token || typeof token !== "string" || token.trim().length === 0) {
     return {
       success: false,
@@ -37,27 +52,47 @@ export async function verifyTurnstileToken(
 
   // Test environment bypass keys (Cloudflare standard test tokens)
   // 1x00000000000000000000AA = Always passes dummy token
-  if (
+  const isMockToken =
     trimmedToken === "mock-test-token" ||
     trimmedToken === "1x00000000000000000000AA" ||
-    trimmedToken.startsWith("mock-turnstile-")
-  ) {
+    trimmedToken.startsWith("mock-turnstile-");
+
+  const isTestRunner =
+    options.isTestEnvironment !== undefined
+      ? options.isTestEnvironment
+      : typeof process !== "undefined" &&
+        (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
+
+  if (isMockToken) {
+    if (isTestRunner) {
+      return {
+        success: true,
+        challengeTs: new Date().toISOString(),
+        hostname: "localhost",
+        isMockBypass: true,
+      };
+    }
+
+    // In production and live environments, mock bypass tokens are strictly forbidden (VULN-01)
     return {
-      success: true,
-      challengeTs: new Date().toISOString(),
-      hostname: "localhost",
-      isMockBypass: true,
+      success: false,
+      errorCodes: ["invalid-turnstile-token", "test-token-rejected-in-production"],
     };
   }
 
-  const secret = secretKeyOverride || process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY || TURNSTILE_CONFIG.secretKey;
+  const secret =
+    options.secretKeyOverride ||
+    process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY ||
+    TURNSTILE_CONFIG.secretKey;
+
+  const resolvedRemoteIp = options.remoteIp || remoteIp;
 
   try {
     const formData = new URLSearchParams();
     formData.append("secret", secret);
     formData.append("response", trimmedToken);
-    if (remoteIp) {
-      formData.append("remoteip", remoteIp);
+    if (resolvedRemoteIp) {
+      formData.append("remoteip", resolvedRemoteIp);
     }
 
     const controller = new AbortController();

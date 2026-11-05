@@ -46,9 +46,14 @@ async function verifyTurnstileToken(
   token: string | null | undefined,
   secretKey?: string,
 ): Promise<boolean> {
-  // If no secret key is configured (local dev/testing), allow pass-through
+  const isTest =
+    typeof process !== "undefined" &&
+    (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
+
+  // If no secret key is configured (local dev/testing), allow pass-through ONLY in test runners (VULN-01)
   if (!secretKey || secretKey.startsWith("mock") || secretKey === "development") {
-    return true;
+    if (isTest) return true;
+    return false;
   }
 
   if (!token) {

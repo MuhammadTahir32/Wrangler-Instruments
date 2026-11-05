@@ -23,7 +23,8 @@
 | P11 | Deployment & Launch | 8 | 8 | 100% |
 | P12 | Post-launch | 4 | 0 | 0% |
 | SEC | Security Hardening Backlog | 15 | 15 | 100% |
-| **All** | | **136** | **132** | **97.1%** |
+| VULN | Deep Audit & Backdoors | 8 | 1 | 12.5% |
+| **All** | | **144** | **133** | **92.4%** |
 
 ## Detailed tracker
 
@@ -228,6 +229,19 @@
 | SEC | `[x]` **SEC-14** Toolchain dev dependency advisories | Run targeted `pnpm update` on dev dependencies (`wrangler`, `miniflare`, `sharp`, `ws`) | Low | — | Completed | 100% | Patched CWE-1395 via `pnpm-workspace.yaml` overrides and package bump: eliminated 47 toolchain dev advisories across `ws` (>=8.21.0), `undici` (>=8.12.2), `sharp` (>=0.35.5), `fast-uri` (>=3.1.9), `@fastify/busboy` (>=3.2.2), `esbuild` (>=0.25.0), `seroval` (>=1.6.10), `turbo-stream` (>=3.0.0), `minimatch` (>=11.0.1), and `vite` (^6.4.4); verified with 9 unit tests in `tests/unit/bundle-analysis.test.ts` (0 TypeScript errors) |
 | SEC | `[x]` **SEC-15** Diagnostic deep health telemetry public exposure | Restrict deep telemetry at `/api/health` to Cloudflare Access / authenticated staff; keep `/api/health/live` public | Low | — | Completed | 100% | Patched CWE-200 in `src/server/observability/health.ts`: preserved public `/api/health/live` and `/api/health/ready` probes; restricted deep infrastructure telemetry at `/api/health` to Cloudflare Access Zero Trust sessions (`cf-access-jwt-assertion`, `cf-access-authenticated-user-email`) or authenticated staff (`isStaff`, `x-staff-auth`, `Authorization: Bearer`); returns HTTP 403 Forbidden with `SanitizedHealthReport` for unauthenticated callers, preventing internal dependency fingerprinting; verified with 34 unit tests in `tests/unit/observability.test.ts` (134/134 full suite tests passing; 0 TypeScript errors) |
 
+### VULN — Deep Security Audit & Backdoors Backlog
+
+| Phase | Task | Subtasks | Priority | Dependency | Status | Completion % | Notes |
+|---|---|---|---|---|---|---:|---|
+| VULN | `[x]` **VULN-01** Turnstile bot verification bypass via `mock-test-token` active in production | Enforce test runner environment gate (`VITEST`/`test`) for mock bypass tokens; strictly reject test tokens in production | Critical | — | Completed | 100% | Patched backdoor in `src/server/edge-security/verifier.ts` and `src/server/inquiries.ts`: restricted mock bypass tokens (`mock-test-token`, `1x00000000000000000000AA`, `mock-turnstile-*`) strictly to automated test runners (`VITEST`/`test`); in production, all mock tokens are strictly rejected with `test-token-rejected-in-production`; added unit test assertions in `tests/unit/edge-security.test.ts` (16/16 tests passing; 0 TypeScript errors) |
+| VULN | `[ ]` **VULN-02** "Simulate Role Persona" UI switcher allows privilege escalation to owner | Remove persona switcher from production build or gate strictly behind `isDevelopment` | Critical | — | Planned | 0% | In `src/features/admin/components/AdminHeader.tsx:294-310` |
+| VULN | `[ ]` **VULN-03** `localStorage` spoofing grants access to Admin Shell | Validate authentic cryptographic Supabase session on mount before accepting stored user profile | High | — | Planned | 0% | In `src/features/admin/auth/admin-auth-store.ts:141-153` |
+| VULN | `[ ]` **VULN-04** Customer sign-in accepts any email without password or Supabase Auth | Wire customer auth to Supabase Auth (`signInWithPassword`) and isolate orders by UUID | High | — | Planned | 0% | In `src/features/account/auth-store.ts:342-360` |
+| VULN | `[ ]` **VULN-05** Spoofed `cf-access-*` headers allow unauthorized deep telemetry access | Validate Access JWT assertion signature or require shared edge secret on `/api/health` | High | — | Planned | 0% | In `src/server/observability/health.ts:90-94` |
+| VULN | `[ ]` **VULN-06** Cloudflare Access JWT signature is never cryptographically validated | Validate JWT signature against Cloudflare JWKS certs endpoint | Medium | — | Planned | 0% | In `src/server/edge-security/verifier.ts:172-200` |
+| VULN | `[ ]` **VULN-07** `custom_access_token_hook` execution not revoked from `PUBLIC` | Revoke execute on `custom_access_token_hook` from `PUBLIC`, `anon`, `authenticated` | Medium | — | Planned | 0% | In `supabase/migrations/20261007000006_auth_roles_permissions.sql:186` |
+| VULN | `[ ]` **BUG-01** Checkout and Quote forms do not call the Turnstile server gateway | Wire `placeCodOrder` and `submitQuote` to invoke Turnstile server gateway functions | Critical | — | Planned | 0% | In `src/features/checkout/checkout-client.ts:95` and `src/features/quote/quote-client.ts:64` |
+
 
 ## Blockers & decisions log
 
@@ -319,6 +333,7 @@
 | 2026-11-05 | Completed SEC-13: Production source maps enabled in client build patch (Patched CWE-540 in `vite.config.ts`; converted configuration to dynamic mode factory defaulting production builds to `sourcemap: false` with `"hidden"` environment support and preserving development source maps; verified zero `.map` files generated in production client assets; added unit test assertion in `tests/unit/bundle-analysis.test.ts`). SEC backlog progress: 86.7% (13/15). Overall progress: 95.6% (130/136). | Antigravity |
 | 2026-11-05 | Completed SEC-14: Toolchain dev dependency advisories patch (Patched CWE-1395 supply-chain vulnerabilities in `pnpm-workspace.yaml` and `package.json`; eliminated 47 toolchain dependency advisories across `ws`, `undici`, `sharp`, `fast-uri`, `@fastify/busboy`, `esbuild`, `seroval`, `turbo-stream`, `minimatch`, and bumped `vite` to `^6.4.4`; verified full production build and 9 unit tests in `tests/unit/bundle-analysis.test.ts`). SEC backlog progress: 93.3% (14/15). Overall progress: 96.3% (131/136). | Antigravity |
 | 2026-11-05 | Completed SEC-15: Diagnostic deep health telemetry public exposure patch (Patched CWE-200 in `src/server/observability/health.ts`; preserved public `/api/health/live` and `/api/health/ready` probes for edge load balancers; restricted `/api/health` deep infrastructure diagnostics and dependency dossier to Cloudflare Access Zero Trust sessions or authenticated staff; returns HTTP 403 Forbidden with `SanitizedHealthReport` for unauthenticated callers, preventing infrastructure fingerprinting; verified with 34 unit tests in `tests/unit/observability.test.ts`). Security Hardening Backlog is now 100% COMPLETE (15/15 items). Overall project completion reaches 97.1% (132/136 tasks). | Antigravity |
+| 2026-11-05 | Completed VULN-01: Turnstile bot verification bypass via `mock-test-token` active in production patch (Patched critical backdoor in `src/server/edge-security/verifier.ts` and `src/server/inquiries.ts`; restricted mock and Cloudflare test bypass tokens strictly to automated test runners; in production/staging environments, test bypass tokens are strictly rejected with `test-token-rejected-in-production`; verified with 16 unit tests in `tests/unit/edge-security.test.ts` and 6 tests in `tests/unit/transactions-turnstile.test.ts`). Deep Audit progress: 12.5% (1/8). Overall progress: 92.4% (133/144). | Antigravity |
 
 
 

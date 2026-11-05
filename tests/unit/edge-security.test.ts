@@ -186,6 +186,29 @@ describe("Edge Security, WAF & Zero Trust Access Suite (P11-03)", () => {
       const standardPassResult = await verifyTurnstileToken("1x00000000000000000000AA");
       expect(standardPassResult.success).toBe(true);
     });
+
+    it("strictly blocks test and mock Turnstile bypass tokens in production mode (VULN-01)", async () => {
+      // 1. mock-test-token must be rejected in production
+      const mockResult = await verifyTurnstileToken("mock-test-token", {
+        isTestEnvironment: false,
+      });
+      expect(mockResult.success).toBe(false);
+      expect(mockResult.errorCodes).toContain("test-token-rejected-in-production");
+
+      // 2. Cloudflare dummy test token 1x00000000000000000000AA must be rejected in production
+      const standardResult = await verifyTurnstileToken("1x00000000000000000000AA", {
+        isTestEnvironment: false,
+      });
+      expect(standardResult.success).toBe(false);
+      expect(standardResult.errorCodes).toContain("test-token-rejected-in-production");
+
+      // 3. Any mock-turnstile-* token must be rejected in production
+      const prefixResult = await verifyTurnstileToken("mock-turnstile-pass-token", {
+        isTestEnvironment: false,
+      });
+      expect(prefixResult.success).toBe(false);
+      expect(prefixResult.errorCodes).toContain("test-token-rejected-in-production");
+    });
   });
 
   describe("Canonical Security Headers & CSP Synthesis", () => {
