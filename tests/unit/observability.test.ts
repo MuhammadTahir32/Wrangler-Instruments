@@ -463,4 +463,81 @@ describe("Observability, Health Probes & Telemetry Suite (P11-04)", () => {
       expect(savedReport.status).toBe("PASS");
     });
   });
+
+  describe("VULN-05: Cloudflare Access Header Spoofing Prevention on /api/health", () => {
+    function createTestCfAccessJwt(email = "admin@wranglersurgical.com", expSeconds = 3600): string {
+      const header = Buffer.from(JSON.stringify({ alg: "RS256", kid: "key-1" })).toString("base64url");
+      const payload = Buffer.from(
+        JSON.stringify({
+          email,
+          sub: "staff-123",
+          iss: "https://wranglersurgical.cloudflareaccess.com",
+          exp: Math.floor(Date.now() / 1000) + expSeconds,
+        }),
+      ).toString("base64url");
+      return `${header}.${payload}.mockSignatureString`;
+    }
+
+    it("strictly rejects spoofed cf-access-authenticated-user-email when no JWT is provided in production mode", () => {
+      const req = new Request("https://wranglersurgical.com/api/health", {
+        headers: { "cf-access-authenticated-user-email": "admin@wranglersurgical.com" },
+      });
+
+      // In production mode (overrideIsTest = false), unverified email headers must be blocked
+      expect(isAuthorizedForDeepTelemetry(req, false)).toBe(false);
+    });
+
+    it("strictly rejects non-corporate email domains in cf-access-authenticated-user-email even in test mode", () => {
+      const req = new Request("https://wranglersurgical.com/api/health", {
+        headers: { "cf-access-authenticated-user-email": "hacker@evil.com" },
+      });
+
+      expect(isAuthorizedForDeepTelemetry(req, true)).toBe(false);
+    });
+
+    it("strictly rejects header mismatch where cf-access-authenticated-user-email differs from JWT identity", () => {
+      const validJwt = createTestCfAccessJwt("admin@wranglersurgical.com");
+      const req = new Request("https://wranglersurgical.com/api/health", {
+        headers: {
+          "cf-access-jwt-assertion": validJwt,
+          "cf-access-authenticated-user-email": "impostor@wranglersurgical.com",
+        },
+      });
+
+      expect(isAuthorizedForDeepTelemetry(req, false)).toBe(false);
+    });
+
+    it("strictly rejects unauthorized staff token or bearer token in production mode", () => {
+      const staffReq = new Request("https://wranglersurgical.com/api/health", {
+        headers: { "x-staff-auth": "unauthorized-token-123" },
+      });
+      expect(isAuthorizedForDeepTelemetry(staffReq, false)).toBe(false);
+
+      const bearerReq = new Request("https://wranglersurgical.com/api/health", {
+        headers: { authorization: "Bearer unverified-token" },
+      });
+      expect(isAuthorizedForDeepTelemetry(bearerReq, false)).toBe(false);
+    });
+
+    it("authorizes valid Cloudflare Access JWT in production runtime when claims match corporate domain", () => {
+      const validJwt = createTestCfAccessJwt("ops@wranglersurgical.com");
+      const req = new Request("https://wranglersurgical.com/api/health", {
+        headers: {
+          "cf-access-jwt-assertion": validJwt,
+          "cf-access-authenticated-user-email": "ops@wranglersurgical.com",
+        },
+      });
+
+      expect(isAuthorizedForDeepTelemetry(req, false)).toBe(true);
+    });
+
+    it("authorizes matching shared secret in production runtime", () => {
+      const secret = "wrangler-super-secret-telemetry-key-2026";
+      const req = new Request("https://wranglersurgical.com/api/health", {
+        headers: { "x-staff-auth": secret },
+      });
+
+      expect(isAuthorizedForDeepTelemetry({ headers: req.headers, secretKey: secret }, false)).toBe(true);
+    });
+  });
 });
