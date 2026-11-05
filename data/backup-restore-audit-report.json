@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-29T21:06:20.788Z",
+  "generatedAt": "2026-11-05T20:20:59.809Z",
   "auditTask": "P11-05",
   "status": "PASS",
   "rpoMinutesSla": 5,
@@ -9,9 +9,9 @@
   "totalCoreTablesAudited": 21,
   "manifestTotalRows": 1533,
   "drillReport": {
-    "drillId": "drill-1793307980782-eq9n0",
-    "executedAt": "2026-10-29T21:06:20.782Z",
-    "sourceBackupId": "bak-prod-2026-10-29",
+    "drillId": "drill-1793910059806-evhux",
+    "executedAt": "2026-11-05T20:20:59.807Z",
+    "sourceBackupId": "bak-prod-2026-11-05",
     "targetEnvironment": "staging",
     "status": "PASS",
     "rtoSlaMinutes": 15,
@@ -41,7 +41,7 @@
       {
         "step": "04_21_Table_Entity_Reconciliation",
         "status": "PASS",
-        "durationMs": 0,
+        "durationMs": 1,
         "message": "21/21 tables hydrated. 100% row count and FK constraints matched."
       },
       {
