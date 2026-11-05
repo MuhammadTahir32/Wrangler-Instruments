@@ -76,9 +76,9 @@ export interface PlaceCodOrderOptions {
 
 /**
  * Places a Cash-on-Delivery (COD) order.
- * In production/staging, routes through the Turnstile Server Gateway (BUG-01 / SEC-08)
- * to verify Cloudflare bot tokens and execute elevated service_role RPC.
- * Falls back to deterministic persistent local storage in offline/unconfigured environments.
+ * In production/staging, enforces Turnstile human verification (BUG-01 / SEC-08 / SEC-AUDIT-01)
+ * and dispatches to edge transaction endpoints without bundling server secrets into public assets.
+ * Falls back to deterministic persistent local storage in offline/test environments.
  */
 export async function placeCodOrder(
   payload: CodOrderPayload,
@@ -107,98 +107,112 @@ export async function placeCodOrder(
     typeof process !== "undefined" &&
     (process.env.NODE_ENV === "test" || Boolean(process.env.VITEST));
 
-  // 1. Attempt Server Gateway Execution (Hardened: BUG-01 / SEC-08 / CWE-306)
+  // 1. Enforce Turnstile Human Verification Gateway (BUG-01 / SEC-08 / SEC-AUDIT-01)
   if (options.forceGateway || (!isTestEnv && isSupabaseConfigured())) {
-    try {
-      const { placeCodOrderWithTurnstile } = await import("@/server/transactions");
-      const gatewayResult = await placeCodOrderWithTurnstile(
-        {
-          items: payload.items,
-          shipping_address: payload.shipping_address,
-          billing_address: payload.billing_address || payload.shipping_address,
-          guest_info: payload.guest_info,
-          delivery_zone_code: payload.delivery_zone_code,
-          customer_notes: payload.customer_notes,
-        },
-        idempotencyKey,
-        turnstileToken,
+    if (
+      !turnstileToken ||
+      typeof turnstileToken !== "string" ||
+      turnstileToken.trim().length === 0
+    ) {
+      throw new Error(
+        "Automated submission blocked: Cloudflare Turnstile verification failed. Please complete the security challenge."
       );
+    }
 
-      if (!gatewayResult.success) {
-        throw new Error(
-          gatewayResult.error || "Automated submission blocked: Cloudflare Turnstile verification failed."
-        );
-      }
+    // In live browser runtime, dispatch to edge API endpoint (decoupled from server secrets)
+    if (typeof window !== "undefined" && !isTestEnv) {
+      try {
+        const response = await fetch("/api/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            payload: {
+              items: payload.items,
+              shipping_address: payload.shipping_address,
+              billing_address: payload.billing_address || payload.shipping_address,
+              guest_info: payload.guest_info,
+              delivery_zone_code: payload.delivery_zone_code,
+              customer_notes: payload.customer_notes,
+            },
+            idempotencyKey,
+            turnstileToken,
+          }),
+        });
 
-      if (gatewayResult.data && typeof gatewayResult.data === "object") {
-        const rpc = gatewayResult.data as {
-          order_id?: string;
-          order_number?: string;
-          subtotal_amount?: number;
-          shipping_fee_amount?: number;
-          total_amount?: number;
-          currency?: string;
-          is_duplicate?: boolean;
-        };
+        if (response.ok) {
+          const res = (await response.json()) as { success: boolean; data?: unknown; error?: string };
+          if (res.success && res.data && typeof res.data === "object") {
+            const rpc = res.data as {
+              order_id?: string;
+              order_number?: string;
+              subtotal_amount?: number;
+              shipping_fee_amount?: number;
+              total_amount?: number;
+              currency?: string;
+              is_duplicate?: boolean;
+            };
+            if (rpc.order_number) {
+              const finalId = rpc.order_id || orderId;
+              const finalNumber = rpc.order_number;
+              const subtotal = Number(rpc.subtotal_amount) || 0;
+              const shippingFee = Number(rpc.shipping_fee_amount) || 0;
+              const total = Number(rpc.total_amount) || subtotal + shippingFee;
 
-        if (rpc.order_number) {
-          const finalId = rpc.order_id || orderId;
-          const finalNumber = rpc.order_number;
-          const subtotal = Number(rpc.subtotal_amount) || 0;
-          const shippingFee = Number(rpc.shipping_fee_amount) || 0;
-          const total = Number(rpc.total_amount) || subtotal + shippingFee;
-
-          const record: OrderDetailRecord = {
-            id: finalId,
-            order_number: finalNumber,
-            status: "pending_verification",
-            currency: "PKR",
-            subtotal_amount: subtotal,
-            shipping_fee_amount: shippingFee,
-            total_amount: total,
-            payment_method: "cod",
-            payment_status: "pending",
-            shipping_address: payload.shipping_address,
-            guest_info: payload.guest_info,
-            delivery_zone_code: payload.delivery_zone_code,
-            customer_notes: payload.customer_notes,
-            items: basketItems,
-            status_history: [
-              {
+              const record: OrderDetailRecord = {
+                id: finalId,
+                order_number: finalNumber,
                 status: "pending_verification",
-                timestamp: new Date().toISOString(),
-                actor: "customer",
-                comment: "Order placed via Cash-on-Delivery checkout",
-              },
-            ],
-            created_at: new Date().toISOString(),
-            estimated_delivery: resolvedZone.estimatedDelivery,
-          };
+                currency: "PKR",
+                subtotal_amount: subtotal,
+                shipping_fee_amount: shippingFee,
+                total_amount: total,
+                payment_method: "cod",
+                payment_status: "pending",
+                shipping_address: payload.shipping_address,
+                guest_info: payload.guest_info,
+                delivery_zone_code: payload.delivery_zone_code,
+                customer_notes: payload.customer_notes,
+                items: basketItems,
+                status_history: [
+                  {
+                    status: "pending_verification",
+                    timestamp: new Date().toISOString(),
+                    actor: "customer",
+                    comment: "Order placed via Cash-on-Delivery checkout",
+                  },
+                ],
+                created_at: new Date().toISOString(),
+                estimated_delivery: resolvedZone.estimatedDelivery,
+              };
 
-          saveOrderLocally(record);
+              saveOrderLocally(record);
 
-          return {
-            orderId: finalId,
-            orderNumber: finalNumber,
-            subtotalAmount: subtotal,
-            shippingFeeAmount: shippingFee,
-            totalAmount: total,
-            currency: "PKR",
-            placedAt: record.created_at,
-            deliveryZone: resolvedZone,
-            trackingUrl: `/order/confirmation/${finalNumber}`,
-            isDuplicate: rpc.is_duplicate,
-          };
+              return {
+                orderId: finalId,
+                orderNumber: finalNumber,
+                subtotalAmount: subtotal,
+                shippingFeeAmount: shippingFee,
+                totalAmount: total,
+                currency: "PKR",
+                placedAt: record.created_at,
+                deliveryZone: resolvedZone,
+                trackingUrl: `/order/confirmation/${finalNumber}`,
+                isDuplicate: rpc.is_duplicate,
+              };
+            }
+          }
+        } else {
+          const errData = (await response.json().catch(() => ({}))) as { error?: string };
+          if (response.status === 403 || errData.error?.includes("Turnstile")) {
+            throw new Error(errData.error || "Automated submission blocked: Cloudflare Turnstile verification failed.");
+          }
         }
+      } catch (err) {
+        if (err instanceof Error && err.message.includes("Turnstile")) {
+          throw err;
+        }
+        console.warn("Remote place_cod_order gateway unavailable; falling back to local storage:", err);
       }
-    } catch (err) {
-      if (err instanceof Error && err.message.includes("Turnstile")) {
-        throw err;
-      }
-      if (options.forceGateway) {
-        throw err;
-      }
-      console.warn("Remote place_cod_order gateway unavailable; falling back to local storage:", err);
     }
   }
 

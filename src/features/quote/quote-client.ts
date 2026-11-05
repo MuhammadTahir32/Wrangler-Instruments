@@ -48,8 +48,8 @@ export interface SubmitQuoteOptions {
 
 /**
  * Submits an RFQ dossier.
- * In production/staging, routes through the Turnstile Server Gateway (BUG-01 / SEC-08)
- * to verify Cloudflare bot tokens and execute elevated service_role RPC.
+ * In production/staging, enforces Turnstile human verification (BUG-01 / SEC-08 / SEC-AUDIT-01)
+ * and dispatches to edge transaction endpoints without bundling server secrets into public assets.
  * Falls back to deterministic persistent local storage in offline/unconfigured environments.
  */
 export async function submitQuote(
@@ -76,101 +76,116 @@ export async function submitQuote(
     typeof process !== "undefined" &&
     (process.env.NODE_ENV === "test" || Boolean(process.env.VITEST));
 
-  // 1. Attempt Server Gateway Execution (Hardened: BUG-01 / SEC-08 / CWE-306)
+  // 1. Enforce Turnstile Human Verification Gateway (BUG-01 / SEC-08 / SEC-AUDIT-01)
   if (options.forceGateway || (!isTestEnv && isSupabaseConfigured())) {
-    try {
-      const { submitQuoteWithTurnstile } = await import("@/server/transactions");
-      const gatewayResult = await submitQuoteWithTurnstile(
-        {
-          guest_info: payload.guest_info,
-          destination_country: payload.destination_country,
-          destination_port_city: payload.destination_port_city,
-          incoterm: payload.incoterm,
-          target_currency: payload.target_currency,
-          special_instructions: payload.special_instructions,
-          items: payload.items,
-        },
-        turnstileToken,
+    if (
+      !turnstileToken ||
+      typeof turnstileToken !== "string" ||
+      turnstileToken.trim().length === 0
+    ) {
+      throw new Error(
+        "Automated submission blocked: Cloudflare Turnstile verification failed. Please complete the security challenge."
       );
+    }
 
-      if (!gatewayResult.success) {
-        throw new Error(
-          gatewayResult.error || "Automated submission blocked: Cloudflare Turnstile verification failed."
-        );
-      }
-
-      if (gatewayResult.data && typeof gatewayResult.data === "object") {
-        const rpcResult = gatewayResult.data as {
-          quote_id?: string;
-          quote_number?: string;
-          raw_token?: string;
-        };
-        if (rpcResult.quote_id) {
-          const finalId = rpcResult.quote_id;
-          const finalNumber = rpcResult.quote_number || quoteNumber;
-          const finalToken = rpcResult.raw_token || rawToken;
-
-          const record: QuoteDetailRecord = {
-            id: finalId,
-            quote_number: finalNumber,
-            status: "submitted",
-            target_currency: payload.target_currency || "USD",
-            incoterm: (payload.incoterm as IncotermOption) || "FOB (Free on Board - Sialkot / Karachi Airport)",
-            destination_country: payload.destination_country,
-            destination_port_city: payload.destination_port_city,
-            special_instructions: payload.special_instructions,
-            items: quoteItems,
-            status_history: [
-              {
-                status: "submitted",
-                timestamp: new Date().toISOString(),
-                actor: "customer",
-                comment: "RFQ dossier submitted for pricing proposal",
-              },
-            ],
-            raw_token: finalToken,
-            submitted_at: new Date().toISOString(),
-            total_units: quoteItems.reduce((acc, curr) => acc + curr.quantity, 0),
-            contact_name: payload.guest_info.full_name,
-            organization_name: payload.guest_info.company_name,
-            email: payload.guest_info.email,
-            phone: payload.guest_info.phone,
-          };
-
-          saveSubmittedQuoteLocally(record);
-
-          return {
-            quoteId: finalId,
-            referenceId: finalNumber,
-            rawToken: finalToken,
-            magicLinkUrl: `/quote/status/${finalId}?token=${finalToken}`,
-            submittedAt: record.submitted_at,
-            data: {
-              procurementType: payload.guest_info.procurement_type,
-              organizationName: payload.guest_info.company_name,
-              contactName: payload.guest_info.full_name,
-              email: payload.guest_info.email,
-              phone: payload.guest_info.phone,
-              country: payload.destination_country,
-              destinationPort: payload.destination_port_city || "",
-              incoterm: (payload.incoterm as IncotermOption) || "FOB (Free on Board - Sialkot / Karachi Airport)",
-              targetDate: payload.target_delivery_date || "",
-              notes: payload.special_instructions || "",
-              lawfulUseAgreed: true,
-              uploadedFiles: [],
+    // In live browser runtime, dispatch to edge API endpoint (decoupled from server secrets)
+    if (typeof window !== "undefined" && !isTestEnv) {
+      try {
+        const response = await fetch("/api/quote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            payload: {
+              guest_info: payload.guest_info,
+              destination_country: payload.destination_country,
+              destination_port_city: payload.destination_port_city,
+              incoterm: payload.incoterm,
+              target_currency: payload.target_currency,
+              special_instructions: payload.special_instructions,
+              items: payload.items,
             },
-            items: quoteItems,
-          };
+            turnstileToken,
+          }),
+        });
+
+        if (response.ok) {
+          const res = (await response.json()) as { success: boolean; data?: unknown; error?: string };
+          if (res.success && res.data && typeof res.data === "object") {
+            const rpcResult = res.data as {
+              quote_id?: string;
+              quote_number?: string;
+              raw_token?: string;
+            };
+            if (rpcResult.quote_id) {
+              const finalId = rpcResult.quote_id;
+              const finalNumber = rpcResult.quote_number || quoteNumber;
+              const finalToken = rpcResult.raw_token || rawToken;
+
+              const record: QuoteDetailRecord = {
+                id: finalId,
+                quote_number: finalNumber,
+                status: "submitted",
+                target_currency: payload.target_currency || "USD",
+                incoterm: (payload.incoterm as IncotermOption) || "FOB (Free on Board - Sialkot / Karachi Airport)",
+                destination_country: payload.destination_country,
+                destination_port_city: payload.destination_port_city,
+                special_instructions: payload.special_instructions,
+                items: quoteItems,
+                status_history: [
+                  {
+                    status: "submitted",
+                    timestamp: new Date().toISOString(),
+                    actor: "customer",
+                    comment: "RFQ dossier submitted for pricing proposal",
+                  },
+                ],
+                raw_token: finalToken,
+                submitted_at: new Date().toISOString(),
+                total_units: quoteItems.reduce((acc, curr) => acc + curr.quantity, 0),
+                contact_name: payload.guest_info.full_name,
+                organization_name: payload.guest_info.company_name,
+                email: payload.guest_info.email,
+                phone: payload.guest_info.phone,
+              };
+
+              saveSubmittedQuoteLocally(record);
+
+              return {
+                quoteId: finalId,
+                referenceId: finalNumber,
+                rawToken: finalToken,
+                magicLinkUrl: `/quote/status/${finalId}?token=${finalToken}`,
+                submittedAt: record.submitted_at,
+                data: {
+                  procurementType: payload.guest_info.procurement_type,
+                  organizationName: payload.guest_info.company_name,
+                  contactName: payload.guest_info.full_name,
+                  email: payload.guest_info.email,
+                  phone: payload.guest_info.phone,
+                  country: payload.destination_country,
+                  destinationPort: payload.destination_port_city || "",
+                  incoterm: (payload.incoterm as IncotermOption) || "FOB (Free on Board - Sialkot / Karachi Airport)",
+                  targetDate: payload.target_delivery_date || "",
+                  notes: payload.special_instructions || "",
+                  lawfulUseAgreed: true,
+                  uploadedFiles: [],
+                },
+                items: quoteItems,
+              };
+            }
+          }
+        } else {
+          const errData = (await response.json().catch(() => ({}))) as { error?: string };
+          if (response.status === 403 || errData.error?.includes("Turnstile")) {
+            throw new Error(errData.error || "Automated submission blocked: Cloudflare Turnstile verification failed.");
+          }
         }
+      } catch (err) {
+        if (err instanceof Error && err.message.includes("Turnstile")) {
+          throw err;
+        }
+        console.warn("Remote submit_quote gateway unavailable; falling back to local storage:", err);
       }
-    } catch (err) {
-      if (err instanceof Error && err.message.includes("Turnstile")) {
-        throw err;
-      }
-      if (options.forceGateway) {
-        throw err;
-      }
-      console.warn("Remote submit_quote gateway unavailable; falling back to local storage:", err);
     }
   }
 

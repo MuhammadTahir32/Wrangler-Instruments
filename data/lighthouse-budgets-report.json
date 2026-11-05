@@ -1,18 +1,18 @@
 {
-  "timestamp": "2026-10-29T21:06:16.100Z",
+  "timestamp": "2026-11-05T20:53:14.156Z",
   "status": "PASS",
   "violations": [],
   "warnings": [],
   "bundleMetrics": {
     "entryChunk": {
-      "file": "index-DmNi_wb6.js",
-      "rawKb": 562.39,
-      "gzipKb": 124.53
+      "file": "index-EDoY3Ba9.js",
+      "rawKb": 568.73,
+      "gzipKb": 126.32
     },
     "cssChunk": {
-      "file": "index-C5Kuzq-W.css",
-      "rawKb": 160.77,
-      "gzipKb": 24.32
+      "file": "index-3zXivTSL.css",
+      "rawKb": 164.74,
+      "gzipKb": 24.71
     }
   },
   "htmlAudit": {
@@ -46,7 +46,7 @@
       "network": "Fast Wi-Fi (30 Mbps, 40ms RTT)",
       "metrics": {
         "fcpMs": 77,
-        "lcpMs": 315,
+        "lcpMs": 316,
         "cls": 0,
         "tbtMs": 12
       },
@@ -59,7 +59,7 @@
       "network": "4G LTE (12 Mbps, 80ms RTT)",
       "metrics": {
         "fcpMs": 162,
-        "lcpMs": 405,
+        "lcpMs": 406,
         "cls": 0,
         "tbtMs": 12
       },
@@ -71,8 +71,8 @@
       "viewport": "412x915 @2.625x",
       "network": "4G LTE (10 Mbps, 90ms RTT)",
       "metrics": {
-        "fcpMs": 185,
-        "lcpMs": 447,
+        "fcpMs": 186,
+        "lcpMs": 448,
         "cls": 0,
         "tbtMs": 27
       },
@@ -84,8 +84,8 @@
       "viewport": "360x640 @2x",
       "network": "Mid-Tier Mobile / 3G+ (1.6 Mbps, 150ms RTT)",
       "metrics": {
-        "fcpMs": 537,
-        "lcpMs": 1076,
+        "fcpMs": 541,
+        "lcpMs": 1085,
         "cls": 0,
         "tbtMs": 73
       },
