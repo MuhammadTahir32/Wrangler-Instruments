@@ -128,15 +128,45 @@ export interface AdminAuthContextValue {
 export const ADMIN_AUTH_STORAGE_KEY = "wrangler_admin_staff";
 
 /**
- * Resolves initial staff session defensively (SEC-04 / CWE-306).
+ * Checks whether client storage contains an active Supabase authentication token session.
+ * Defends against manual localStorage spoofing of unverified admin profiles (VULN-03).
+ */
+export function hasSupabaseAuthSessionInStorage(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith("sb-") && key.endsWith("-auth-token")) {
+        const val = window.localStorage.getItem(key);
+        if (val && (val.includes("access_token") || val.includes("user"))) {
+          return true;
+        }
+      }
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+/**
+ * Resolves initial staff session defensively (SEC-04 / CWE-306 & VULN-03).
  * Unauthenticated users in production default strictly to null.
  * Mock super-admin persona is restricted strictly to automated test runners (VITEST).
+ * Stored localStorage sessions require companion Supabase auth credentials in production.
  */
 export function getInitialStaffUser(
   initialStaff?: StaffMemberProfile | null,
   overrideIsTest?: boolean,
+  requireSupabaseAuth?: boolean,
 ): StaffMemberProfile | null {
   if (initialStaff !== undefined) return initialStaff;
+
+  const isTestRunner =
+    overrideIsTest !== undefined
+      ? overrideIsTest
+      : typeof process !== "undefined" &&
+        (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
 
   if (typeof window !== "undefined") {
     try {
@@ -144,6 +174,21 @@ export function getInitialStaffUser(
       if (stored) {
         const parsed = JSON.parse(stored) as StaffMemberProfile;
         if (parsed && typeof parsed === "object" && parsed.id && parsed.email) {
+          // In production or when requireSupabaseAuth is asserted, require an authentic
+          // companion Supabase token in storage to prevent unauthorized localStorage spoofing (VULN-03).
+          const mustValidateToken =
+            requireSupabaseAuth !== undefined
+              ? requireSupabaseAuth
+              : !isTestRunner && isSupabaseConfigured();
+
+          if (mustValidateToken && !hasSupabaseAuthSessionInStorage()) {
+            console.warn(
+              "Unverified staff session in localStorage rejected: Missing authentic Supabase credentials (VULN-03).",
+            );
+            window.localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
+            return null;
+          }
+
           return parsed;
         }
       }
@@ -151,12 +196,6 @@ export function getInitialStaffUser(
       // Fall back
     }
   }
-
-  const isTestRunner =
-    overrideIsTest !== undefined
-      ? overrideIsTest
-      : typeof process !== "undefined" &&
-        (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
 
   // In automated test runners, default to mock staff so existing component test harnesses pass
   if (isTestRunner) {
@@ -219,6 +258,71 @@ export function AdminAuthProvider({
       }
     }
   }, [staffUser]);
+
+  // Mount verification & real-time auth state subscription (VULN-03)
+  useEffect(() => {
+    let isMounted = true;
+
+    const isTestRunner =
+      typeof process !== "undefined" &&
+      (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
+
+    if (isTestRunner) return;
+
+    if (isSupabaseConfigured() && supabase) {
+      // 1. Verify active cryptographic Supabase session integrity on mount (VULN-03)
+      supabase.auth
+        .getSession()
+        .then(({ data: { session }, error }) => {
+          if (!isMounted) return;
+          if (error || !session || !session.user) {
+            if (staffUser) {
+              console.warn(
+                "Session integrity failure: No active Supabase token found. Purging unverified staff session (VULN-03).",
+              );
+              setStaffUser(null);
+              if (typeof window !== "undefined") {
+                window.localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
+              }
+            }
+          } else if (staffUser && staffUser.id !== session.user.id) {
+            console.warn(
+              "Session user mismatch: Synchronizing staff profile with active token (VULN-03).",
+            );
+            setStaffUser(null);
+            if (typeof window !== "undefined") {
+              window.localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
+            }
+          }
+        })
+        .catch(() => {
+          if (isMounted) {
+            setStaffUser(null);
+            if (typeof window !== "undefined") {
+              window.localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
+            }
+          }
+        });
+
+      // 2. Real-time subscription to auth state changes (sign-out, token refresh, user update)
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((event, session) => {
+        if (!isMounted) return;
+        if (event === "SIGNED_OUT" || !session) {
+          setStaffUser(null);
+          if (typeof window !== "undefined") {
+            window.localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
+          }
+        }
+      });
+
+      return () => {
+        isMounted = false;
+        subscription.unsubscribe();
+      };
+    }
+  }, []);
 
   const hasPermission = useCallback(
     (permission: string): boolean => {

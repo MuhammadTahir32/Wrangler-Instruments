@@ -14,6 +14,7 @@ import {
   ROLE_TITLES,
   DEFAULT_ADMIN_STAFF,
   getInitialStaffUser,
+  hasSupabaseAuthSessionInStorage,
   ADMIN_AUTH_STORAGE_KEY,
   AdminAuthProvider,
   useAdminAuth,
@@ -190,6 +191,7 @@ describe("Admin RBAC & Auth Store (P6-01)", () => {
         mfaEnforced: false,
       };
       window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, JSON.stringify(testSession));
+      window.localStorage.setItem("sb-session-auth-token", JSON.stringify({ access_token: "valid-jwt" }));
 
       const initialUser = getInitialStaffUser(undefined, false);
       expect(initialUser).toEqual(testSession);
@@ -253,6 +255,66 @@ describe("Admin RBAC & Auth Store (P6-01)", () => {
       expect(result.current.staffUser?.role).toBe("viewer");
       expect(result.current.staffUser?.permissions).toEqual(ROLE_PERMISSIONS_MAP.viewer);
       expect(result.current.hasPermission("settings.write")).toBe(false);
+    });
+  });
+
+  describe("VULN-03: LocalStorage Admin Session Spoofing Prevention", () => {
+    it("hasSupabaseAuthSessionInStorage detects presence of active supabase token", () => {
+      window.localStorage.clear();
+      expect(hasSupabaseAuthSessionInStorage()).toBe(false);
+
+      window.localStorage.setItem("unrelated_key", "some_data");
+      expect(hasSupabaseAuthSessionInStorage()).toBe(false);
+
+      window.localStorage.setItem("sb-project-auth-token", JSON.stringify({ access_token: "jwt.token" }));
+      expect(hasSupabaseAuthSessionInStorage()).toBe(true);
+      window.localStorage.clear();
+    });
+
+    it("rejects spoofed localStorage session when requireSupabaseAuth is asserted without companion token", () => {
+      window.localStorage.clear();
+      const spoofedOwner: StaffMemberProfile = {
+        id: "attacker-666",
+        email: "intruder@evil.com",
+        fullName: "Fake Owner",
+        role: "owner",
+        roleTitle: ROLE_TITLES.owner,
+        permissions: ["*"],
+        isActive: true,
+        mfaEnforced: false,
+      };
+
+      // Attacker writes fake owner directly to localStorage
+      window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, JSON.stringify(spoofedOwner));
+
+      // With requireSupabaseAuth=true (production mode), spoofed session must be rejected
+      const resolved = getInitialStaffUser(undefined, false, true);
+      expect(resolved).toBeNull();
+
+      // Corrupt/spoofed key must be purged from storage
+      expect(window.localStorage.getItem(ADMIN_AUTH_STORAGE_KEY)).toBeNull();
+      window.localStorage.clear();
+    });
+
+    it("accepts valid localStorage session when companion Supabase auth token is present", () => {
+      window.localStorage.clear();
+      const validAdmin: StaffMemberProfile = {
+        id: "staff-valid-01",
+        email: "sarah@wranglersurgical.com",
+        fullName: "Sarah Jenkins",
+        role: "admin",
+        roleTitle: ROLE_TITLES.admin,
+        permissions: ROLE_PERMISSIONS_MAP.admin,
+        isActive: true,
+        mfaEnforced: true,
+      };
+
+      window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, JSON.stringify(validAdmin));
+      window.localStorage.setItem("sb-prod-auth-token", JSON.stringify({ access_token: "valid.jwt" }));
+
+      const resolved = getInitialStaffUser(undefined, false, true);
+      expect(resolved).toEqual(validAdmin);
+      window.localStorage.clear();
     });
   });
 });
