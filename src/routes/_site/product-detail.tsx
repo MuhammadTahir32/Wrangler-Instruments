@@ -28,7 +28,7 @@ import {
 import { ProductDetailPage } from "@/features/catalog/product-detail/ProductDetailPage";
 
 const productSearchSchema = z.object({
-  v: z.string().optional(),
+  v: z.string().max(100).optional(),
 });
 
 export const productDetailRoute = createRoute({

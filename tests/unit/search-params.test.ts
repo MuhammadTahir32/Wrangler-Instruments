@@ -61,4 +61,30 @@ describe("Search Parameter Schemas", () => {
       expect(parsed.sort).toBe("created_at_desc");
     });
   });
+
+  describe("SEC-AUDIT-02: String Length Constraints & DoS / ReDoS Prevention", () => {
+    it("resets oversized catalog query strings exceeding 200 characters", () => {
+      const giantQuery = "a".repeat(500);
+      const parsed = catalogSearchSchema.parse({ q: giantQuery });
+      expect(parsed.q).toBeUndefined();
+    });
+
+    it("resets oversized category filters exceeding 100 characters", () => {
+      const giantCat = "c".repeat(250);
+      const parsed = catalogSearchSchema.parse({ category: giantCat });
+      expect(parsed.category).toBeUndefined();
+    });
+
+    it("resets oversized quote draftId exceeding 100 characters", () => {
+      const giantDraft = "d".repeat(150);
+      const parsed = quoteSearchSchema.parse({ draftId: giantDraft });
+      expect(parsed.draftId).toBeUndefined();
+    });
+
+    it("resets oversized admin table search queries exceeding 200 characters", () => {
+      const giantAdminQ = "admin-search-".repeat(30);
+      const parsed = adminTableSearchSchema.parse({ q: giantAdminQ });
+      expect(parsed.q).toBeUndefined();
+    });
+  });
 });

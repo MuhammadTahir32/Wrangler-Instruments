@@ -11,10 +11,10 @@ import { QuoteBuilder, QuoteStatusPage } from "@/features/quote";
 
 const quoteRouteSearchSchema = z.object({
   step: z.coerce.number().int().min(1).max(3).optional().catch(undefined),
-  draftId: z.string().optional().catch(undefined),
-  email: z.string().optional().catch(undefined),
-  sku: z.string().optional().catch(undefined),
-  q: z.string().optional().catch(undefined),
+  draftId: z.string().max(100).optional().catch(undefined),
+  email: z.string().max(254).optional().catch(undefined),
+  sku: z.string().max(50).optional().catch(undefined),
+  q: z.string().max(200).optional().catch(undefined),
 });
 
 export const quoteRoute = createRoute({
@@ -50,7 +50,7 @@ export const requestQuoteRedirectRoute = createRoute({
 });
 
 const quoteStatusSearchSchema = z.object({
-  token: z.string().optional().catch(undefined),
+  token: z.string().max(128).optional().catch(undefined),
 });
 
 export const quoteStatusRoute = createRoute({

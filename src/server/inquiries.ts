@@ -14,7 +14,7 @@ export {
 
 export const inquiryInputSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
-  email: z.string().trim().email("Please provide a valid work or institutional email"),
+  email: z.string().trim().max(254, "Email must not exceed 254 characters").email("Please provide a valid work or institutional email"),
   phone: z.string().trim().max(40).optional().nullable(),
   company_name: z.string().trim().max(150).optional().nullable(),
   country_code: z.string().trim().length(2, "Country code must be 2 uppercase ISO letters").toUpperCase(),
@@ -27,7 +27,7 @@ export const inquiryInputSchema = z.object({
   ]),
   message: z.string().trim().min(10, "Message must be at least 10 characters").max(3000),
   attachment_url: attachmentUrlSchema,
-  turnstile_token: z.string().optional().nullable(),
+  turnstile_token: z.string().max(2048).optional().nullable(),
 });
 
 export type InquiryInput = z.infer<typeof inquiryInputSchema>;

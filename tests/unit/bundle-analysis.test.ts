@@ -108,5 +108,26 @@ describe("Bundle Analysis & Code-Split Engine (P10-02)", () => {
       expect(content).toMatch(/turbo-stream:\s*["']>=3\.0\.0["']/);
       expect(content).toMatch(/minimatch:\s*["']>=11\.0\.1["']/);
     });
+
+    it("enforces SEC-AUDIT-02: Zod is >=4.6.6 to eliminate collection memory exhaustion (GHSA-mrhx-c7xc-m3w5 / CWE-400)", () => {
+      const pkgPath = path.resolve(process.cwd(), "package.json");
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as {
+        dependencies: Record<string, string>;
+      };
+      const zodVer = pkg.dependencies["zod"];
+      expect(zodVer).toBeDefined();
+
+      const cleanVer = zodVer.replace(/^[^0-9]*/, "");
+      const [major, minor, patch] = cleanVer.split(".").map(Number);
+      const isSecure =
+        major > 4 ||
+        (major === 4 && minor > 6) ||
+        (major === 4 && minor === 6 && patch >= 6);
+      expect(isSecure).toBe(true);
+
+      const workspacePath = path.resolve(process.cwd(), "pnpm-workspace.yaml");
+      const workspaceContent = fs.readFileSync(workspacePath, "utf-8");
+      expect(workspaceContent).toMatch(/zod:\s*["']>=4\.6\.6["']/);
+    });
   });
 });

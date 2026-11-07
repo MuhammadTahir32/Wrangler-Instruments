@@ -13,3 +13,4 @@ overrides:
   seroval: ">=1.6.10"
   turbo-stream: ">=3.0.0"
   minimatch: ">=11.0.1"
+  zod: ">=4.6.6"

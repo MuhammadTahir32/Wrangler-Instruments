@@ -1,13 +1,13 @@
 {
-  "timestamp": "2026-11-05T20:53:14.156Z",
+  "timestamp": "2026-11-07T09:34:48.425Z",
   "status": "PASS",
   "violations": [],
   "warnings": [],
   "bundleMetrics": {
     "entryChunk": {
-      "file": "index-EDoY3Ba9.js",
-      "rawKb": 568.73,
-      "gzipKb": 126.32
+      "file": "index-Hdev62yW.js",
+      "rawKb": 567.11,
+      "gzipKb": 126.16
     },
     "cssChunk": {
       "file": "index-3zXivTSL.css",
@@ -85,7 +85,7 @@
       "network": "Mid-Tier Mobile / 3G+ (1.6 Mbps, 150ms RTT)",
       "metrics": {
         "fcpMs": 541,
-        "lcpMs": 1085,
+        "lcpMs": 1084,
         "cls": 0,
         "tbtMs": 73
       },

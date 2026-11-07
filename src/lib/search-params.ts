@@ -4,16 +4,16 @@ import { z } from "zod";
  * Validated Search Parameter Schema for Catalog Listing (/products)
  */
 export const catalogSearchSchema = z.object({
-  q: z.string().optional().catch(undefined),
-  category: z.string().optional().catch(undefined),
-  specialty: z.string().optional().catch(undefined),
-  family: z.string().optional().catch(undefined),
-  grade: z.string().optional().catch(undefined),
-  material: z.string().optional().catch(undefined),
-  sterility: z.string().optional().catch(undefined),
-  profile: z.string().optional().catch(undefined),
-  tip: z.string().optional().catch(undefined),
-  regulatory: z.string().optional().catch(undefined),
+  q: z.string().max(200).optional().catch(undefined),
+  category: z.string().max(100).optional().catch(undefined),
+  specialty: z.string().max(100).optional().catch(undefined),
+  family: z.string().max(100).optional().catch(undefined),
+  grade: z.string().max(100).optional().catch(undefined),
+  material: z.string().max(100).optional().catch(undefined),
+  sterility: z.string().max(100).optional().catch(undefined),
+  profile: z.string().max(100).optional().catch(undefined),
+  tip: z.string().max(100).optional().catch(undefined),
+  regulatory: z.string().max(100).optional().catch(undefined),
   channel: z.enum(["all", "rfq", "cod"]).optional().catch(undefined),
   length_min: z.coerce.number().int().min(50).max(500).optional().catch(undefined),
   length_max: z.coerce.number().int().min(50).max(500).optional().catch(undefined),
@@ -35,7 +35,7 @@ export const catalogSearchSchema = z.object({
   page: z.coerce.number().int().min(1).default(1).catch(1),
   pageSize: z.coerce.number().int().min(10).max(100).default(24).catch(24),
   facets: z
-    .record(z.string(), z.union([z.string(), z.array(z.string())]))
+    .record(z.string().max(50), z.union([z.string().max(100), z.array(z.string().max(100)).max(20)]))
     .optional()
     .catch(undefined),
 });
@@ -162,7 +162,7 @@ export function buildCanonicalListingUrl(
  */
 export const quoteSearchSchema = z.object({
   step: z.coerce.number().int().min(1).max(3).default(1).catch(1),
-  draftId: z.string().optional().catch(undefined),
+  draftId: z.string().max(100).optional().catch(undefined),
 });
 
 export type QuoteSearch = z.infer<typeof quoteSearchSchema>;
@@ -171,10 +171,10 @@ export type QuoteSearch = z.infer<typeof quoteSearchSchema>;
  * Validated Search Parameter Schema for Admin Data Tables (/admin/*)
  */
 export const adminTableSearchSchema = z.object({
-  q: z.string().optional().catch(undefined),
-  status: z.string().optional().catch(undefined),
-  category: z.string().optional().catch(undefined),
-  sort: z.string().default("created_at_desc").catch("created_at_desc"),
+  q: z.string().max(200).optional().catch(undefined),
+  status: z.string().max(50).optional().catch(undefined),
+  category: z.string().max(100).optional().catch(undefined),
+  sort: z.string().max(50).default("created_at_desc").catch("created_at_desc"),
   page: z.coerce.number().int().min(1).default(1).catch(1),
   pageSize: z.coerce.number().int().min(10).max(100).default(25).catch(25),
 });
