@@ -50,8 +50,8 @@ BEGIN
   VALUES (v_cust_id, 'Invariants Customer', 'inv@hospital.pk')
   ON CONFLICT (id) DO NOTHING;
 
-  INSERT INTO public.customers (id, profile_id, customer_type, company_name)
-  VALUES (v_cust_id, v_cust_id, 'institutional', 'Testing Hospital')
+  INSERT INTO public.customers (id, profile_id, email, full_name, phone, company_name, segment)
+  VALUES (v_cust_id, v_cust_id, 'inv@hospital.pk', 'Invariants Customer', '+923007654321', 'Testing Hospital', 'hospital_institution'::customer_segment)
   ON CONFLICT (id) DO NOTHING;
 
   -- Initial valid order

@@ -2042,17 +2042,80 @@ BEGIN
     v_profile_id := auth.uid();
     SELECT id INTO v_customer_id FROM public.customers WHERE profile_id = v_profile_id LIMIT 1;
     IF v_customer_id IS NULL THEN
-      INSERT INTO public.customers (profile_id, customer_type, company_name)
-      VALUES (v_profile_id, 'practitioner', COALESCE(v_guest_info->>'company_name', 'Independent Clinic'))
+      INSERT INTO public.customers (
+        profile_id,
+        email,
+        full_name,
+        phone,
+        company_name,
+        country_code,
+        segment
+      )
+      VALUES (
+        v_profile_id,
+        COALESCE(
+          NULLIF(trim(v_guest_info->>'email'), ''),
+          (SELECT email FROM public.profiles WHERE id = v_profile_id),
+          (SELECT email FROM auth.users WHERE id = v_profile_id),
+          'authenticated.customer@wranglersurgical.com'
+        ),
+        COALESCE(
+          NULLIF(trim(v_guest_info->>'full_name'), ''),
+          NULLIF(trim(v_shipping_addr->>'recipient_name'), ''),
+          (SELECT full_name FROM public.profiles WHERE id = v_profile_id),
+          'Institutional Practitioner'
+        ),
+        COALESCE(
+          NULLIF(trim(v_guest_info->>'phone'), ''),
+          NULLIF(trim(v_shipping_addr->>'phone'), ''),
+          (SELECT phone FROM public.profiles WHERE id = v_profile_id),
+          'Unspecified Phone'
+        ),
+        COALESCE(
+          NULLIF(trim(v_guest_info->>'company_name'), ''),
+          (SELECT company_name FROM public.profiles WHERE id = v_profile_id),
+          'Independent Clinic'
+        ),
+        COALESCE(NULLIF(trim(v_shipping_addr->>'country_code'), ''), 'PK'),
+        CASE
+          WHEN NULLIF(trim(v_guest_info->>'company_name'), '') IS NOT NULL THEN 'hospital_institution'::customer_segment
+          ELSE 'domestic_retail'::customer_segment
+        END
+      )
       RETURNING id INTO v_customer_id;
     END IF;
   ELSE
     -- Anonymous guest checkout customer creation
-    INSERT INTO public.customers (customer_type, company_name, notes)
+    INSERT INTO public.customers (
+      profile_id,
+      email,
+      full_name,
+      phone,
+      company_name,
+      country_code,
+      segment,
+      notes
+    )
     VALUES (
-      'domestic_retail',
-      COALESCE(v_guest_info->>'company_name', v_guest_info->>'full_name', 'Guest Buyer'),
-      COALESCE(v_guest_info->>'phone', 'Guest COD')
+      NULL,
+      COALESCE(
+        NULLIF(trim(v_guest_info->>'email'), ''),
+        'guest.cod@wranglersurgical.com'
+      ),
+      COALESCE(
+        NULLIF(trim(v_guest_info->>'full_name'), ''),
+        NULLIF(trim(v_shipping_addr->>'recipient_name'), ''),
+        'Guest Buyer'
+      ),
+      COALESCE(
+        NULLIF(trim(v_guest_info->>'phone'), ''),
+        NULLIF(trim(v_shipping_addr->>'phone'), ''),
+        'Unspecified Phone'
+      ),
+      NULLIF(trim(COALESCE(v_guest_info->>'company_name', v_shipping_addr->>'company_name')), ''),
+      COALESCE(NULLIF(trim(v_shipping_addr->>'country_code'), ''), 'PK'),
+      'domestic_retail'::customer_segment,
+      COALESCE(v_notes, 'Guest COD Order')
     )
     RETURNING id INTO v_customer_id;
   END IF;
@@ -2314,16 +2377,73 @@ BEGIN
     v_profile_id := auth.uid();
     SELECT id INTO v_customer_id FROM public.customers WHERE profile_id = v_profile_id LIMIT 1;
     IF v_customer_id IS NULL THEN
-      INSERT INTO public.customers (profile_id, customer_type, company_name)
-      VALUES (v_profile_id, 'institution', COALESCE(v_guest_info->>'company_name', 'International Healthcare Facility'))
+      INSERT INTO public.customers (
+        profile_id,
+        email,
+        full_name,
+        phone,
+        company_name,
+        country_code,
+        segment
+      )
+      VALUES (
+        v_profile_id,
+        COALESCE(
+          NULLIF(trim(v_guest_info->>'email'), ''),
+          (SELECT email FROM public.profiles WHERE id = v_profile_id),
+          (SELECT email FROM auth.users WHERE id = v_profile_id),
+          'authenticated.rfq@wranglersurgical.com'
+        ),
+        COALESCE(
+          NULLIF(trim(v_guest_info->>'full_name'), ''),
+          (SELECT full_name FROM public.profiles WHERE id = v_profile_id),
+          'Institutional Procurement Officer'
+        ),
+        COALESCE(
+          NULLIF(trim(v_guest_info->>'phone'), ''),
+          (SELECT phone FROM public.profiles WHERE id = v_profile_id),
+          'Unspecified Phone'
+        ),
+        COALESCE(
+          NULLIF(trim(v_guest_info->>'company_name'), ''),
+          (SELECT company_name FROM public.profiles WHERE id = v_profile_id),
+          'International Healthcare Facility'
+        ),
+        COALESCE(NULLIF(trim(v_dest_country), ''), 'US'),
+        'hospital_institution'::customer_segment
+      )
       RETURNING id INTO v_customer_id;
     END IF;
   ELSE
-    INSERT INTO public.customers (customer_type, company_name, notes)
+    -- Anonymous guest RFQ customer creation
+    INSERT INTO public.customers (
+      profile_id,
+      email,
+      full_name,
+      phone,
+      company_name,
+      country_code,
+      segment,
+      notes
+    )
     VALUES (
-      'international_distributor',
-      COALESCE(v_guest_info->>'company_name', v_guest_info->>'full_name', 'International Procurer'),
-      'RFQ Contact: ' || COALESCE(v_guest_info->>'email', 'Direct RFQ')
+      NULL,
+      COALESCE(
+        NULLIF(trim(v_guest_info->>'email'), ''),
+        'guest.rfq@wranglersurgical.com'
+      ),
+      COALESCE(
+        NULLIF(trim(v_guest_info->>'full_name'), ''),
+        'International Procurer'
+      ),
+      COALESCE(
+        NULLIF(trim(v_guest_info->>'phone'), ''),
+        'Unspecified Phone'
+      ),
+      NULLIF(trim(COALESCE(v_guest_info->>'company_name', v_guest_info->>'full_name')), ''),
+      COALESCE(NULLIF(trim(v_dest_country), ''), 'US'),
+      'export_distributor'::customer_segment,
+      COALESCE(v_instructions, 'Direct RFQ Dossier')
     )
     RETURNING id INTO v_customer_id;
   END IF;

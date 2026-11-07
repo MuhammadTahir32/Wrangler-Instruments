@@ -105,6 +105,16 @@ describe("SQL Business Functions & Stored Procedures (P3-10)", () => {
       expect(sql).toContain("order_confirmed");
     });
 
+    it("satisfies customer table schema invariants (AUDIT-01: segment & NOT NULL email, full_name, phone)", () => {
+      expect(sql).not.toContain("customer_type");
+      expect(sql).toContain("INSERT INTO public.customers (");
+      expect(sql).toContain("email,");
+      expect(sql).toContain("full_name,");
+      expect(sql).toContain("phone,");
+      expect(sql).toContain("segment");
+      expect(sql).toContain("'domestic_retail'::customer_segment");
+    });
+
     it("validates COD payload and result types", () => {
       const payload: PlaceCodOrderPayload = {
         guest_info: {
@@ -154,6 +164,12 @@ describe("SQL Business Functions & Stored Procedures (P3-10)", () => {
       expect(sql).toContain("digest(v_raw_token, 'sha256')");
       expect(sql).toContain("generate_quote_number()");
       expect(sql).toContain("quote_received");
+    });
+
+    it("satisfies customer table schema invariants (AUDIT-01: segment & NOT NULL email, full_name, phone)", () => {
+      expect(sql).not.toContain("customer_type");
+      expect(sql).toContain("'export_distributor'::customer_segment");
+      expect(sql).toContain("'hospital_institution'::customer_segment");
     });
 
     it("validates quote payload and result shapes", () => {

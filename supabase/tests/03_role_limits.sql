@@ -57,8 +57,8 @@ BEGIN
   VALUES (v_cust_id, 'Institutional Buyer', 'buyer@hospital.pk')
   ON CONFLICT (id) DO NOTHING;
 
-  INSERT INTO public.customers (id, profile_id, customer_type, company_name)
-  VALUES (v_cust_id, v_cust_id, 'institutional', 'Mayo Hospital')
+  INSERT INTO public.customers (id, profile_id, email, full_name, phone, company_name, segment)
+  VALUES (v_cust_id, v_cust_id, 'buyer@hospital.pk', 'Institutional Buyer', '+923001234567', 'Mayo Hospital', 'hospital_institution'::customer_segment)
   ON CONFLICT (id) DO NOTHING;
 
   INSERT INTO public.delivery_zones (id, code, name, base_shipping_fee_pkr)

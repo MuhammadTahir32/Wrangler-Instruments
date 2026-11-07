@@ -55,10 +55,10 @@ BEGIN
   ON CONFLICT (id) DO NOTHING;
 
   -- Customers
-  INSERT INTO public.customers (id, profile_id, customer_type, company_name)
+  INSERT INTO public.customers (id, profile_id, email, full_name, phone, company_name, segment)
   VALUES
-    (v_cust_a_id, v_cust_a_id, 'institutional', 'Alpha Hospital Lahore'),
-    (v_cust_b_id, v_cust_b_id, 'practitioner', 'Beta Clinic Karachi')
+    (v_cust_a_id, v_cust_a_id, 'alpha@hospital.pk', 'Customer Alpha', '+923001111111', 'Alpha Hospital Lahore', 'hospital_institution'::customer_segment),
+    (v_cust_b_id, v_cust_b_id, 'beta@clinic.pk', 'Customer Beta', '+923002222222', 'Beta Clinic Karachi', 'domestic_retail'::customer_segment)
   ON CONFLICT (id) DO NOTHING;
 
   -- Addresses
