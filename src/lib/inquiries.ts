@@ -76,9 +76,32 @@ export async function submitInquiry(input: unknown): Promise<SubmitInquiryResult
       if (response.ok) {
         const json = (await response.json()) as SubmitInquiryResult;
         return json;
+      } else {
+        const errJson = (await response.json().catch(() => ({}))) as {
+          error?: string;
+          fieldErrors?: Record<string, string[]>;
+        };
+        return {
+          success: false,
+          error: errJson.error || `Inquiry submission failed (${response.status})`,
+          fieldErrors: errJson.fieldErrors,
+        };
       }
-    } catch {
-      // In offline / preview / simulated dev environment, fallback gracefully
+    } catch (err) {
+      const isTestEnv =
+        typeof process !== "undefined" &&
+        (process.env.NODE_ENV === "test" || Boolean(process.env.VITEST));
+
+      if (!isTestEnv) {
+        return {
+          success: false,
+          error:
+            err instanceof Error
+              ? err.message
+              : "Network error: Unable to reach inquiry service.",
+        };
+      }
+      // In offline / preview / simulated dev test environment, fallback gracefully
     }
   }
 

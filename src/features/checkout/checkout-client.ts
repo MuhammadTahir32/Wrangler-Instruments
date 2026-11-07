@@ -201,13 +201,17 @@ export async function placeCodOrder(
               };
             }
           }
+          throw new Error(res.error || "Order placement failed on the server.");
         } else {
           const errData = (await response.json().catch(() => ({}))) as { error?: string };
-          if (response.status === 403 || errData.error?.includes("Turnstile")) {
-            throw new Error(errData.error || "Automated submission blocked: Cloudflare Turnstile verification failed.");
-          }
+          throw new Error(
+            errData.error || `Order submission failed (${response.status}). Please try again.`
+          );
         }
       } catch (err) {
+        if (!isTestEnv) {
+          throw err;
+        }
         if (err instanceof Error && err.message.includes("Turnstile")) {
           throw err;
         }
