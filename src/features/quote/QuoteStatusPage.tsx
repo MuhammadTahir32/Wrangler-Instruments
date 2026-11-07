@@ -67,7 +67,7 @@ export function QuoteStatusPage({
 
     setIsSendingReply(true);
     try {
-      const updated = await addQuoteMessage(quote.id, replyText.trim(), "customer");
+      const updated = await addQuoteMessage(quote.id, replyText.trim(), "customer", token);
       if (updated) {
         setQuote(updated);
         setReplyText("");
