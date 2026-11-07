@@ -87,6 +87,10 @@ describe("Account & Authentication Functional Engine (P5-11)", () => {
   });
 
   describe("Address Book Management", () => {
+    beforeEach(() => {
+      saveStoredUser(SEED_PROFILE);
+    });
+
     it("returns seeded clinical destinations when no custom addresses exist", () => {
       const addresses = getUserAddresses();
       expect(addresses.length).toBeGreaterThanOrEqual(2);
@@ -289,6 +293,46 @@ describe("Account & Authentication Functional Engine (P5-11)", () => {
       });
       expect(getUserAddresses()).toHaveLength(1);
       expect(getUserAddresses()[0]?.id).toBe(klausAddr.id);
+    });
+  });
+
+  describe("SEC-AUDIT-03: Address Book Authorization & SEED_PROFILE.id Fallback Defense", () => {
+    it("strictly rejects saveUserAddress when unauthenticated and no customerId provided", () => {
+      signOutCustomer();
+      expect(getStoredUser()).toBeNull();
+
+      expect(() =>
+        saveUserAddress({
+          recipient_name: "Intruder Clinic",
+          street_line_1: "Hackers Alley",
+          city: "Lahore",
+          phone: "0300-1112222",
+          country_code: "PK",
+          address_type: "shipping",
+          is_default: false,
+        }),
+      ).toThrow(/Authentication required.*SEC-AUDIT-03/i);
+    });
+
+    it("strictly rejects deleteUserAddress when unauthenticated and no customerId provided", () => {
+      signOutCustomer();
+      expect(getStoredUser()).toBeNull();
+
+      expect(() => deleteUserAddress("addr-1")).toThrow(
+        /Authentication required.*SEC-AUDIT-03/i,
+      );
+    });
+
+    it("preserves SEED_PROFILE addresses unmodified when unauthenticated operations are attempted", () => {
+      signOutCustomer();
+      const addressesBefore = getUserAddresses(SEED_PROFILE.id);
+      expect(addressesBefore.length).toBeGreaterThanOrEqual(2);
+
+      expect(() => deleteUserAddress(addressesBefore[0]!.id)).toThrow();
+
+      const addressesAfter = getUserAddresses(SEED_PROFILE.id);
+      expect(addressesAfter).toHaveLength(addressesBefore.length);
+      expect(addressesAfter[0]?.id).toBe(addressesBefore[0]?.id);
     });
   });
 });

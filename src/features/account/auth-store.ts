@@ -271,13 +271,18 @@ export function getUserAddresses(customerId?: string): UserAddress[] {
 }
 
 /**
- * Saves a new or updated address scoped to the customer (VULN-04)
+ * Saves a new or updated address scoped to the customer (VULN-04 / SEC-AUDIT-03)
  */
 export function saveUserAddress(
   address: Omit<UserAddress, "id"> & { id?: string },
   customerId?: string,
 ): UserAddress {
-  const activeId = customerId || address.customer_id || getStoredUser()?.id || SEED_PROFILE.id;
+  const activeId = customerId || address.customer_id || getStoredUser()?.id;
+  if (!activeId) {
+    throw new Error(
+      "Authentication required: Cannot modify address book without authenticated user or customer ID (SEC-AUDIT-03)."
+    );
+  }
   const current = getUserAddresses(activeId);
   const addressId = address.id || `addr-${Date.now()}`;
   const fullAddress: UserAddress = {
@@ -305,21 +310,26 @@ export function saveUserAddress(
   }
 
   setStorageItem(`${ADDRESSES_STORAGE_KEY}_${activeId}`, JSON.stringify(updatedList));
-  if (activeId === SEED_PROFILE.id || !getStoredUser()) {
+  if (activeId === SEED_PROFILE.id) {
     setStorageItem(ADDRESSES_STORAGE_KEY, JSON.stringify(updatedList));
   }
   return fullAddress;
 }
 
 /**
- * Deletes a saved address by ID scoped to the customer (VULN-04)
+ * Deletes a saved address by ID scoped to the customer (VULN-04 / SEC-AUDIT-03)
  */
 export function deleteUserAddress(id: string, customerId?: string): void {
-  const activeId = customerId || getStoredUser()?.id || SEED_PROFILE.id;
+  const activeId = customerId || getStoredUser()?.id;
+  if (!activeId) {
+    throw new Error(
+      "Authentication required: Cannot modify address book without authenticated user or customer ID (SEC-AUDIT-03)."
+    );
+  }
   const current = getUserAddresses(activeId);
   const filtered = current.filter((a) => a.id !== id);
   setStorageItem(`${ADDRESSES_STORAGE_KEY}_${activeId}`, JSON.stringify(filtered));
-  if (activeId === SEED_PROFILE.id || !getStoredUser()) {
+  if (activeId === SEED_PROFILE.id) {
     setStorageItem(ADDRESSES_STORAGE_KEY, JSON.stringify(filtered));
   }
 }
