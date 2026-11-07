@@ -384,4 +384,76 @@ describe("SEC-10: Inquiry Attachment URL Scheme & SSRF / Phishing Defense (CWE-9
       });
     });
   });
+
+  describe("SEC-AUDIT-05: Consolidated Turnstile Edge Security Verification in submitInquiry", () => {
+    const baseValidInquiry = {
+      name: "Dr. Hamza Tariq",
+      email: "procurement@punjabcardiology.gov.pk",
+      phone: "+92 42 99203000",
+      company_name: "Punjab Institute of Cardiology",
+      country_code: "PK",
+      inquiry_type: "hospital_tender" as const,
+      message:
+        "Requesting BOQ quotation for 500 sets of Metzenbaum scissors and surgical clamps.",
+      turnstile_token: "mock-turnstile-token",
+    };
+
+    it("successfully validates inquiry with valid mock token in test runner", async () => {
+      const result = await submitInquiry({
+        ...baseValidInquiry,
+        turnstile_token: "mock-test-token",
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.inquiryId).toBeDefined();
+    });
+
+    it("successfully validates inquiry with standard Cloudflare test bypass token (1x00000000000000000000AA)", async () => {
+      const result = await submitInquiry({
+        ...baseValidInquiry,
+        turnstile_token: "1x00000000000000000000AA",
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.inquiryId).toBeDefined();
+    });
+
+    it("rejects inquiry when turnstile_token is missing, null, or undefined", async () => {
+      const withoutToken = {
+        ...baseValidInquiry,
+        turnstile_token: undefined,
+      };
+
+      const result = await submitInquiry(withoutToken);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Security verification failed");
+    });
+
+    it("rejects inquiry when turnstile_token is empty or whitespace", async () => {
+      const emptyToken = {
+        ...baseValidInquiry,
+        turnstile_token: "   ",
+      };
+
+      const result = await submitInquiry(emptyToken);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Security verification failed");
+    });
+
+    it("accepts optional remoteIp parameter and invokes canonical edge verifier cleanly", async () => {
+      const result = await submitInquiry(
+        {
+          ...baseValidInquiry,
+          turnstile_token: "mock-turnstile-test",
+        },
+        undefined,
+        "192.0.2.1",
+      );
+
+      expect(result.success).toBe(true);
+      expect(result.inquiryId).toBeDefined();
+    });
+  });
 });

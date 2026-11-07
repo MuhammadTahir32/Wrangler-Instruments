@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ServerEnv } from "./env";
+import { verifyTurnstileToken } from "./edge-security/verifier";
 import {
   attachmentUrlSchema,
   isTrustedAttachmentUrl,
@@ -40,53 +41,16 @@ export interface SubmitInquiryResult {
 }
 
 /**
- * Verifies Cloudflare Turnstile bot token
- */
-async function verifyTurnstileToken(
-  token: string | null | undefined,
-  secretKey?: string,
-): Promise<boolean> {
-  const isTest =
-    typeof process !== "undefined" &&
-    (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
-
-  // If no secret key is configured (local dev/testing), allow pass-through ONLY in test runners (VULN-01)
-  if (!secretKey || secretKey.startsWith("mock") || secretKey === "development") {
-    if (isTest) return true;
-    return false;
-  }
-
-  if (!token) {
-    return false;
-  }
-
-  try {
-    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        secret: secretKey,
-        response: token,
-      }),
-    });
-
-    const result = (await response.json()) as { success: boolean };
-    return result.success === true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Server function: submitInquiry
+ * Server function: submitInquiry (SEC-AUDIT-05)
  * 1. Validates form data against Zod schema
- * 2. Verifies Cloudflare Turnstile token
+ * 2. Verifies Cloudflare Turnstile token via canonical edge security verifier
  * 3. Inserts inquiry into public.inquiries table
  * 4. Queues autoresponder and staff alert into public.email_outbox table
  */
 export async function submitInquiry(
   rawInput: unknown,
   runtimeEnv?: Record<string, unknown>,
+  remoteIp?: string,
 ): Promise<SubmitInquiryResult> {
   const parsed = inquiryInputSchema.safeParse(rawInput);
 
@@ -110,13 +74,16 @@ export async function submitInquiry(
     }
   }
 
-  // Turnstile verification
-  const isTurnstileValid = await verifyTurnstileToken(
+  // Turnstile verification using canonical edge security verifier (SEC-AUDIT-05)
+  const turnstileResult = await verifyTurnstileToken(
     data.turnstile_token,
-    env?.CLOUDFLARE_TURNSTILE_SECRET_KEY,
+    {
+      secretKeyOverride: env?.CLOUDFLARE_TURNSTILE_SECRET_KEY,
+      remoteIp,
+    },
   );
 
-  if (!isTurnstileValid) {
+  if (!turnstileResult.success) {
     return {
       success: false,
       error: "Security verification failed. Please refresh and try again.",
@@ -143,7 +110,7 @@ export async function submitInquiry(
         inquiry_type: data.inquiry_type,
         message: data.message,
         attachment_url: data.attachment_url || null,
-        turnstile_verified: isTurnstileValid,
+        turnstile_verified: turnstileResult.success,
         status: "new",
         created_at: now,
         updated_at: now,
