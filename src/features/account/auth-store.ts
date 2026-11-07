@@ -648,8 +648,17 @@ export async function signUpCustomer(
         };
       }
 
-      // Upsert into public.customers
-      await supabase.from("customers").upsert({
+      // 1. Ensure user profile exists in public.profiles (AUDIT-03)
+      await supabase.from("profiles").upsert({
+        id: authData.user.id,
+        email: cleanEmail,
+        full_name: payload.full_name.trim(),
+        phone: payload.phone?.trim() || null,
+        company_name: payload.company_name?.trim() || null,
+      });
+
+      // 2. Upsert customer CRM entity in public.customers (AUDIT-03)
+      const { error: customerErr } = await supabase.from("customers").upsert({
         profile_id: authData.user.id,
         email: cleanEmail,
         full_name: payload.full_name.trim(),
@@ -658,6 +667,10 @@ export async function signUpCustomer(
         country_code: payload.country_code || "PK",
         segment: payload.company_name ? "hospital_institution" : "domestic_retail",
       });
+
+      if (customerErr) {
+        console.warn("Failed to persist customer record to public.customers:", customerErr.message);
+      }
 
       const user: UserProfile = {
         id: authData.user.id,

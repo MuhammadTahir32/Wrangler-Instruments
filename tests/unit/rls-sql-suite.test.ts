@@ -114,6 +114,13 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
     it("verifies customer cannot update other customers' profiles", () => {
       expect(content).toContain("UPDATE public.profiles SET full_name = 'Attacker'");
     });
+
+    it("verifies customer self-registration insert and isolation (AUDIT-03)", () => {
+      expect(content).toContain("Customer A can self-register their own customer record (AUDIT-03)");
+      expect(content).toContain("Customer A cannot insert a customer record for Customer B (RLS check violation)");
+      expect(content).toContain("Customer A can update their own customer record (AUDIT-03)");
+      expect(content).toContain("Executing update on Customer B customer record completes without error due to RLS filter");
+    });
   });
 
   describe("03_role_limits.sql coverage", () => {
@@ -286,6 +293,37 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       allExpectedFunctions.forEach((fnName) => {
         const regex = new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${fnName}\\([\\s\\S]*?\\)[\\s\\S]*?SET\\s+search_path\\s*=\\s*public,\\s*pg_temp`, "i");
         expect(allInOneContent).toMatch(regex);
+      });
+    });
+  });
+
+  describe("AUDIT-03: Customer Self-Registration & Isolation RLS Policies", () => {
+    const migrationFile = path.resolve(process.cwd(), "supabase/migrations/20261007000007_rls_policies_and_views.sql");
+    const fullSchemaFile = path.resolve(process.cwd(), "supabase/full_schema_01_to_09.sql");
+    const allInOneFile = path.resolve(process.cwd(), "supabase/full_setup_all_in_one.sql");
+
+    const migrationContent = fs.readFileSync(migrationFile, "utf-8");
+    const fullSchemaContent = fs.readFileSync(fullSchemaFile, "utf-8");
+    const allInOneContent = fs.readFileSync(allInOneFile, "utf-8");
+
+    it("enforces Users insert own profile policy across migration and schema bundles", () => {
+      [migrationContent, fullSchemaContent, allInOneContent].forEach((sql) => {
+        expect(sql).toContain('CREATE POLICY "Users insert own profile" ON public.profiles');
+        expect(sql).toContain("FOR INSERT WITH CHECK (id = auth.uid());");
+      });
+    });
+
+    it("enforces Customers insert own record policy across migration and schema bundles", () => {
+      [migrationContent, fullSchemaContent, allInOneContent].forEach((sql) => {
+        expect(sql).toContain('CREATE POLICY "Customers insert own record" ON public.customers');
+        expect(sql).toContain("FOR INSERT WITH CHECK (profile_id = auth.uid());");
+      });
+    });
+
+    it("enforces Customers update own record policy across migration and schema bundles", () => {
+      [migrationContent, fullSchemaContent, allInOneContent].forEach((sql) => {
+        expect(sql).toContain('CREATE POLICY "Customers update own record" ON public.customers');
+        expect(sql).toContain("FOR UPDATE USING (profile_id = auth.uid()) WITH CHECK (profile_id = auth.uid());");
       });
     });
   });

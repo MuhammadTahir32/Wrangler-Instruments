@@ -167,11 +167,20 @@ CREATE POLICY "Staff read inventory movements" ON public.inventory_movements
 CREATE POLICY "Users read own profile" ON public.profiles
   FOR SELECT USING (id = auth.uid() OR public.has_permission('staff.read'));
 
+CREATE POLICY "Users insert own profile" ON public.profiles
+  FOR INSERT WITH CHECK (id = auth.uid());
+
 CREATE POLICY "Users update own profile" ON public.profiles
   FOR UPDATE USING (id = auth.uid()) WITH CHECK (id = auth.uid());
 
 CREATE POLICY "Customers read own record" ON public.customers
   FOR SELECT USING (profile_id = auth.uid() OR public.has_permission('customers.read'));
+
+CREATE POLICY "Customers insert own record" ON public.customers
+  FOR INSERT WITH CHECK (profile_id = auth.uid());
+
+CREATE POLICY "Customers update own record" ON public.customers
+  FOR UPDATE USING (profile_id = auth.uid()) WITH CHECK (profile_id = auth.uid());
 
 CREATE POLICY "Staff manage customers" ON public.customers
   FOR ALL USING (public.has_permission('customers.write'));

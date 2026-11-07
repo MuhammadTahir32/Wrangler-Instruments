@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 
-SELECT plan(10);
+SELECT plan(16);
 
 -- --------------------------------------------------------------------
 -- Test Fixtures Setup (Run as superuser / service context)
@@ -167,6 +167,44 @@ SELECT is(
   (SELECT full_name FROM public.profiles WHERE id = '22222222-2222-2222-2222-222222222222'),
   'Customer Beta',
   'Customer B profile was not altered and remains intact'
+);
+
+-- Test 11: Customer A CAN insert their own customer record (AUDIT-03)
+SELECT lives_ok(
+  $$ INSERT INTO public.customers (id, profile_id, email, full_name, phone, company_name, segment)
+     VALUES ('11111111-1111-1111-1111-333333333333', '11111111-1111-1111-1111-111111111111', 'alpha2@hospital.pk', 'Customer Alpha Branch', '+923001111112', 'Alpha Branch', 'hospital_institution'::customer_segment) $$,
+  'Customer A can self-register their own customer record (AUDIT-03)'
+);
+
+-- Test 12: Customer A CANNOT insert a customer record for Customer B (profile_id spoofing)
+SELECT throws_ok(
+  $$ INSERT INTO public.customers (id, profile_id, email, full_name, phone, company_name, segment)
+     VALUES ('22222222-2222-2222-2222-333333333333', '22222222-2222-2222-2222-222222222222', 'beta_spoof@clinic.pk', 'Spoofed Customer', '+923009999999', 'Spoofed Clinic', 'domestic_retail'::customer_segment) $$,
+  '42501',
+  NULL,
+  'Customer A cannot insert a customer record for Customer B (RLS check violation)'
+);
+
+-- Test 13: Customer A CAN update their own customer record (AUDIT-03)
+SELECT lives_ok(
+  $$ UPDATE public.customers SET company_name = 'Alpha Medical Complex' WHERE id = '11111111-1111-1111-1111-111111111111' $$,
+  'Customer A can update their own customer record (AUDIT-03)'
+);
+SELECT is(
+  (SELECT company_name FROM public.customers WHERE id = '11111111-1111-1111-1111-111111111111'),
+  'Alpha Medical Complex',
+  'Customer A customer record company_name successfully updated'
+);
+
+-- Test 14: Customer A CANNOT update Customer B customer record (AUDIT-03)
+SELECT lives_ok(
+  $$ UPDATE public.customers SET company_name = 'Hacked Clinic' WHERE id = '22222222-2222-2222-2222-222222222222' $$,
+  'Executing update on Customer B customer record completes without error due to RLS filter'
+);
+SELECT is(
+  (SELECT company_name FROM public.customers WHERE id = '22222222-2222-2222-2222-222222222222'),
+  'Beta Clinic Karachi',
+  'Customer B customer record was not altered and remains intact'
 );
 
 SELECT * FROM finish();
