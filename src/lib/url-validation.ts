@@ -84,3 +84,50 @@ export const attachmentUrlSchema = z
         "Attachment URL must use HTTPS and belong to a trusted domain (*.supabase.co, *.wranglersurgical.com)",
     },
   );
+
+/**
+ * Evaluates whether a redirect URL is a safe local relative path (SEC-AUDIT-04 / CWE-601 Open Redirect Defense).
+ * Rejects absolute URLs (http://, https://), protocol-relative URLs (//), backslash escapes (/\, /\\),
+ * JavaScript schemes (javascript:), and data URIs.
+ */
+export function isSafeRelativeRedirect(url?: string | null): boolean {
+  if (!url || typeof url !== "string") {
+    return false;
+  }
+
+  const trimmed = url.trim();
+
+  // Must begin with a single forward slash and cannot start with // or contain backslashes
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+    return false;
+  }
+
+  // Reject ASCII control characters
+  if (/[\u0000-\u001F\u007F]/.test(trimmed)) {
+    return false;
+  }
+
+  try {
+    const dummyOrigin = "http://localhost";
+    const resolved = new URL(trimmed, dummyOrigin);
+
+    // Verify origin was not manipulated and path is strictly relative
+    return (
+      resolved.origin === dummyOrigin &&
+      resolved.pathname.startsWith("/") &&
+      !resolved.pathname.startsWith("//")
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sanitizes an untrusted redirect URL target, returning a safe relative path or defaulting to the fallback.
+ */
+export function sanitizeRedirectUrl(url?: string | null, fallback = "/account"): string {
+  if (isSafeRelativeRedirect(url)) {
+    return url!.trim();
+  }
+  return fallback;
+}

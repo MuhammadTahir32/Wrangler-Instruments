@@ -4,6 +4,8 @@ import {
   attachmentUrlSchema,
   TRUSTED_ATTACHMENT_DOMAINS,
   inquiryInputSchema,
+  isSafeRelativeRedirect,
+  sanitizeRedirectUrl,
 } from "../../src/lib/url-validation";
 import {
   inquiryInputSchema as serverInquirySchema,
@@ -306,6 +308,80 @@ describe("SEC-10: Inquiry Attachment URL Scheme & SSRF / Phishing Defense (CWE-9
       expect(result.fieldErrors?.attachment_url?.[0]).toContain(
         "Attachment URL must use HTTPS and belong to a trusted domain",
       );
+    });
+  });
+
+  describe("SEC-AUDIT-04: Open Redirect Defense & sanitizeRedirectUrl (CWE-601)", () => {
+    describe("isSafeRelativeRedirect", () => {
+      it("accepts valid relative paths within the application", () => {
+        expect(isSafeRelativeRedirect("/account")).toBe(true);
+        expect(isSafeRelativeRedirect("/account/orders")).toBe(true);
+        expect(isSafeRelativeRedirect("/products?category=forceps&sort=price")).toBe(true);
+        expect(isSafeRelativeRedirect("/quote/status/12345")).toBe(true);
+        expect(isSafeRelativeRedirect("/checkout#payment")).toBe(true);
+      });
+
+      it("strictly rejects external absolute URLs (http and https)", () => {
+        expect(isSafeRelativeRedirect("https://evil-phishing.com")).toBe(false);
+        expect(isSafeRelativeRedirect("http://evil-phishing.com")).toBe(false);
+        expect(isSafeRelativeRedirect("https://wranglersurgical.com.attacker.com")).toBe(false);
+      });
+
+      it("strictly rejects protocol-relative URLs", () => {
+        expect(isSafeRelativeRedirect("//evil.com")).toBe(false);
+        expect(isSafeRelativeRedirect("//evil.com/phish")).toBe(false);
+        expect(isSafeRelativeRedirect("///evil.com")).toBe(false);
+      });
+
+      it("strictly rejects backslash bypasses and path obfuscation", () => {
+        expect(isSafeRelativeRedirect("/\\evil.com")).toBe(false);
+        expect(isSafeRelativeRedirect("/\\/evil.com")).toBe(false);
+        expect(isSafeRelativeRedirect("`\\evil.com")).toBe(false);
+        expect(isSafeRelativeRedirect("\\evil.com")).toBe(false);
+        expect(isSafeRelativeRedirect("/account\\evil")).toBe(false);
+      });
+
+      it("strictly rejects dangerous URI schemes (javascript, data, vbscript)", () => {
+        expect(isSafeRelativeRedirect("javascript:alert(1)")).toBe(false);
+        expect(isSafeRelativeRedirect("data:text/html,<script>alert(1)</script>")).toBe(false);
+        expect(isSafeRelativeRedirect("vbscript:msgbox(1)")).toBe(false);
+      });
+
+      it("strictly rejects control characters (CRLF injection / response splitting)", () => {
+        expect(isSafeRelativeRedirect("/account\r\nSet-Cookie: evil=1")).toBe(false);
+        expect(isSafeRelativeRedirect("/account\u0000admin")).toBe(false);
+      });
+
+      it("returns false for null, undefined, empty strings, and non-string types", () => {
+        expect(isSafeRelativeRedirect(null)).toBe(false);
+        expect(isSafeRelativeRedirect(undefined)).toBe(false);
+        expect(isSafeRelativeRedirect("")).toBe(false);
+        expect(isSafeRelativeRedirect("   ")).toBe(false);
+        expect(isSafeRelativeRedirect(123 as unknown as string)).toBe(false);
+      });
+    });
+
+    describe("sanitizeRedirectUrl", () => {
+      it("returns original safe relative path", () => {
+        expect(sanitizeRedirectUrl("/account")).toBe("/account");
+        expect(sanitizeRedirectUrl("/quote/status/456")).toBe("/quote/status/456");
+        expect(sanitizeRedirectUrl("  /products  ")).toBe("/products");
+      });
+
+      it("returns default fallback (/account) when given malicious or invalid URLs", () => {
+        expect(sanitizeRedirectUrl("https://evil-phishing.com")).toBe("/account");
+        expect(sanitizeRedirectUrl("//evil.com")).toBe("/account");
+        expect(sanitizeRedirectUrl("/\\evil.com")).toBe("/account");
+        expect(sanitizeRedirectUrl("javascript:alert(1)")).toBe("/account");
+        expect(sanitizeRedirectUrl(null)).toBe("/account");
+        expect(sanitizeRedirectUrl(undefined)).toBe("/account");
+        expect(sanitizeRedirectUrl("")).toBe("/account");
+      });
+
+      it("allows custom fallback path when malicious URL is intercepted", () => {
+        expect(sanitizeRedirectUrl("https://evil-phishing.com", "/portal")).toBe("/portal");
+        expect(sanitizeRedirectUrl("//evil.com", "/custom-fallback")).toBe("/custom-fallback");
+      });
     });
   });
 });

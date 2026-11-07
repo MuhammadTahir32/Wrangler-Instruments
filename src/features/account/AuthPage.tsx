@@ -9,6 +9,7 @@ import React, { useState } from "react";
 import { Lock, Mail, User, Building, Phone, ArrowRight, ShieldCheck, CheckCircle2 } from "lucide-react";
 import type { AuthMode } from "./types";
 import { signInCustomer, signUpCustomer, requestCustomerMagicLink } from "./auth-store";
+import { sanitizeRedirectUrl } from "@/lib/url-validation";
 
 interface AuthPageProps {
   initialMode?: AuthMode;
@@ -21,6 +22,7 @@ export function AuthPage({
   redirectUrl = "/account",
   onSuccess,
 }: AuthPageProps): React.JSX.Element {
+  const safeRedirectUrl = sanitizeRedirectUrl(redirectUrl);
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,7 +44,7 @@ export function AuthPage({
         if (onSuccess) {
           onSuccess();
         } else if (typeof window !== "undefined") {
-          window.location.href = redirectUrl;
+          window.location.href = safeRedirectUrl;
         }
       } else {
         setErrorMessage(result.error || "Authentication failed. Please verify credentials.");
@@ -72,7 +74,7 @@ export function AuthPage({
         if (onSuccess) {
           onSuccess();
         } else if (typeof window !== "undefined") {
-          window.location.href = redirectUrl;
+          window.location.href = safeRedirectUrl;
         }
       } else {
         setErrorMessage(result.error || "Registration failed.");

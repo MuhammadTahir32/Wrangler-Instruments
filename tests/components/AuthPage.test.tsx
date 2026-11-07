@@ -104,4 +104,39 @@ describe("<AuthPage /> Component Suite (P5-11)", () => {
       expect(onSuccess).toHaveBeenCalled();
     });
   });
+
+  it("sanitizes untrusted external redirectUrl to safe fallback (/account) on sign in (SEC-AUDIT-04)", async () => {
+    const originalLocation = window.location;
+    let redirectedHref = "";
+    delete (window as { location?: unknown }).location;
+    window.location = {
+      ...originalLocation,
+      get href() {
+        return redirectedHref || "http://localhost:3000/";
+      },
+      set href(val: string) {
+        redirectedHref = val;
+      },
+    } as unknown as Location;
+
+    try {
+      render(<AuthPage redirectUrl="https://evil-phishing.com/steal-creds" />);
+
+      fireEvent.change(screen.getByLabelText(/Institutional Email/i), {
+        target: { value: "chief.surgeon@lahoregeneral.pk" },
+      });
+      fireEvent.change(screen.getByLabelText(/^Password$/i), {
+        target: { value: "securePass123!" },
+      });
+
+      const submitBtn = screen.getByRole("button", { name: /Sign In to Account/i });
+      fireEvent.click(submitBtn);
+
+      await waitFor(() => {
+        expect(redirectedHref).toBe("/account");
+      });
+    } finally {
+      window.location = originalLocation;
+    }
+  });
 });
