@@ -129,5 +129,11 @@ describe("Bundle Analysis & Code-Split Engine (P10-02)", () => {
       const workspaceContent = fs.readFileSync(workspacePath, "utf-8");
       expect(workspaceContent).toMatch(/zod:\s*["']>=4\.6\.6["']/);
     });
+
+    it("enforces AUDIT-04: Miniflare 3 Zod override protects Wrangler CLI from breaking changes", () => {
+      const workspacePath = path.resolve(process.cwd(), "pnpm-workspace.yaml");
+      const workspaceContent = fs.readFileSync(workspacePath, "utf-8");
+      expect(workspaceContent).toMatch(/miniflare>zod:\s*["']3\.22\.3["']/);
+    });
   });
 });
