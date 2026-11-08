@@ -121,6 +121,11 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       expect(content).toContain("Customer A can update their own customer record (AUDIT-03)");
       expect(content).toContain("Executing update on Customer B customer record completes without error due to RLS filter");
     });
+
+    it("verifies BOLA / IDOR protection on place_cod_order and submit_quote (AUDIT-06)", () => {
+      expect(content).toContain("Customer A cannot place an order specifying Customer B customer_id (AUDIT-06)");
+      expect(content).toContain("Customer A cannot submit a quote specifying Customer B customer_id (AUDIT-06)");
+    });
   });
 
   describe("03_role_limits.sql coverage", () => {

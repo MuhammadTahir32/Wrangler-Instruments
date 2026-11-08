@@ -2047,6 +2047,22 @@ BEGIN
   IF payload->>'customer_id' IS NOT NULL THEN
     v_customer_id := (payload->>'customer_id')::UUID;
     SELECT profile_id INTO v_profile_id FROM public.customers WHERE id = v_customer_id;
+
+    IF v_profile_id IS NULL AND NOT FOUND THEN
+      RAISE EXCEPTION 'Customer entity % not found', v_customer_id USING ERRCODE = 'P0002';
+    END IF;
+
+    -- BOLA / IDOR Authorization Guard (AUDIT-06 / CWE-639):
+    -- Only service_role, postgres superuser, authorized staff ('orders.write'), or the customer owning this profile may bind this customer_id
+    IF NOT (
+      COALESCE(current_setting('request.jwt.claim.role', true), '') = 'service_role'
+      OR current_user = 'postgres'
+      OR (auth.uid() IS NOT NULL AND public.has_permission('orders.write', auth.uid()))
+      OR (auth.uid() IS NOT NULL AND v_profile_id = auth.uid())
+    ) THEN
+      RAISE EXCEPTION 'Access denied: caller cannot place orders on behalf of customer %', v_customer_id
+        USING ERRCODE = '42501';
+    END IF;
   ELSIF auth.uid() IS NOT NULL THEN
     v_profile_id := auth.uid();
     SELECT id INTO v_customer_id FROM public.customers WHERE profile_id = v_profile_id LIMIT 1;
@@ -2382,6 +2398,22 @@ BEGIN
   IF payload->>'customer_id' IS NOT NULL THEN
     v_customer_id := (payload->>'customer_id')::UUID;
     SELECT profile_id INTO v_profile_id FROM public.customers WHERE id = v_customer_id;
+
+    IF v_profile_id IS NULL AND NOT FOUND THEN
+      RAISE EXCEPTION 'Customer entity % not found', v_customer_id USING ERRCODE = 'P0002';
+    END IF;
+
+    -- BOLA / IDOR Authorization Guard (AUDIT-06 / CWE-639):
+    -- Only service_role, postgres superuser, authorized staff ('quotes.write'), or the customer owning this profile may bind this customer_id
+    IF NOT (
+      COALESCE(current_setting('request.jwt.claim.role', true), '') = 'service_role'
+      OR current_user = 'postgres'
+      OR (auth.uid() IS NOT NULL AND public.has_permission('quotes.write', auth.uid()))
+      OR (auth.uid() IS NOT NULL AND v_profile_id = auth.uid())
+    ) THEN
+      RAISE EXCEPTION 'Access denied: caller cannot submit quotes on behalf of customer %', v_customer_id
+        USING ERRCODE = '42501';
+    END IF;
   ELSIF auth.uid() IS NOT NULL THEN
     v_profile_id := auth.uid();
     SELECT id INTO v_customer_id FROM public.customers WHERE profile_id = v_profile_id LIMIT 1;

@@ -115,6 +115,12 @@ describe("SQL Business Functions & Stored Procedures (P3-10)", () => {
       expect(sql).toContain("'domestic_retail'::customer_segment");
     });
 
+    it("enforces BOLA / IDOR customer_id authorization guard in place_cod_order (AUDIT-06 / CWE-639)", () => {
+      expect(sql).toContain("BOLA / IDOR Authorization Guard (AUDIT-06 / CWE-639)");
+      expect(sql).toContain("Access denied: caller cannot place orders on behalf of customer");
+      expect(sql).toContain("v_profile_id = auth.uid()");
+    });
+
     it("validates COD payload and result types", () => {
       const payload: PlaceCodOrderPayload = {
         guest_info: {
@@ -170,6 +176,10 @@ describe("SQL Business Functions & Stored Procedures (P3-10)", () => {
       expect(sql).not.toContain("customer_type");
       expect(sql).toContain("'export_distributor'::customer_segment");
       expect(sql).toContain("'hospital_institution'::customer_segment");
+    });
+
+    it("enforces BOLA / IDOR customer_id authorization guard in submit_quote (AUDIT-06 / CWE-639)", () => {
+      expect(sql).toContain("Access denied: caller cannot submit quotes on behalf of customer");
     });
 
     it("validates quote payload and result shapes", () => {

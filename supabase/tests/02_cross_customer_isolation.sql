@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 
-SELECT plan(16);
+SELECT plan(18);
 
 -- --------------------------------------------------------------------
 -- Test Fixtures Setup (Run as superuser / service context)
@@ -205,6 +205,48 @@ SELECT is(
   (SELECT company_name FROM public.customers WHERE id = '22222222-2222-2222-2222-222222222222'),
   'Beta Clinic Karachi',
   'Customer B customer record was not altered and remains intact'
+);
+
+-- Test 15: Customer A CANNOT place order specifying Customer B customer_id (AUDIT-06 / BOLA CWE-639)
+SELECT throws_ok(
+  $$
+    SELECT public.place_cod_order(
+      jsonb_build_object(
+        'customer_id', '22222222-2222-2222-2222-222222222222',
+        'delivery_zone_code', 'TEST_ZONE',
+        'items', jsonb_build_array(
+          jsonb_build_object(
+            'variant_id', 'v0000000-0000-0000-0000-000000000001',
+            'quantity', 1
+          )
+        )
+      )
+    )
+  $$,
+  '42501',
+  NULL,
+  'Customer A cannot place an order specifying Customer B customer_id (AUDIT-06)'
+);
+
+-- Test 16: Customer A CANNOT submit quote specifying Customer B customer_id (AUDIT-06 / BOLA CWE-639)
+SELECT throws_ok(
+  $$
+    SELECT public.submit_quote(
+      jsonb_build_object(
+        'customer_id', '22222222-2222-2222-2222-222222222222',
+        'destination_country', 'US',
+        'items', jsonb_build_array(
+          jsonb_build_object(
+            'variant_id', 'v0000000-0000-0000-0000-000000000001',
+            'quantity', 1
+          )
+        )
+      )
+    )
+  $$,
+  '42501',
+  NULL,
+  'Customer A cannot submit a quote specifying Customer B customer_id (AUDIT-06)'
 );
 
 SELECT * FROM finish();
