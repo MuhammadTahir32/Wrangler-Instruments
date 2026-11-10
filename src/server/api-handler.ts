@@ -84,11 +84,13 @@ export async function handleApiRequest(
         );
       }
 
+      const clientIp = getClientIp(request);
       const result = await placeCodOrderWithTurnstile(
         body.payload,
         body.idempotencyKey,
         body.turnstileToken,
         runtimeEnv,
+        clientIp,
       );
 
       if (!result.success) {
@@ -122,10 +124,12 @@ export async function handleApiRequest(
         );
       }
 
+      const clientIp = getClientIp(request);
       const result = await submitQuoteWithTurnstile(
         body.payload,
         body.turnstileToken,
         runtimeEnv,
+        clientIp,
       );
 
       if (!result.success) {

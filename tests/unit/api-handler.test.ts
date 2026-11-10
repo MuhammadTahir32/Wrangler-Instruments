@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { handleApiRequest } from "@/server/api-handler";
+import * as transactions from "@/server/transactions";
 import worker from "@/worker";
 
 describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
@@ -147,6 +148,36 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       expect(json.turnstileVerified).toBe(true);
       expect(json.data.order_number).toBeDefined();
     });
+
+    it("extracts client IP from cf-connecting-ip and forwards to placeCodOrderWithTurnstile (AUDIT-08)", async () => {
+      const spy = vi.spyOn(transactions, "placeCodOrderWithTurnstile");
+      const request = new Request("https://wranglersurgical.com/api/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-connecting-ip": "203.0.113.195",
+        },
+        body: JSON.stringify({
+          payload: {
+            items: [{ variant_id: "v-1", quantity: 2 }],
+            shipping_address: { city: "Lahore" },
+          },
+          turnstileToken: "mock-turnstile-checkout-token",
+        }),
+      });
+      const runtimeEnv = { CLOUDFLARE_TURNSTILE_SECRET_KEY: "0x4AAAAAAASecretCheckout" };
+      const response = await handleApiRequest(request, runtimeEnv);
+      expect(response).not.toBeNull();
+      expect(response!.status).toBe(200);
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({ items: [{ variant_id: "v-1", quantity: 2 }] }),
+        undefined,
+        "mock-turnstile-checkout-token",
+        runtimeEnv,
+        "203.0.113.195",
+      );
+      spy.mockRestore();
+    });
   });
 
   describe("POST /api/quote Endpoint", () => {
@@ -224,6 +255,35 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       expect(json.success).toBe(true);
       expect(json.turnstileVerified).toBe(true);
       expect(json.data.quote_number).toBeDefined();
+    });
+
+    it("extracts client IP from x-forwarded-for and forwards to submitQuoteWithTurnstile (AUDIT-08)", async () => {
+      const spy = vi.spyOn(transactions, "submitQuoteWithTurnstile");
+      const request = new Request("https://wranglersurgical.com/api/quote", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-forwarded-for": "198.51.100.42, 10.0.0.1",
+        },
+        body: JSON.stringify({
+          payload: {
+            items: [{ sku: "WR-201-160", requested_quantity: 100 }],
+            guest_info: { email: "dr@hospital.uk" },
+          },
+          turnstileToken: "mock-turnstile-quote-token",
+        }),
+      });
+      const runtimeEnv = { CLOUDFLARE_TURNSTILE_SECRET_KEY: "0x4AAAAAAASecretQuote" };
+      const response = await handleApiRequest(request, runtimeEnv);
+      expect(response).not.toBeNull();
+      expect(response!.status).toBe(200);
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({ items: [{ sku: "WR-201-160", requested_quantity: 100 }] }),
+        "mock-turnstile-quote-token",
+        runtimeEnv,
+        "198.51.100.42",
+      );
+      spy.mockRestore();
     });
   });
 

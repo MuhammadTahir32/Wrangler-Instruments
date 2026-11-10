@@ -26,18 +26,9 @@ export async function placeCodOrderWithTurnstile(
   idempotencyKey?: string,
   turnstileToken?: string | null,
   runtimeEnv?: Record<string, unknown>,
+  remoteIp?: string,
 ): Promise<TransactionRpcResult> {
-  // 1. Verify Turnstile token before invoking transactional RPC
-  const turnstileResult = await verifyTurnstileToken(turnstileToken);
-  if (!turnstileResult.success) {
-    return {
-      success: false,
-      error: "Automated submission blocked: Cloudflare Turnstile verification failed.",
-      turnstileVerified: false,
-    };
-  }
-
-  // 2. Resolve server environment safely
+  // 1. Resolve server environment safely first so secrets can be passed to verifier
   let env: ServerEnv | null = null;
   if (typeof window === "undefined") {
     try {
@@ -46,6 +37,24 @@ export async function placeCodOrderWithTurnstile(
     } catch {
       env = null;
     }
+  }
+
+  const turnstileSecret =
+    (typeof runtimeEnv?.CLOUDFLARE_TURNSTILE_SECRET_KEY === "string"
+      ? runtimeEnv.CLOUDFLARE_TURNSTILE_SECRET_KEY
+      : undefined) || env?.CLOUDFLARE_TURNSTILE_SECRET_KEY;
+
+  // 2. Verify Turnstile token with runtime secret key and remote IP before invoking transactional RPC
+  const turnstileResult = await verifyTurnstileToken(turnstileToken, {
+    secretKeyOverride: turnstileSecret,
+    remoteIp,
+  });
+  if (!turnstileResult.success) {
+    return {
+      success: false,
+      error: "Automated submission blocked: Cloudflare Turnstile verification failed.",
+      turnstileVerified: false,
+    };
   }
 
   // 3. Execute elevated service_role RPC if Supabase service credentials are configured
@@ -100,18 +109,9 @@ export async function submitQuoteWithTurnstile(
   payload: Record<string, unknown>,
   turnstileToken?: string | null,
   runtimeEnv?: Record<string, unknown>,
+  remoteIp?: string,
 ): Promise<TransactionRpcResult> {
-  // 1. Verify Turnstile token before invoking transactional RPC
-  const turnstileResult = await verifyTurnstileToken(turnstileToken);
-  if (!turnstileResult.success) {
-    return {
-      success: false,
-      error: "Automated submission blocked: Cloudflare Turnstile verification failed.",
-      turnstileVerified: false,
-    };
-  }
-
-  // 2. Resolve server environment safely
+  // 1. Resolve server environment safely first so secrets can be passed to verifier
   let env: ServerEnv | null = null;
   if (typeof window === "undefined") {
     try {
@@ -120,6 +120,24 @@ export async function submitQuoteWithTurnstile(
     } catch {
       env = null;
     }
+  }
+
+  const turnstileSecret =
+    (typeof runtimeEnv?.CLOUDFLARE_TURNSTILE_SECRET_KEY === "string"
+      ? runtimeEnv.CLOUDFLARE_TURNSTILE_SECRET_KEY
+      : undefined) || env?.CLOUDFLARE_TURNSTILE_SECRET_KEY;
+
+  // 2. Verify Turnstile token with runtime secret key and remote IP before invoking transactional RPC
+  const turnstileResult = await verifyTurnstileToken(turnstileToken, {
+    secretKeyOverride: turnstileSecret,
+    remoteIp,
+  });
+  if (!turnstileResult.success) {
+    return {
+      success: false,
+      error: "Automated submission blocked: Cloudflare Turnstile verification failed.",
+      turnstileVerified: false,
+    };
   }
 
   // 3. Execute elevated service_role RPC if Supabase service credentials are configured

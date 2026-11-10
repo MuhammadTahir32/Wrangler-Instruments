@@ -9,6 +9,7 @@ import {
   placeCodOrderWithTurnstile,
   submitQuoteWithTurnstile,
 } from "@/server/transactions";
+import * as edgeVerifier from "@/server/edge-security/verifier";
 import { placeCodOrder } from "@/features/checkout/checkout-client";
 import { submitQuote } from "@/features/quote/quote-client";
 import type { CodOrderPayload } from "@/features/checkout/types";
@@ -54,6 +55,35 @@ describe("SEC-08: Turnstile-Gated Transaction Gateway", () => {
       expect(result.turnstileVerified).toBe(true);
       expect(result.success).toBe(true);
     });
+
+    it("forwards runtime secret key override and remote IP to verifier (AUDIT-08)", async () => {
+      const spy = vi.spyOn(edgeVerifier, "verifyTurnstileToken");
+      const payload = {
+        items: [{ variant_id: "var-1", quantity: 2 }],
+        shipping_address: { city: "Lahore" },
+      };
+      const runtimeEnv = {
+        CLOUDFLARE_TURNSTILE_SECRET_KEY: "0x4AAAAAAARuntimeSecret123",
+      };
+
+      const result = await placeCodOrderWithTurnstile(
+        payload,
+        "idem-audit08-1",
+        "mock-turnstile-checkout-token",
+        runtimeEnv,
+        "192.0.2.45",
+      );
+
+      expect(spy).toHaveBeenCalledWith(
+        "mock-turnstile-checkout-token",
+        {
+          secretKeyOverride: "0x4AAAAAAARuntimeSecret123",
+          remoteIp: "192.0.2.45",
+        },
+      );
+      expect(result.turnstileVerified).toBe(true);
+      spy.mockRestore();
+    });
   });
 
   describe("submitQuoteWithTurnstile", () => {
@@ -92,6 +122,34 @@ describe("SEC-08: Turnstile-Gated Transaction Gateway", () => {
       );
       expect(result.turnstileVerified).toBe(true);
       expect(result.success).toBe(true);
+    });
+
+    it("forwards runtime secret key override and remote IP to verifier (AUDIT-08)", async () => {
+      const spy = vi.spyOn(edgeVerifier, "verifyTurnstileToken");
+      const payload = {
+        items: [{ product_id: "prod-1", quantity: 50 }],
+        guest_info: { email: "buyer@hospital.de" },
+      };
+      const runtimeEnv = {
+        CLOUDFLARE_TURNSTILE_SECRET_KEY: "0x4AAAAAAARuntimeSecretQuote",
+      };
+
+      const result = await submitQuoteWithTurnstile(
+        payload,
+        "mock-turnstile-quote-token",
+        runtimeEnv,
+        "198.51.100.99",
+      );
+
+      expect(spy).toHaveBeenCalledWith(
+        "mock-turnstile-quote-token",
+        {
+          secretKeyOverride: "0x4AAAAAAARuntimeSecretQuote",
+          remoteIp: "198.51.100.99",
+        },
+      );
+      expect(result.turnstileVerified).toBe(true);
+      spy.mockRestore();
     });
   });
 

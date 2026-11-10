@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-10T18:27:03.129Z",
+  "generatedAt": "2026-11-10T18:40:31.591Z",
   "auditTask": "P11-06",
-  "rehearsalId": "rehearsal-1794335223120-7przi",
+  "rehearsalId": "rehearsal-1794336031588-t7p8j",
   "status": "PASS",
-  "totalDurationMs": 9,
+  "totalDurationMs": 3,
   "goNoGoVerdict": "GO",
   "catalogMetrics": {
     "categoriesVerified": 28,
