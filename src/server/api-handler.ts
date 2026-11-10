@@ -231,6 +231,7 @@ export async function handleApiRequest(
 
     const parsedBody = await parseJsonBody<{
       payload?: Record<string, unknown>;
+      idempotencyKey?: string;
       turnstileToken?: string | null;
     }>(request);
 
@@ -249,6 +250,7 @@ export async function handleApiRequest(
 
     const result = await submitQuoteWithTurnstile(
       body.payload,
+      body.idempotencyKey,
       body.turnstileToken,
       runtimeEnv,
       clientIp,

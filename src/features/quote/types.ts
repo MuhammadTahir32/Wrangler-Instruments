@@ -56,6 +56,7 @@ export interface QuoteStatusHistoryItem {
 export interface QuoteDetailRecord {
   id: string;
   quote_number: string;
+  idempotency_key?: string;
   customer_id?: string;
   status: QuoteStatus;
   target_currency: string;
@@ -104,6 +105,7 @@ export interface QuoteSubmissionResult {
   rawToken: string;
   magicLinkUrl: string;
   submittedAt: string;
+  idempotencyKey?: string;
   data: QuoteFormData;
   items: QuoteItem[];
 }

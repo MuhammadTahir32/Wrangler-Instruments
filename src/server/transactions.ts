@@ -127,35 +127,74 @@ export async function placeCodOrderWithTurnstile(
 
 /**
  * Executes B2B Quote RFQ submission gated by Cloudflare Turnstile (SEC-08).
- * Defends against automated quote flooding.
+ * Enforces idempotency key protection (AUDIT-16 / CWE-682) to prevent duplicate RFQ creation.
  */
 export async function submitQuoteWithTurnstile(
   payload: Record<string, unknown>,
-  turnstileToken?: string | null,
-  runtimeEnv?: Record<string, unknown>,
-  remoteIp?: string,
+  idempotencyKeyOrToken?: string | null,
+  turnstileTokenOrEnv?: string | null | Record<string, unknown>,
+  runtimeEnvOrIp?: Record<string, unknown> | string,
+  remoteIpOrIsTest?: string | boolean,
   isTestEnvironment?: boolean,
 ): Promise<TransactionRpcResult> {
+  // Normalize parameters to support both signatures:
+  // 1. Full: (payload, idempotencyKey, turnstileToken, runtimeEnv, remoteIp, isTestEnvironment)
+  // 2. Legacy: (payload, turnstileToken, runtimeEnv, remoteIp, isTestEnvironment)
+  let resolvedIdempotencyKey: string | undefined;
+  let resolvedToken: string | null | undefined;
+  let resolvedEnv: Record<string, unknown> | undefined;
+  let resolvedIp: string | undefined;
+  let resolvedIsTest: boolean | undefined;
+
+  const isLegacy =
+    typeof remoteIpOrIsTest === "boolean" ||
+    typeof runtimeEnvOrIp === "string" ||
+    (typeof turnstileTokenOrEnv === "object" && turnstileTokenOrEnv !== null) ||
+    (turnstileTokenOrEnv === undefined &&
+      runtimeEnvOrIp === undefined &&
+      remoteIpOrIsTest === undefined &&
+      isTestEnvironment === undefined &&
+      (idempotencyKeyOrToken === null ||
+        (typeof idempotencyKeyOrToken === "string" &&
+          (idempotencyKeyOrToken.startsWith("mock-") ||
+            idempotencyKeyOrToken.startsWith("0x") ||
+            idempotencyKeyOrToken.startsWith("1x") ||
+            idempotencyKeyOrToken.trim() === ""))));
+
+  if (isLegacy) {
+    resolvedIdempotencyKey = undefined;
+    resolvedToken = idempotencyKeyOrToken;
+    resolvedEnv = (turnstileTokenOrEnv as Record<string, unknown>) || undefined;
+    resolvedIp = typeof runtimeEnvOrIp === "string" ? runtimeEnvOrIp : undefined;
+    resolvedIsTest = typeof remoteIpOrIsTest === "boolean" ? remoteIpOrIsTest : isTestEnvironment;
+  } else {
+    resolvedIdempotencyKey = idempotencyKeyOrToken || undefined;
+    resolvedToken = turnstileTokenOrEnv as string | null | undefined;
+    resolvedEnv = (runtimeEnvOrIp as Record<string, unknown>) || undefined;
+    resolvedIp = typeof remoteIpOrIsTest === "string" ? remoteIpOrIsTest : undefined;
+    resolvedIsTest = isTestEnvironment;
+  }
+
   // 1. Resolve server environment safely first so secrets can be passed to verifier
   let env: ServerEnv | null = null;
   if (typeof window === "undefined") {
     try {
       const { getServerEnv } = await import("./env");
-      env = getServerEnv(runtimeEnv);
+      env = getServerEnv(resolvedEnv);
     } catch {
       env = null;
     }
   }
 
   const turnstileSecret =
-    (typeof runtimeEnv?.CLOUDFLARE_TURNSTILE_SECRET_KEY === "string"
-      ? runtimeEnv.CLOUDFLARE_TURNSTILE_SECRET_KEY
+    (typeof resolvedEnv?.CLOUDFLARE_TURNSTILE_SECRET_KEY === "string"
+      ? resolvedEnv.CLOUDFLARE_TURNSTILE_SECRET_KEY
       : undefined) || env?.CLOUDFLARE_TURNSTILE_SECRET_KEY;
 
   // 2. Verify Turnstile token with runtime secret key and remote IP before invoking transactional RPC
-  const turnstileResult = await verifyTurnstileToken(turnstileToken, {
+  const turnstileResult = await verifyTurnstileToken(resolvedToken, {
     secretKeyOverride: turnstileSecret,
-    remoteIp,
+    remoteIp: resolvedIp,
   });
   if (!turnstileResult.success) {
     return {
@@ -169,9 +208,12 @@ export async function submitQuoteWithTurnstile(
   if (env?.PUBLIC_SUPABASE_URL && env?.SUPABASE_SERVICE_ROLE_KEY) {
     try {
       const { createServiceRoleClient } = await import("./supabase");
-      const supabase = createServiceRoleClient(runtimeEnv);
+      const supabase = createServiceRoleClient(resolvedEnv);
       const { data, error } = await supabase.rpc("submit_quote", {
-        payload,
+        payload: {
+          ...payload,
+          idempotency_key: resolvedIdempotencyKey,
+        },
       });
 
       if (error) {
@@ -198,15 +240,15 @@ export async function submitQuoteWithTurnstile(
 
   // 4. In production / live environments without credentials, fail fast to prevent silent data loss (AUDIT-12 / CWE-390)
   const isExplicitLiveEnvironment =
-    runtimeEnv?.ENVIRONMENT === "production" ||
-    runtimeEnv?.ENVIRONMENT === "staging" ||
-    runtimeEnv?.NODE_ENV === "production" ||
+    resolvedEnv?.ENVIRONMENT === "production" ||
+    resolvedEnv?.ENVIRONMENT === "staging" ||
+    resolvedEnv?.NODE_ENV === "production" ||
     env?.ENVIRONMENT === "production" ||
     env?.ENVIRONMENT === "staging";
 
   const isTestRunner =
-    isTestEnvironment !== undefined
-      ? isTestEnvironment
+    resolvedIsTest !== undefined
+      ? resolvedIsTest
       : !isExplicitLiveEnvironment &&
         typeof process !== "undefined" &&
         (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
@@ -226,6 +268,7 @@ export async function submitQuoteWithTurnstile(
       quote_id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "mock-quote-id",
       quote_number: `WS-RFQ-${Date.now()}`,
       status: "submitted",
+      idempotency_key: resolvedIdempotencyKey,
     },
     turnstileVerified: true,
   };

@@ -188,6 +188,22 @@ describe("SEC-08: Turnstile-Gated Transaction Gateway", () => {
       expect(result.success).toBe(false);
       expect(result.error).toMatch(/Database transaction service unavailable/i);
     });
+
+    it("accepts and forwards idempotencyKey in quote data (AUDIT-16)", async () => {
+      const payload = {
+        items: [{ product_id: "prod-1", quantity: 50 }],
+        guest_info: { email: "buyer@hospital.de" },
+      };
+
+      const result = await submitQuoteWithTurnstile(
+        payload,
+        "custom-idem-quote-key-777",
+        "mock-turnstile-quote-token",
+      );
+      expect(result.turnstileVerified).toBe(true);
+      expect(result.success).toBe(true);
+      expect(result.data?.idempotency_key).toBe("custom-idem-quote-key-777");
+    });
   });
 
   describe("BUG-01: Client Checkout & Quote Wiring to Turnstile Server Gateway", () => {
@@ -333,6 +349,22 @@ describe("SEC-08: Turnstile-Gated Transaction Gateway", () => {
       expect(result.referenceId).toBeDefined();
       expect(result.magicLinkUrl).toContain("/quote/status/");
       expect(result.data.email).toBe("jonathan@hospital.org.uk");
+    });
+
+    it("enforces AUDIT-16: submitQuote accepts and forwards idempotencyKey to result", async () => {
+      const result = await submitQuote(
+        sampleQuotePayload,
+        sampleQuoteItems,
+        {
+          forceGateway: true,
+          turnstileToken: "mock-turnstile-quote-token",
+          idempotencyKey: "client-idem-key-999",
+        },
+      );
+
+      expect(result.quoteId).toBeDefined();
+      expect(result.referenceId).toBeDefined();
+      expect(result.idempotencyKey).toBe("client-idem-key-999");
     });
   });
 });

@@ -379,6 +379,50 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       expect(response!.status).toBe(200);
       expect(spy).toHaveBeenCalledWith(
         expect.objectContaining({ items: [{ sku: "WR-201-160", requested_quantity: 100 }] }),
+        undefined,
+        "mock-turnstile-quote-token",
+        runtimeEnv,
+        "198.51.100.42",
+      );
+      spy.mockRestore();
+    });
+
+    it("forwards idempotencyKey to submitQuoteWithTurnstile when provided in quote payload (AUDIT-16)", async () => {
+      const spy = vi
+        .spyOn(transactions, "submitQuoteWithTurnstile")
+        .mockResolvedValueOnce({
+          success: true,
+          turnstileVerified: true,
+          data: {
+            quote_id: "quote-idem-123",
+            quote_number: "WS-RFQ-IDEM",
+            status: "submitted",
+            idempotency_key: "idem-quote-unique-abc",
+          },
+        });
+
+      const request = new Request("https://wranglersurgical.com/api/quote", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-connecting-ip": "198.51.100.42",
+        },
+        body: JSON.stringify({
+          payload: {
+            items: [{ sku: "WR-201-160", requested_quantity: 100 }],
+            guest_info: { email: "dr@hospital.uk" },
+          },
+          idempotencyKey: "idem-quote-unique-abc",
+          turnstileToken: "mock-turnstile-quote-token",
+        }),
+      });
+      const runtimeEnv = { CLOUDFLARE_TURNSTILE_SECRET_KEY: "0x4AAAAAAASecretQuote" };
+      const response = await handleApiRequest(request, runtimeEnv);
+      expect(response).not.toBeNull();
+      expect(response!.status).toBe(200);
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({ items: [{ sku: "WR-201-160", requested_quantity: 100 }] }),
+        "idem-quote-unique-abc",
         "mock-turnstile-quote-token",
         runtimeEnv,
         "198.51.100.42",

@@ -45,12 +45,13 @@ export function generateQuoteReference(): string {
 export interface SubmitQuoteOptions {
   turnstileToken?: string | null;
   forceGateway?: boolean;
+  idempotencyKey?: string | null;
 }
 
 /**
  * Submits an RFQ dossier.
  * In production/staging, enforces Turnstile human verification (BUG-01 / SEC-08 / SEC-AUDIT-01)
- * and dispatches to edge transaction endpoints without bundling server secrets into public assets.
+ * and dispatches to edge transaction endpoints with idempotency protection (AUDIT-16 / CWE-682).
  * Falls back to deterministic persistent local storage in offline/unconfigured environments.
  */
 export async function submitQuote(
@@ -64,6 +65,11 @@ export async function submitQuote(
       : optionsOrToken;
 
   const turnstileToken = options.turnstileToken;
+  const idempotencyKey =
+    options.idempotencyKey ||
+    (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `idem-quote-${Date.now()}-${Math.floor(Math.random() * 100000)}`);
 
   const quoteId =
     typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -105,6 +111,7 @@ export async function submitQuote(
               special_instructions: payload.special_instructions,
               items: payload.items,
             },
+            idempotencyKey,
             turnstileToken,
           }),
         });
@@ -116,6 +123,7 @@ export async function submitQuote(
               quote_id?: string;
               quote_number?: string;
               raw_token?: string;
+              idempotency_key?: string;
             };
             if (rpcResult.quote_id) {
               const finalId = rpcResult.quote_id;
@@ -125,6 +133,7 @@ export async function submitQuote(
               const record: QuoteDetailRecord = {
                 id: finalId,
                 quote_number: finalNumber,
+                idempotency_key: rpcResult.idempotency_key || idempotencyKey,
                 status: "submitted",
                 target_currency: payload.target_currency || "USD",
                 incoterm: (payload.incoterm as IncotermOption) || "FOB (Free on Board - Sialkot / Karachi Airport)",
@@ -157,6 +166,7 @@ export async function submitQuote(
                 rawToken: finalToken,
                 magicLinkUrl: `/quote/status/${finalId}?token=${finalToken}`,
                 submittedAt: record.submitted_at,
+                idempotencyKey: record.idempotency_key,
                 data: {
                   procurementType: payload.guest_info.procurement_type,
                   organizationName: payload.guest_info.company_name,
@@ -198,6 +208,7 @@ export async function submitQuote(
   const fallbackRecord: QuoteDetailRecord = {
     id: quoteId,
     quote_number: quoteNumber,
+    idempotency_key: idempotencyKey,
     status: "submitted",
     target_currency: payload.target_currency || "USD",
     incoterm: (payload.incoterm as IncotermOption) || "FOB (Free on Board - Sialkot / Karachi Airport)",
@@ -230,6 +241,7 @@ export async function submitQuote(
     rawToken,
     magicLinkUrl: `/quote/status/${quoteId}?token=${rawToken}`,
     submittedAt: fallbackRecord.submitted_at,
+    idempotencyKey: fallbackRecord.idempotency_key,
     data: {
       procurementType: payload.guest_info.procurement_type,
       organizationName: payload.guest_info.company_name,
