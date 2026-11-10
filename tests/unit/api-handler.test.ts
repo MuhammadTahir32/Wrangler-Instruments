@@ -260,6 +260,24 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       expect(json.success).toBe(false);
       expect(json.error).toMatch(/Database transaction service unavailable/i);
     });
+
+    it("rejects oversized request body with HTTP 413 Payload Too Large (AUDIT-15)", async () => {
+      const request = new Request("https://wranglersurgical.com/api/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": "2097152", // 2MB
+        },
+        body: JSON.stringify({ payload: { test: "oversized" } }),
+      });
+
+      const response = await handleApiRequest(request);
+      expect(response).not.toBeNull();
+      expect(response!.status).toBe(413);
+      const json = await response!.json();
+      expect(json.success).toBe(false);
+      expect(json.error).toMatch(/Payload Too Large.*1MB/i);
+    });
   });
 
   describe("POST /api/quote Endpoint", () => {
@@ -423,6 +441,24 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       const json = await response!.json();
       expect(json.success).toBe(false);
       expect(json.error).toMatch(/Database transaction service unavailable/i);
+    });
+
+    it("rejects oversized request body with HTTP 413 Payload Too Large (AUDIT-15)", async () => {
+      const request = new Request("https://wranglersurgical.com/api/quote", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": "2097152", // 2MB
+        },
+        body: JSON.stringify({ payload: { test: "oversized" } }),
+      });
+
+      const response = await handleApiRequest(request);
+      expect(response).not.toBeNull();
+      expect(response!.status).toBe(413);
+      const json = await response!.json();
+      expect(json.success).toBe(false);
+      expect(json.error).toMatch(/Payload Too Large.*1MB/i);
     });
   });
 
@@ -590,6 +626,48 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       expect(response!.status).toBe(200);
       // Verify key was written to mockKv
       expect(kvStore.has("rl:contact_inquiry:203.0.113.88")).toBe(true);
+    });
+
+    it("rejects oversized request body with HTTP 413 Payload Too Large (AUDIT-15)", async () => {
+      const request = new Request("https://wranglersurgical.com/api/inquiries", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": "3145728", // 3MB
+        },
+        body: JSON.stringify({ name: "Dr. Spammer" }),
+      });
+
+      const response = await handleApiRequest(request);
+      expect(response).not.toBeNull();
+      expect(response!.status).toBe(413);
+      const json = await response!.json();
+      expect(json.success).toBe(false);
+      expect(json.error).toMatch(/Payload Too Large.*1MB/i);
+    });
+
+    it("rejects oversized stream body when Content-Length header is omitted (AUDIT-15)", async () => {
+      // Create a payload string that exceeds 1MB (1,048,577 chars)
+      const oversizedPayload = JSON.stringify({
+        name: "Dr. Large Payload",
+        email: "large@hospital.de",
+        country_code: "DE",
+        inquiry_type: "general",
+        message: "X".repeat(1024 * 1024 + 10),
+      });
+
+      const request = new Request("https://wranglersurgical.com/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: oversizedPayload,
+      });
+
+      const response = await handleApiRequest(request);
+      expect(response).not.toBeNull();
+      expect(response!.status).toBe(413);
+      const json = await response!.json();
+      expect(json.success).toBe(false);
+      expect(json.error).toMatch(/Payload Too Large.*1MB/i);
     });
   });
 

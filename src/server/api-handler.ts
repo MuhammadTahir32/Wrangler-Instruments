@@ -72,6 +72,50 @@ function getRateLimiter(
   return baseLimiter;
 }
 
+/**
+ * Maximum permitted request body size across edge API endpoints (1 MB).
+ * Protects Cloudflare Worker 128MB isolate heap against Out-Of-Memory (OOM) DoS attacks (AUDIT-15 / CWE-400 / CWE-770).
+ */
+export const MAX_API_PAYLOAD_BYTES = 1024 * 1024; // 1MB
+
+/**
+ * Validates request payload size and safely parses JSON body.
+ * Fails fast with HTTP 413 Payload Too Large if Content-Length or body exceeds 1MB.
+ */
+async function parseJsonBody<T = unknown>(
+  request: Request,
+  maxBytes = MAX_API_PAYLOAD_BYTES,
+): Promise<{ success: true; data: T } | { success: false; status: 400 | 413; error: string }> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength) {
+    const parsedLength = parseInt(contentLength, 10);
+    if (!Number.isNaN(parsedLength) && parsedLength > maxBytes) {
+      return {
+        success: false,
+        status: 413,
+        error: `Payload Too Large: Request body exceeds the maximum permitted limit of ${maxBytes / 1024 / 1024}MB.`,
+      };
+    }
+  }
+
+  try {
+    const text = await request.text();
+    if (text.length > maxBytes) {
+      return {
+        success: false,
+        status: 413,
+        error: `Payload Too Large: Request body exceeds the maximum permitted limit of ${maxBytes / 1024 / 1024}MB.`,
+      };
+    }
+
+    const data = JSON.parse(text) as T;
+    return { success: true, data };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Invalid JSON request body";
+    return { success: false, status: 400, error: message };
+  }
+}
+
 export async function handleApiRequest(
   request: Request,
   runtimeEnv?: Record<string, unknown>,
@@ -123,43 +167,43 @@ export async function handleApiRequest(
       );
     }
 
-    try {
-      const body = (await request.json()) as {
-        payload?: Record<string, unknown>;
-        idempotencyKey?: string;
-        turnstileToken?: string | null;
-      };
+    const parsedBody = await parseJsonBody<{
+      payload?: Record<string, unknown>;
+      idempotencyKey?: string;
+      turnstileToken?: string | null;
+    }>(request);
 
-      if (!body || typeof body !== "object" || !body.payload) {
-        return jsonResponse(
-          { success: false, error: "Missing or invalid checkout payload" },
-          400,
-          rateLimitHeaders,
-        );
-      }
-
-      const result = await placeCodOrderWithTurnstile(
-        body.payload,
-        body.idempotencyKey,
-        body.turnstileToken,
-        runtimeEnv,
-        clientIp,
-      );
-
-      if (!result.success) {
-        const status = result.error?.includes("Turnstile")
-          ? 403
-          : result.error?.includes("unavailable")
-          ? 503
-          : 400;
-        return jsonResponse(result, status, rateLimitHeaders);
-      }
-
-      return jsonResponse(result, 200, rateLimitHeaders);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Invalid request body";
-      return jsonResponse({ success: false, error: message }, 400, rateLimitHeaders);
+    if (!parsedBody.success) {
+      return jsonResponse({ success: false, error: parsedBody.error }, parsedBody.status, rateLimitHeaders);
     }
+
+    const body = parsedBody.data;
+    if (!body || typeof body !== "object" || !body.payload) {
+      return jsonResponse(
+        { success: false, error: "Missing or invalid checkout payload" },
+        400,
+        rateLimitHeaders,
+      );
+    }
+
+    const result = await placeCodOrderWithTurnstile(
+      body.payload,
+      body.idempotencyKey,
+      body.turnstileToken,
+      runtimeEnv,
+      clientIp,
+    );
+
+    if (!result.success) {
+      const status = result.error?.includes("Turnstile")
+        ? 403
+        : result.error?.includes("unavailable")
+        ? 503
+        : 400;
+      return jsonResponse(result, status, rateLimitHeaders);
+    }
+
+    return jsonResponse(result, 200, rateLimitHeaders);
   }
 
   // 3. Quote endpoint: POST /api/quote
@@ -185,41 +229,41 @@ export async function handleApiRequest(
       );
     }
 
-    try {
-      const body = (await request.json()) as {
-        payload?: Record<string, unknown>;
-        turnstileToken?: string | null;
-      };
+    const parsedBody = await parseJsonBody<{
+      payload?: Record<string, unknown>;
+      turnstileToken?: string | null;
+    }>(request);
 
-      if (!body || typeof body !== "object" || !body.payload) {
-        return jsonResponse(
-          { success: false, error: "Missing or invalid quote payload" },
-          400,
-          rateLimitHeaders,
-        );
-      }
-
-      const result = await submitQuoteWithTurnstile(
-        body.payload,
-        body.turnstileToken,
-        runtimeEnv,
-        clientIp,
-      );
-
-      if (!result.success) {
-        const status = result.error?.includes("Turnstile")
-          ? 403
-          : result.error?.includes("unavailable")
-          ? 503
-          : 400;
-        return jsonResponse(result, status, rateLimitHeaders);
-      }
-
-      return jsonResponse(result, 200, rateLimitHeaders);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Invalid request body";
-      return jsonResponse({ success: false, error: message }, 400, rateLimitHeaders);
+    if (!parsedBody.success) {
+      return jsonResponse({ success: false, error: parsedBody.error }, parsedBody.status, rateLimitHeaders);
     }
+
+    const body = parsedBody.data;
+    if (!body || typeof body !== "object" || !body.payload) {
+      return jsonResponse(
+        { success: false, error: "Missing or invalid quote payload" },
+        400,
+        rateLimitHeaders,
+      );
+    }
+
+    const result = await submitQuoteWithTurnstile(
+      body.payload,
+      body.turnstileToken,
+      runtimeEnv,
+      clientIp,
+    );
+
+    if (!result.success) {
+      const status = result.error?.includes("Turnstile")
+        ? 403
+        : result.error?.includes("unavailable")
+        ? 503
+        : 400;
+      return jsonResponse(result, status, rateLimitHeaders);
+    }
+
+    return jsonResponse(result, 200, rateLimitHeaders);
   }
 
   // 4. Inquiries endpoint: POST /api/inquiries
@@ -245,24 +289,24 @@ export async function handleApiRequest(
       );
     }
 
-    try {
-      const body = await request.json();
-      const result = await submitInquiry(body, runtimeEnv, clientIp);
+    const parsedBody = await parseJsonBody(request);
 
-      if (!result.success) {
-        const status = result.error?.includes("Security verification failed")
-          ? 403
-          : result.error?.includes("unavailable")
-          ? 503
-          : 400;
-        return jsonResponse(result, status, rateLimitHeaders);
-      }
-
-      return jsonResponse(result, 200, rateLimitHeaders);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Invalid request body";
-      return jsonResponse({ success: false, error: message }, 400, rateLimitHeaders);
+    if (!parsedBody.success) {
+      return jsonResponse({ success: false, error: parsedBody.error }, parsedBody.status, rateLimitHeaders);
     }
+
+    const result = await submitInquiry(parsedBody.data, runtimeEnv, clientIp);
+
+    if (!result.success) {
+      const status = result.error?.includes("Security verification failed")
+        ? 403
+        : result.error?.includes("unavailable")
+        ? 503
+        : 400;
+      return jsonResponse(result, status, rateLimitHeaders);
+    }
+
+    return jsonResponse(result, 200, rateLimitHeaders);
   }
 
   // Unknown /api route
