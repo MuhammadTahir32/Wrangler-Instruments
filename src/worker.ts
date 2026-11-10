@@ -12,6 +12,7 @@
 
 import { handleApiRequest } from "./server/api-handler";
 import { synthesizeEdgeSecurityHeaders } from "./server/edge-security/verifier";
+import { getRouteCacheHeaders } from "./server/caching";
 import { processEmailOutboxBatch } from "./server/email/outbox-processor";
 import { createEmailSender } from "./server/email/sender";
 import { createServiceRoleClient } from "./server/supabase";
@@ -54,6 +55,19 @@ export default {
       edgeHeaders.forEach((value, key) => {
         response.headers.set(key, value);
       });
+
+      // AUDIT-17: Attach calibrated edge Cache-Control, CDN-Cache-Control, and Cache-Tag headers
+      let pathname = "/";
+      try {
+        pathname = new URL(request.url, "https://wranglersurgical.com").pathname;
+      } catch {
+        pathname = request.url.startsWith("/") ? request.url : `/${request.url}`;
+      }
+
+      const cacheHeaders = getRouteCacheHeaders(pathname);
+      for (const [key, value] of Object.entries(cacheHeaders)) {
+        response.headers.set(key, value);
+      }
 
       return response;
     }

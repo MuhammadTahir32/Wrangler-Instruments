@@ -14,6 +14,7 @@ import { placeCodOrderWithTurnstile, submitQuoteWithTurnstile } from "./transact
 import { submitInquiry } from "./inquiries";
 import { handleHealthCheckRequest } from "./observability/health";
 import { CANONICAL_SECURITY_HEADERS } from "./edge-security/config";
+import { getRouteCacheHeaders } from "./caching";
 import {
   COD_CHECKOUT_RATE_LIMITER,
   RFQ_RATE_LIMITER,
@@ -30,6 +31,7 @@ function jsonResponse(
 ): Response {
   const headers = new Headers({
     "Content-Type": "application/json",
+    ...getRouteCacheHeaders("/api"),
     ...CANONICAL_SECURITY_HEADERS,
     ...extraHeaders,
   });

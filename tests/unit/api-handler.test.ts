@@ -785,6 +785,82 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       expect(response.status).toBe(404);
     });
 
+    it("attaches private no-cache headers to /admin and /account SPA routes (AUDIT-17)", async () => {
+      const mockAssetFetch = vi.fn().mockImplementation((req: Request) =>
+        Promise.resolve(
+          new Response("<html><body>Private Area</body></html>", {
+            status: 200,
+            headers: { "Content-Type": "text/html" },
+          }),
+        ),
+      );
+      const env = { ASSETS: { fetch: mockAssetFetch } };
+
+      // Test /admin
+      const adminReq = new Request("https://wranglersurgical.com/admin/orders");
+      const adminRes = await worker.fetch(adminReq, env);
+      expect(adminRes.headers.get("Cache-Control")).toBe("private, no-cache, no-store, must-revalidate");
+      expect(adminRes.headers.get("CDN-Cache-Control")).toBe("no-store");
+      expect(adminRes.headers.get("Pragma")).toBe("no-cache");
+      expect(adminRes.headers.get("Expires")).toBe("0");
+
+      // Test /account
+      const accountReq = new Request("https://wranglersurgical.com/account/settings");
+      const accountRes = await worker.fetch(accountReq, env);
+      expect(accountRes.headers.get("Cache-Control")).toBe("private, no-cache, no-store, must-revalidate");
+      expect(accountRes.headers.get("CDN-Cache-Control")).toBe("no-store");
+
+      // Test /checkout and /quote
+      const checkoutReq = new Request("https://wranglersurgical.com/checkout");
+      const checkoutRes = await worker.fetch(checkoutReq, env);
+      expect(checkoutRes.headers.get("Cache-Control")).toBe("private, no-cache, no-store, must-revalidate");
+      expect(checkoutRes.headers.get("CDN-Cache-Control")).toBe("no-store");
+    });
+
+    it("attaches 1-year immutable cache headers to /assets/* hashed resources (AUDIT-17)", async () => {
+      const mockAssetFetch = vi.fn().mockResolvedValue(
+        new Response("console.log('bundle');", {
+          status: 200,
+          headers: { "Content-Type": "application/javascript" },
+        }),
+      );
+      const env = { ASSETS: { fetch: mockAssetFetch } };
+
+      const request = new Request("https://wranglersurgical.com/assets/index.4f1b2c3d.js");
+      const response = await worker.fetch(request, env);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("Cache-Control")).toBe("public, max-age=31536000, immutable");
+      expect(response.headers.get("CDN-Cache-Control")).toBe("public, max-age=31536000");
+    });
+
+    it("attaches public stale-while-revalidate and Cache-Tag headers to catalog routes (AUDIT-17)", async () => {
+      const mockAssetFetch = vi.fn().mockResolvedValue(
+        new Response("<html><body>Products</body></html>", {
+          status: 200,
+          headers: { "Content-Type": "text/html" },
+        }),
+      );
+      const env = { ASSETS: { fetch: mockAssetFetch } };
+
+      const request = new Request("https://wranglersurgical.com/products");
+      const response = await worker.fetch(request, env);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("Cache-Control")).toContain("public");
+      expect(response.headers.get("Cache-Control")).toContain("s-maxage=3600");
+      expect(response.headers.get("Cache-Control")).toContain("stale-while-revalidate=86400");
+      expect(response.headers.get("Cache-Tag")).toContain("catalog");
+    });
+
+    it("ensures API endpoints carry private no-cache headers (AUDIT-17)", async () => {
+      const request = new Request("https://wranglersurgical.com/api/inquiries", { method: "GET" });
+      const response = await handleApiRequest(request);
+      expect(response).not.toBeNull();
+      expect(response!.headers.get("Cache-Control")).toBe("private, no-cache, no-store, must-revalidate");
+      expect(response!.headers.get("CDN-Cache-Control")).toBe("no-store");
+      expect(response!.headers.get("Pragma")).toBe("no-cache");
+      expect(response!.headers.get("Expires")).toBe("0");
+    });
+
     it("gracefully skips scheduled outbox execution when Supabase credentials are not configured (AUDIT-14)", async () => {
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
       const controller = { scheduledTime: Date.now(), cron: "* * * * *" };
