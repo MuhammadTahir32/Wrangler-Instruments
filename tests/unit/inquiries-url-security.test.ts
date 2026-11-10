@@ -455,5 +455,20 @@ describe("SEC-10: Inquiry Attachment URL Scheme & SSRF / Phishing Defense (CWE-9
       expect(result.success).toBe(true);
       expect(result.inquiryId).toBeDefined();
     });
+
+    it("fails fast when database credentials are not configured in non-test runtime (AUDIT-12)", async () => {
+      const result = await submitInquiry(
+        {
+          ...baseValidInquiry,
+          turnstile_token: "mock-turnstile-test",
+        },
+        undefined, // no credentials
+        "192.0.2.1",
+        false, // isTestEnvironment = false (simulates production runtime)
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/Database service unavailable/i);
+    });
   });
 });

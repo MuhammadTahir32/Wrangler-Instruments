@@ -27,6 +27,7 @@ export async function placeCodOrderWithTurnstile(
   turnstileToken?: string | null,
   runtimeEnv?: Record<string, unknown>,
   remoteIp?: string,
+  isTestEnvironment?: boolean,
 ): Promise<TransactionRpcResult> {
   // 1. Resolve server environment safely first so secrets can be passed to verifier
   let env: ServerEnv | null = null;
@@ -89,7 +90,30 @@ export async function placeCodOrderWithTurnstile(
     }
   }
 
-  // 4. In offline / test mode without service role credentials, return verified simulated success
+  // 4. In production / live environments without credentials, fail fast to prevent silent data loss (AUDIT-12 / CWE-390)
+  const isExplicitLiveEnvironment =
+    runtimeEnv?.ENVIRONMENT === "production" ||
+    runtimeEnv?.ENVIRONMENT === "staging" ||
+    runtimeEnv?.NODE_ENV === "production" ||
+    env?.ENVIRONMENT === "production" ||
+    env?.ENVIRONMENT === "staging";
+
+  const isTestRunner =
+    isTestEnvironment !== undefined
+      ? isTestEnvironment
+      : !isExplicitLiveEnvironment &&
+        typeof process !== "undefined" &&
+        (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
+
+  if (!isTestRunner) {
+    return {
+      success: false,
+      error: "Database transaction service unavailable: Server database credentials are not configured.",
+      turnstileVerified: true,
+    };
+  }
+
+  // 5. In offline / test runner mode, return simulated test record
   return {
     success: true,
     data: {
@@ -110,6 +134,7 @@ export async function submitQuoteWithTurnstile(
   turnstileToken?: string | null,
   runtimeEnv?: Record<string, unknown>,
   remoteIp?: string,
+  isTestEnvironment?: boolean,
 ): Promise<TransactionRpcResult> {
   // 1. Resolve server environment safely first so secrets can be passed to verifier
   let env: ServerEnv | null = null;
@@ -171,7 +196,30 @@ export async function submitQuoteWithTurnstile(
     }
   }
 
-  // 4. In offline / test mode without service role credentials, return verified simulated success
+  // 4. In production / live environments without credentials, fail fast to prevent silent data loss (AUDIT-12 / CWE-390)
+  const isExplicitLiveEnvironment =
+    runtimeEnv?.ENVIRONMENT === "production" ||
+    runtimeEnv?.ENVIRONMENT === "staging" ||
+    runtimeEnv?.NODE_ENV === "production" ||
+    env?.ENVIRONMENT === "production" ||
+    env?.ENVIRONMENT === "staging";
+
+  const isTestRunner =
+    isTestEnvironment !== undefined
+      ? isTestEnvironment
+      : !isExplicitLiveEnvironment &&
+        typeof process !== "undefined" &&
+        (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
+
+  if (!isTestRunner) {
+    return {
+      success: false,
+      error: "Database transaction service unavailable: Server database credentials are not configured.",
+      turnstileVerified: true,
+    };
+  }
+
+  // 5. In offline / test runner mode, return simulated test record
   return {
     success: true,
     data: {

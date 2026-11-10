@@ -84,6 +84,25 @@ describe("SEC-08: Turnstile-Gated Transaction Gateway", () => {
       expect(result.turnstileVerified).toBe(true);
       spy.mockRestore();
     });
+
+    it("fails fast when database credentials are not configured in non-test runtime (AUDIT-12)", async () => {
+      const payload = {
+        items: [{ variant_id: "var-1", quantity: 2 }],
+        shipping_address: { city: "Lahore" },
+      };
+
+      const result = await placeCodOrderWithTurnstile(
+        payload,
+        "idem-prod-fail",
+        "mock-turnstile-checkout-token",
+        undefined, // no credentials
+        "192.0.2.55",
+        false, // isTestEnvironment = false (simulates production runtime)
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/Database transaction service unavailable/i);
+    });
   });
 
   describe("submitQuoteWithTurnstile", () => {
@@ -150,6 +169,24 @@ describe("SEC-08: Turnstile-Gated Transaction Gateway", () => {
       );
       expect(result.turnstileVerified).toBe(true);
       spy.mockRestore();
+    });
+
+    it("fails fast when database credentials are not configured in non-test runtime (AUDIT-12)", async () => {
+      const payload = {
+        items: [{ product_id: "prod-1", quantity: 50 }],
+        guest_info: { email: "buyer@hospital.de" },
+      };
+
+      const result = await submitQuoteWithTurnstile(
+        payload,
+        "mock-turnstile-quote-token",
+        undefined, // no credentials
+        "198.51.100.99",
+        false, // isTestEnvironment = false (simulates production runtime)
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/Database transaction service unavailable/i);
     });
   });
 

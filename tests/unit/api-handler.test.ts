@@ -238,6 +238,27 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       expect(json.success).toBe(false);
       expect(json.error).toMatch(/Too many checkout requests/i);
     });
+
+    it("returns HTTP 503 when database transaction service is unavailable in live runtime (AUDIT-12)", async () => {
+      const request = new Request("https://wranglersurgical.com/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          payload: {
+            items: [{ variant_id: "var-1", quantity: 1 }],
+            shipping_address: { city: "Lahore" },
+          },
+          turnstileToken: "mock-turnstile-checkout-token",
+        }),
+      });
+
+      const response = await handleApiRequest(request, { ENVIRONMENT: "production" });
+      expect(response).not.toBeNull();
+      expect(response!.status).toBe(503);
+      const json = await response!.json();
+      expect(json.success).toBe(false);
+      expect(json.error).toMatch(/Database transaction service unavailable/i);
+    });
   });
 
   describe("POST /api/quote Endpoint", () => {
@@ -381,6 +402,27 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       expect(json.success).toBe(false);
       expect(json.error).toMatch(/Too many quote requests/i);
     });
+
+    it("returns HTTP 503 when database transaction service is unavailable in live runtime (AUDIT-12)", async () => {
+      const request = new Request("https://wranglersurgical.com/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          payload: {
+            items: [{ product_id: "prod-1", quantity: 10 }],
+            guest_info: { email: "buyer@clinic.de" },
+          },
+          turnstileToken: "mock-turnstile-quote-token",
+        }),
+      });
+
+      const response = await handleApiRequest(request, { ENVIRONMENT: "production" });
+      expect(response).not.toBeNull();
+      expect(response!.status).toBe(503);
+      const json = await response!.json();
+      expect(json.success).toBe(false);
+      expect(json.error).toMatch(/Database transaction service unavailable/i);
+    });
   });
 
   describe("POST /api/inquiries Endpoint", () => {
@@ -485,6 +527,28 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       const json = await blockedRes!.json();
       expect(json.success).toBe(false);
       expect(json.error).toMatch(/Too many inquiries/i);
+    });
+
+    it("returns HTTP 503 when database service is unavailable in live runtime (AUDIT-12)", async () => {
+      const request = new Request("https://wranglersurgical.com/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Dr. Production User",
+          email: "user@hospital.de",
+          country_code: "DE",
+          inquiry_type: "general",
+          message: "Testing 503 database service failure",
+          turnstile_token: "mock-turnstile-token",
+        }),
+      });
+
+      const response = await handleApiRequest(request, { ENVIRONMENT: "production" });
+      expect(response).not.toBeNull();
+      expect(response!.status).toBe(503);
+      const json = await response!.json();
+      expect(json.success).toBe(false);
+      expect(json.error).toMatch(/Database service unavailable/i);
     });
 
     it("supports distributed Cloudflare KV storage adapter for rate limiting (AUDIT-09)", async () => {

@@ -147,7 +147,11 @@ export async function handleApiRequest(
       );
 
       if (!result.success) {
-        const status = result.error?.includes("Turnstile") ? 403 : 400;
+        const status = result.error?.includes("Turnstile")
+          ? 403
+          : result.error?.includes("unavailable")
+          ? 503
+          : 400;
         return jsonResponse(result, status, rateLimitHeaders);
       }
 
@@ -203,7 +207,11 @@ export async function handleApiRequest(
       );
 
       if (!result.success) {
-        const status = result.error?.includes("Turnstile") ? 403 : 400;
+        const status = result.error?.includes("Turnstile")
+          ? 403
+          : result.error?.includes("unavailable")
+          ? 503
+          : 400;
         return jsonResponse(result, status, rateLimitHeaders);
       }
 
@@ -242,7 +250,11 @@ export async function handleApiRequest(
       const result = await submitInquiry(body, runtimeEnv, clientIp);
 
       if (!result.success) {
-        const status = result.error?.includes("Security verification failed") ? 403 : 400;
+        const status = result.error?.includes("Security verification failed")
+          ? 403
+          : result.error?.includes("unavailable")
+          ? 503
+          : 400;
         return jsonResponse(result, status, rateLimitHeaders);
       }
 
