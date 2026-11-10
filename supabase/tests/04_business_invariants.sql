@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 
-SELECT plan(12);
+SELECT plan(13);
 
 -- --------------------------------------------------------------------
 -- Test Fixtures Setup
@@ -252,6 +252,36 @@ SELECT throws_ok(
   $$,
   '23505',
   'Duplicate quote magic_token_hash violates unique constraint'
+);
+
+-- Test 13: Multi-warehouse isolated inventory allocation (AUDIT-07)
+-- Insert a secondary warehouse location with low on-hand stock (5 units, 0 allocated)
+INSERT INTO public.inventory_levels (
+  variant_id, location_code, on_hand_quantity, allocated_quantity
+) VALUES (
+  'va000000-0000-0000-0000-000000000001', 'LAHORE_DISPATCH', 5, 0
+) ON CONFLICT (variant_id, location_code) DO NOTHING;
+
+-- Place COD order for 10 units (SIALKOT_CENTRAL has 100 on hand, 20 allocated -> 80 available)
+-- Previously, updating by variant_id would attempt to allocate 10 units at LAHORE_DISPATCH,
+-- throwing check constraint chk_allocated_within_on_hand (5 < 10) and crashing checkout.
+SELECT lives_ok(
+  $$
+    SELECT public.place_cod_order(
+      jsonb_build_object(
+        'customer_id', '77777777-7777-7777-7777-777777777777',
+        'delivery_zone_code', 'INV_ZONE',
+        'items', jsonb_build_array(
+          jsonb_build_object(
+            'variant_id', 'va000000-0000-0000-0000-000000000001',
+            'quantity', 10
+          )
+        )
+      ),
+      'idem-multi-wh-test-01'
+    )
+  $$,
+  'Multi-warehouse isolated inventory allocation succeeds without cross-location constraint violation (AUDIT-07)'
 );
 
 SELECT * FROM finish();

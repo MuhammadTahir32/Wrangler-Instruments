@@ -461,27 +461,39 @@ BEGIN
       (v_variant.base_price_pkr * v_req_qty)
     );
 
-    -- Reserve allocated inventory
-    UPDATE public.inventory_levels
-    SET allocated_quantity = allocated_quantity + v_req_qty
-    WHERE variant_id = v_variant_id AND location_code = 'SIALKOT_CENTRAL';
+    -- Lock warehouse inventory level row for allocation (AUDIT-07)
+    SELECT * INTO v_inv
+    FROM public.inventory_levels
+    WHERE variant_id = v_variant_id
+    ORDER BY (on_hand_quantity - allocated_quantity) DESC
+    LIMIT 1
+    FOR UPDATE;
 
-    -- Record immutable reservation movement
-    INSERT INTO public.inventory_movements (
-      variant_id,
-      location_code,
-      delta,
-      reason,
-      reference_id,
-      notes
-    ) VALUES (
-      v_variant_id,
-      'SIALKOT_CENTRAL',
-      0,
-      'order_reservation',
-      v_order_number,
-      'Reserved ' || v_req_qty || ' units for order ' || v_order_number
-    );
+    IF v_inv IS NOT NULL THEN
+      -- Reserve allocated inventory strictly on the locked warehouse record (AUDIT-07)
+      UPDATE public.inventory_levels
+      SET allocated_quantity = allocated_quantity + v_req_qty
+      WHERE id = v_inv.id;
+
+      -- Record immutable reservation movement for the exact warehouse location (AUDIT-07)
+      INSERT INTO public.inventory_movements (
+        variant_id,
+        location_code,
+        delta,
+        reason,
+        reference_id,
+        actor_id,
+        notes
+      ) VALUES (
+        v_variant_id,
+        v_inv.location_code,
+        0,
+        'order_reservation',
+        v_order_number,
+        v_profile_id,
+        'Reserved ' || v_req_qty || ' units at ' || v_inv.location_code || ' for order ' || v_order_number
+      );
+    END IF;
   END LOOP;
 
   -- 8. Record Order Initial Status History
@@ -817,6 +829,7 @@ DECLARE
   v_is_legal BOOLEAN := false;
   v_effective_actor_id UUID;
   v_role TEXT;
+  v_loc TEXT;
 BEGIN
   -- 0. Authorization & BOLA Safeguard (SEC-02 / CWE-639)
   v_role := COALESCE(
@@ -878,12 +891,23 @@ BEGIN
 
   -- 3. Stock Adjustments Based on Transition
   IF p_to_status = 'cancelled' THEN
-    -- Release reservations: reduce allocated_quantity back to available
+    -- Release reservations: reduce allocated_quantity back to available on the specific warehouse (AUDIT-07)
     FOR v_item IN SELECT * FROM public.order_items WHERE order_id = p_order_id
     LOOP
+      -- Resolve specific warehouse location where this order was reserved (AUDIT-07)
+      SELECT location_code INTO v_loc
+      FROM public.inventory_movements
+      WHERE reference_id = v_order.order_number
+        AND variant_id = v_item.variant_id
+        AND reason = 'order_reservation'
+      ORDER BY created_at DESC
+      LIMIT 1;
+
+      v_loc := COALESCE(v_loc, 'SIALKOT_CENTRAL');
+
       UPDATE public.inventory_levels
       SET allocated_quantity = GREATEST(allocated_quantity - v_item.quantity, 0)
-      WHERE variant_id = v_item.variant_id;
+      WHERE variant_id = v_item.variant_id AND location_code = v_loc;
 
       INSERT INTO public.inventory_movements (
         variant_id,
@@ -895,23 +919,34 @@ BEGIN
         notes
       ) VALUES (
         v_item.variant_id,
-        'SIALKOT_CENTRAL',
+        v_loc,
         0,
         'reservation_cancellation',
         v_order.order_number,
         v_effective_actor_id,
-        'Released ' || v_item.quantity || ' reserved units due to order cancellation'
+        'Released ' || v_item.quantity || ' reserved units at ' || v_loc || ' due to order cancellation'
       );
     END LOOP;
 
   ELSIF p_to_status = 'dispatched' THEN
-    -- Physically deduct on_hand and allocated quantities upon courier handover
+    -- Physically deduct on_hand and allocated quantities upon courier handover on the specific warehouse (AUDIT-07)
     FOR v_item IN SELECT * FROM public.order_items WHERE order_id = p_order_id
     LOOP
+      -- Resolve specific warehouse location where this order was reserved (AUDIT-07)
+      SELECT location_code INTO v_loc
+      FROM public.inventory_movements
+      WHERE reference_id = v_order.order_number
+        AND variant_id = v_item.variant_id
+        AND reason = 'order_reservation'
+      ORDER BY created_at DESC
+      LIMIT 1;
+
+      v_loc := COALESCE(v_loc, 'SIALKOT_CENTRAL');
+
       UPDATE public.inventory_levels
       SET on_hand_quantity = GREATEST(on_hand_quantity - v_item.quantity, 0),
           allocated_quantity = GREATEST(allocated_quantity - v_item.quantity, 0)
-      WHERE variant_id = v_item.variant_id;
+      WHERE variant_id = v_item.variant_id AND location_code = v_loc;
 
       INSERT INTO public.inventory_movements (
         variant_id,
@@ -923,12 +958,12 @@ BEGIN
         notes
       ) VALUES (
         v_item.variant_id,
-        'SIALKOT_CENTRAL',
+        v_loc,
         -v_item.quantity,
         'dispatch',
         v_order.order_number,
         v_effective_actor_id,
-        'Deducted ' || v_item.quantity || ' units for courier dispatch'
+        'Deducted ' || v_item.quantity || ' units at ' || v_loc || ' for courier dispatch'
       );
     END LOOP;
   END IF;

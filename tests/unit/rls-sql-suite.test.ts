@@ -189,6 +189,10 @@ describe("Database RLS & pgTAP Test Suites (P3-09 Release Gate)", () => {
       expect(content).toContain("Duplicate quote magic_token_hash");
       expect(content).toContain("'23505'"); // unique_violation
     });
+
+    it("verifies multi-warehouse isolated inventory allocation (AUDIT-07)", () => {
+      expect(content).toContain("Multi-warehouse isolated inventory allocation succeeds without cross-location constraint violation (AUDIT-07)");
+    });
   });
 
   describe("SEC-06: v_quote_magic_status Security Invoker & Token Protection", () => {

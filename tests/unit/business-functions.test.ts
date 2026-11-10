@@ -101,6 +101,8 @@ describe("SQL Business Functions & Stored Procedures (P3-10)", () => {
       expect(sql).toContain("WHERE idempotency_key = idem_key");
       expect(sql).toContain("FOR UPDATE");
       expect(sql).toContain("allocated_quantity + v_req_qty");
+      expect(sql).toContain("WHERE id = v_inv.id;");
+      expect(sql).toContain("v_inv.location_code");
       expect(sql).toContain("order_reservation");
       expect(sql).toContain("order_confirmed");
     });
@@ -227,6 +229,7 @@ describe("SQL Business Functions & Stored Procedures (P3-10)", () => {
       expect(sql).toContain("reservation_cancellation");
       expect(sql).toContain("'dispatch'");
       expect(sql).toContain("Illegal order state transition");
+      expect(sql).toContain("WHERE variant_id = v_item.variant_id AND location_code = v_loc;");
     });
 
     it("enforces legal quote workflow transitions", () => {
