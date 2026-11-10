@@ -539,5 +539,57 @@ describe("Observability, Health Probes & Telemetry Suite (P11-04)", () => {
 
       expect(isAuthorizedForDeepTelemetry({ headers: req.headers, secretKey: secret }, false)).toBe(true);
     });
+
+    it("strictly rejects unverified Service Token in production mode when server credentials are not configured (AUD-001)", () => {
+      const req = new Request("https://wranglersurgical.com/api/health", {
+        headers: {
+          "cf-access-client-id": "12345678901234567890",
+          "cf-access-client-secret": "abcdefghijklmnopqrstuvwxyz12345678901234",
+        },
+      });
+
+      // In production mode (overrideIsTest = false) without configured server secrets
+      expect(isAuthorizedForDeepTelemetry(req, false)).toBe(false);
+    });
+
+    it("strictly rejects invalid Service Token credentials in production mode (AUD-001)", () => {
+      const req = new Request("https://wranglersurgical.com/api/health", {
+        headers: {
+          "cf-access-client-id": "real-service-client-id-001",
+          "cf-access-client-secret": "wrong-client-secret-at-least-32-chars-long",
+        },
+      });
+
+      expect(
+        isAuthorizedForDeepTelemetry(
+          {
+            headers: req.headers,
+            cfAccessClientId: "real-service-client-id-001",
+            cfAccessClientSecret: "actual-valid-client-secret-at-least-32-chars-long",
+          },
+          false,
+        ),
+      ).toBe(false);
+    });
+
+    it("authorizes valid matching Service Token credentials in production mode (AUD-001)", () => {
+      const req = new Request("https://wranglersurgical.com/api/health", {
+        headers: {
+          "cf-access-client-id": "real-service-client-id-001",
+          "cf-access-client-secret": "actual-valid-client-secret-at-least-32-chars-long",
+        },
+      });
+
+      expect(
+        isAuthorizedForDeepTelemetry(
+          {
+            headers: req.headers,
+            cfAccessClientId: "real-service-client-id-001",
+            cfAccessClientSecret: "actual-valid-client-secret-at-least-32-chars-long",
+          },
+          false,
+        ),
+      ).toBe(true);
+    });
   });
 });

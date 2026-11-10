@@ -1,13 +1,13 @@
 {
-  "timestamp": "2026-11-10T20:51:12.691Z",
+  "timestamp": "2026-11-10T21:55:29.266Z",
   "status": "PASS",
   "violations": [],
   "warnings": [],
   "bundleMetrics": {
     "entryChunk": {
-      "file": "index-Hdev62yW.js",
-      "rawKb": 567.11,
-      "gzipKb": 126.16
+      "file": "index-DLY3kCN8.js",
+      "rawKb": 570.23,
+      "gzipKb": 126.83
     },
     "cssChunk": {
       "file": "index-3zXivTSL.css",
@@ -58,8 +58,8 @@
       "viewport": "390x844 @3x",
       "network": "4G LTE (12 Mbps, 80ms RTT)",
       "metrics": {
-        "fcpMs": 162,
-        "lcpMs": 406,
+        "fcpMs": 163,
+        "lcpMs": 407,
         "cls": 0,
         "tbtMs": 12
       },
@@ -84,8 +84,8 @@
       "viewport": "360x640 @2x",
       "network": "Mid-Tier Mobile / 3G+ (1.6 Mbps, 150ms RTT)",
       "metrics": {
-        "fcpMs": 541,
-        "lcpMs": 1084,
+        "fcpMs": 542,
+        "lcpMs": 1087,
         "cls": 0,
         "tbtMs": 73
       },

@@ -112,6 +112,53 @@ describe("Edge Security, WAF & Zero Trust Access Suite (P11-03)", () => {
       expect(result.roles).toContain("service_runner");
     });
 
+    it("validates Service Token when matching expected credentials are provided (AUD-001)", () => {
+      const headers = {
+        "CF-Access-Client-Id": "ci-runner-client-id-001",
+        "CF-Access-Client-Secret": "super-secret-service-token-secret-at-least-32-chars",
+      };
+
+      const result = validateCloudflareAccessHeaders(headers, {
+        expectedClientId: "ci-runner-client-id-001",
+        expectedClientSecret: "super-secret-service-token-secret-at-least-32-chars",
+      });
+
+      expect(result.isValid).toBe(true);
+      expect(result.identityEmail).toContain("ci-runne");
+      expect(result.roles).toContain("service_runner");
+    });
+
+    it("rejects Service Token when credentials do not match expected credentials (AUD-001)", () => {
+      const headers = {
+        "CF-Access-Client-Id": "ci-runner-client-id-001",
+        "CF-Access-Client-Secret": "wrong-secret-client-token-secret-at-least-32-chars",
+      };
+
+      const result = validateCloudflareAccessHeaders(headers, {
+        expectedClientId: "ci-runner-client-id-001",
+        expectedClientSecret: "super-secret-service-token-secret-at-least-32-chars",
+      });
+
+      expect(result.isValid).toBe(false);
+      expect(result.error).toContain("Invalid Cloudflare Access Service Token credentials");
+    });
+
+    it("strictly rejects Service Token in production runtime when credentials are not configured on server (AUD-001)", () => {
+      const headers = {
+        "CF-Access-Client-Id": "12345678901234567890",
+        "CF-Access-Client-Secret": "abcdefghijklmnopqrstuvwxyz12345678901234",
+      };
+
+      // In production mode with unconfigured server secrets (isTestEnvironment: false)
+      const result = validateCloudflareAccessHeaders(headers, {
+        isDevelopment: false,
+        isTestEnvironment: false,
+      });
+
+      expect(result.isValid).toBe(false);
+      expect(result.error).toContain("not configured on this server");
+    });
+
     it("rejects missing headers in production mode", () => {
       const result = validateCloudflareAccessHeaders({}, { isDevelopment: false });
       expect(result.isValid).toBe(false);

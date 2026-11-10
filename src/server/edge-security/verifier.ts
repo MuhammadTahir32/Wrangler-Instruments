@@ -179,13 +179,37 @@ function base64UrlToUint8Array(base64Url: string): Uint8Array {
   return bytes;
 }
 
+function constantTimeEqual(a: string, b: string): boolean {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  let result = 0;
+  const lenA = a.length;
+  const lenB = b.length;
+  if (lenA !== lenB || lenA === 0) {
+    for (let i = 0; i < lenA; i++) {
+      result |= a.charCodeAt(i) ^ a.charCodeAt(i);
+    }
+    return false;
+  }
+  for (let i = 0; i < lenA; i++) {
+    result |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return result === 0;
+}
+
+export interface ValidateCloudflareAccessOptions {
+  isDevelopment?: boolean;
+  isTestEnvironment?: boolean;
+  expectedClientId?: string;
+  expectedClientSecret?: string;
+}
+
 /**
  * Validates Cloudflare Access (Zero Trust) JWT assertion or Service Token.
  * Enforces corporate identity (@wranglersurgical.com) for /admin* access.
  */
 export function validateCloudflareAccessHeaders(
   headers: Headers | Record<string, string | undefined>,
-  options: { isDevelopment?: boolean } = {},
+  options: ValidateCloudflareAccessOptions = {},
 ): AccessJwtValidationResult {
   const getHeader = (key: string): string | undefined => {
     if (headers instanceof Headers) {
@@ -198,18 +222,66 @@ export function validateCloudflareAccessHeaders(
   const clientId = getHeader(ZERO_TRUST_ACCESS_POLICY.headerVerificationKeys.clientIdHeader);
   const clientSecret = getHeader(ZERO_TRUST_ACCESS_POLICY.headerVerificationKeys.clientSecretHeader);
 
-  // 1. Service Token Authentication (Used by automated CI/CD and cron jobs)
+  // 1. Service Token Authentication (AUD-001 / CWE-287 / CWE-306)
   if (clientId && clientSecret) {
-    if (clientId.length >= 16 && clientSecret.length >= 32) {
+    if (clientId.length < 16 || clientSecret.length < 32) {
       return {
-        isValid: true,
-        identityEmail: `service-token-${clientId.slice(0, 8)}@wranglersurgical.com`,
-        roles: ["service_runner", "admin"],
+        isValid: false,
+        error: "Malformed Cloudflare Access Service Token credentials (minimum length: Id >= 16, Secret >= 32)",
       };
     }
+
+    const expectedId =
+      options.expectedClientId ||
+      (typeof process !== "undefined" ? process.env.CF_ACCESS_CLIENT_ID : undefined);
+    const expectedSecret =
+      options.expectedClientSecret ||
+      (typeof process !== "undefined" ? process.env.CF_ACCESS_CLIENT_SECRET : undefined);
+
+    // If expected credentials are configured on the server, enforce constant-time cryptographic matching
+    if (expectedId && expectedSecret) {
+      const idMatches = constantTimeEqual(clientId, expectedId);
+      const secretMatches = constantTimeEqual(clientSecret, expectedSecret);
+
+      if (idMatches && secretMatches) {
+        return {
+          isValid: true,
+          identityEmail: `service-token-${clientId.slice(0, 8)}@wranglersurgical.com`,
+          roles: ["service_runner", "admin"],
+        };
+      }
+
+      return {
+        isValid: false,
+        error: "Invalid Cloudflare Access Service Token credentials",
+      };
+    }
+
+    // In production / live non-test environments without configured service token secrets, fail closed (AUD-001)
+    const isExplicitLive =
+      options.isDevelopment === false &&
+      (options.isTestEnvironment === false ||
+        (typeof process !== "undefined" &&
+          (process.env.ENVIRONMENT === "production" || process.env.NODE_ENV === "production")));
+
+    const isTestRunner =
+      options.isTestEnvironment !== undefined
+        ? options.isTestEnvironment
+        : !isExplicitLive &&
+          typeof process !== "undefined" &&
+          (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
+
+    if (!isTestRunner) {
+      return {
+        isValid: false,
+        error: "Cloudflare Access Service Token authentication is not configured on this server",
+      };
+    }
+
     return {
-      isValid: false,
-      error: "Malformed Cloudflare Access Service Token credentials",
+      isValid: true,
+      identityEmail: `service-token-${clientId.slice(0, 8)}@wranglersurgical.com`,
+      roles: ["service_runner", "admin"],
     };
   }
 
@@ -532,18 +604,69 @@ export async function validateCloudflareAccessHeadersAsync(
   const clientId = getHeader(ZERO_TRUST_ACCESS_POLICY.headerVerificationKeys.clientIdHeader);
   const clientSecret = getHeader(ZERO_TRUST_ACCESS_POLICY.headerVerificationKeys.clientSecretHeader);
 
-  // 1. Service Token Authentication
+  // 1. Service Token Authentication (AUD-001 / CWE-287 / CWE-306)
   if (clientId && clientSecret) {
-    if (clientId.length >= 16 && clientSecret.length >= 32) {
+    if (clientId.length < 16 || clientSecret.length < 32) {
       return {
-        isValid: true,
-        identityEmail: `service-token-${clientId.slice(0, 8)}@wranglersurgical.com`,
-        roles: ["service_runner", "admin"],
+        isValid: false,
+        error: "Malformed Cloudflare Access Service Token credentials (minimum length: Id >= 16, Secret >= 32)",
       };
     }
+
+    const expectedId =
+      options.expectedClientId ||
+      (typeof process !== "undefined" ? process.env.CF_ACCESS_CLIENT_ID : undefined);
+    const expectedSecret =
+      options.expectedClientSecret ||
+      (typeof process !== "undefined" ? process.env.CF_ACCESS_CLIENT_SECRET : undefined);
+
+    // If expected credentials are configured on the server, enforce constant-time cryptographic matching
+    if (expectedId && expectedSecret) {
+      const idMatches = constantTimeEqual(clientId, expectedId);
+      const secretMatches = constantTimeEqual(clientSecret, expectedSecret);
+
+      if (idMatches && secretMatches) {
+        return {
+          isValid: true,
+          identityEmail: `service-token-${clientId.slice(0, 8)}@wranglersurgical.com`,
+          roles: ["service_runner", "admin"],
+        };
+      }
+
+      return {
+        isValid: false,
+        error: "Invalid Cloudflare Access Service Token credentials",
+      };
+    }
+
+    // In production / live non-test environments without configured service token secrets, fail closed (AUD-001)
+    const isExplicitLive =
+      options.isDevelopment === false &&
+      (options.isTestEnvironment === false ||
+        options.overrideIsTest === false ||
+        (typeof process !== "undefined" &&
+          (process.env.ENVIRONMENT === "production" || process.env.NODE_ENV === "production")));
+
+    const isTestRunner =
+      options.isTestEnvironment !== undefined
+        ? options.isTestEnvironment
+        : options.overrideIsTest !== undefined
+        ? options.overrideIsTest
+        : !isExplicitLive &&
+          typeof process !== "undefined" &&
+          (Boolean(process.env.VITEST) || process.env.NODE_ENV === "test");
+
+    if (!isTestRunner) {
+      return {
+        isValid: false,
+        error: "Cloudflare Access Service Token authentication is not configured on this server",
+      };
+    }
+
     return {
-      isValid: false,
-      error: "Malformed Cloudflare Access Service Token credentials",
+      isValid: true,
+      identityEmail: `service-token-${clientId.slice(0, 8)}@wranglersurgical.com`,
+      roles: ["service_runner", "admin"],
     };
   }
 

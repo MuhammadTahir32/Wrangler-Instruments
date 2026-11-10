@@ -103,4 +103,7 @@ export interface VerifyAccessJwtSignatureOptions {
   teamDomain?: string;
   isDevelopment?: boolean;
   overrideIsTest?: boolean;
+  isTestEnvironment?: boolean;
+  expectedClientId?: string;
+  expectedClientSecret?: string;
 }

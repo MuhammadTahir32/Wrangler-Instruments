@@ -27,6 +27,8 @@ export interface HealthTelemetryAccessContext {
   isStaff?: boolean;
   throwOnUnauthorized?: boolean;
   secretKey?: string;
+  cfAccessClientId?: string;
+  cfAccessClientSecret?: string;
 }
 
 export class TelemetryAccessDeniedError extends Error {
@@ -188,11 +190,25 @@ export function isAuthorizedForDeepTelemetry(
     return false;
   }
 
-  // 6. Service Token Authentication
+  // 6. Service Token Authentication (AUD-001 / CWE-287 / CWE-306)
   const cfClientId = getHeaderValue(headers, "cf-access-client-id");
   const cfClientSecret = getHeaderValue(headers, "cf-access-client-secret");
   if (cfClientId && cfClientSecret) {
-    const serviceValidation = validateCloudflareAccessHeaders(toVerificationHeaders(headers));
+    const expectedClientId =
+      context.cfAccessClientId ||
+      (typeof process !== "undefined" ? process.env.CF_ACCESS_CLIENT_ID : undefined);
+    const expectedClientSecret =
+      context.cfAccessClientSecret ||
+      (typeof process !== "undefined" ? process.env.CF_ACCESS_CLIENT_SECRET : undefined);
+
+    const serviceValidation = validateCloudflareAccessHeaders(
+      toVerificationHeaders(headers),
+      {
+        expectedClientId,
+        expectedClientSecret,
+        isTestEnvironment: isTest,
+      },
+    );
     if (serviceValidation.isValid) {
       return true;
     }
