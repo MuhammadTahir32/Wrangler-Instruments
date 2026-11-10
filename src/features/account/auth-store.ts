@@ -515,8 +515,15 @@ export async function signInCustomer(
 
   const isTest = isTestEnvironment(overrideIsTest);
 
-  // In production runtime with Supabase configured, authenticate cryptographically against Supabase Auth
-  if (!isTest && isSupabaseConfigured() && supabase) {
+  // In production runtime or non-test mode, authenticate cryptographically against Supabase Auth (AUDIT-13)
+  if (!isTest) {
+    if (!isSupabaseConfigured() || !supabase) {
+      return {
+        success: false,
+        error: "Authentication service is currently unavailable. Server credentials are not configured.",
+      };
+    }
+
     try {
       const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
@@ -524,9 +531,13 @@ export async function signInCustomer(
       });
 
       if (authErr || !authData.user) {
+        const errorMsg =
+          authErr?.message && !authErr.message.includes("fetch failed")
+            ? authErr.message
+            : "Authentication service is temporarily unavailable. Please try again later.";
         return {
           success: false,
-          error: authErr?.message || "Invalid email or password.",
+          error: errorMsg,
         };
       }
 
@@ -562,14 +573,18 @@ export async function signInCustomer(
 
       return { success: true, user: resolvedUser };
     } catch (err: unknown) {
+      const message =
+        err instanceof Error && err.message !== "fetch failed"
+          ? err.message
+          : "Authentication service is temporarily unavailable. Please try again later.";
       return {
         success: false,
-        error: err instanceof Error ? err.message : "Authentication failed.",
+        error: message,
       };
     }
   }
 
-  // In automated test runner or offline mock mode
+  // In automated test runner or offline mock mode (strictly gated to isTest === true)
   const userId =
     cleanEmail === SEED_PROFILE.email
       ? SEED_PROFILE.id
@@ -622,8 +637,15 @@ export async function signUpCustomer(
 
   const isTest = isTestEnvironment(overrideIsTest);
 
-  // In production runtime with Supabase configured
-  if (!isTest && isSupabaseConfigured() && supabase) {
+  // In production runtime or non-test mode, register cryptographically against Supabase Auth (AUDIT-13)
+  if (!isTest) {
+    if (!isSupabaseConfigured() || !supabase) {
+      return {
+        success: false,
+        error: "Registration service is currently unavailable. Server credentials are not configured.",
+      };
+    }
+
     if (!payload.password || payload.password.length < 6) {
       return { success: false, error: "A secure password of at least 6 characters is required." };
     }
@@ -642,9 +664,13 @@ export async function signUpCustomer(
       });
 
       if (authErr || !authData.user) {
+        const errorMsg =
+          authErr?.message && !authErr.message.includes("fetch failed")
+            ? authErr.message
+            : "Registration service is temporarily unavailable. Please try again later.";
         return {
           success: false,
-          error: authErr?.message || "Registration failed.",
+          error: errorMsg,
         };
       }
 
@@ -690,9 +716,13 @@ export async function signUpCustomer(
 
       return { success: true, user };
     } catch (err: unknown) {
+      const message =
+        err instanceof Error && err.message !== "fetch failed"
+          ? err.message
+          : "Registration service is temporarily unavailable. Please try again later.";
       return {
         success: false,
-        error: err instanceof Error ? err.message : "Registration failed.",
+        error: message,
       };
     }
   }
@@ -735,7 +765,14 @@ export async function requestCustomerMagicLink(
 
   const isTest = isTestEnvironment(overrideIsTest);
 
-  if (!isTest && isSupabaseConfigured() && supabase) {
+  if (!isTest) {
+    if (!isSupabaseConfigured() || !supabase) {
+      return {
+        success: false,
+        message: "Authentication service is currently unavailable. Server credentials are not configured.",
+      };
+    }
+
     try {
       const redirectTo = typeof window !== "undefined" ? `${window.location.origin}/account` : undefined;
       const { error: otpErr } = await supabase.auth.signInWithOtp({
@@ -746,7 +783,11 @@ export async function requestCustomerMagicLink(
       });
 
       if (otpErr) {
-        return { success: false, message: otpErr.message };
+        const message =
+          otpErr.message && !otpErr.message.includes("fetch failed")
+            ? otpErr.message
+            : "Authentication service is temporarily unavailable. Please try again later.";
+        return { success: false, message };
       }
 
       return {
@@ -754,9 +795,13 @@ export async function requestCustomerMagicLink(
         message: `A secure authentication link has been dispatched to ${cleanEmail}. Please check your inbox.`,
       };
     } catch (err: unknown) {
+      const message =
+        err instanceof Error && err.message !== "fetch failed"
+          ? err.message
+          : "Authentication service is temporarily unavailable. Please try again later.";
       return {
         success: false,
-        message: err instanceof Error ? err.message : "Failed to dispatch magic link.",
+        message,
       };
     }
   }

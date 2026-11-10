@@ -3,7 +3,8 @@
  * Wrangler Surgical Instruments — Brand "Calibrated"
  */
 
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import * as supabaseLib from "@/lib/supabase";
 import {
   signInCustomer,
   signUpCustomer,
@@ -333,6 +334,72 @@ describe("Account & Authentication Functional Engine (P5-11)", () => {
       const addressesAfter = getUserAddresses(SEED_PROFILE.id);
       expect(addressesAfter).toHaveLength(addressesBefore.length);
       expect(addressesAfter[0]?.id).toBe(addressesBefore[0]?.id);
+    });
+  });
+
+  describe("AUDIT-13: Customer Authentication Bypass & Mock Profile Elimination", () => {
+    it("fails fast on signInCustomer in non-test runtime when Supabase is unconfigured", async () => {
+      signOutCustomer();
+      const spy = vi.spyOn(supabaseLib, "isSupabaseConfigured").mockReturnValue(false);
+
+      const result = await signInCustomer(
+        { email: "dr.hamza@shadmanclinic.pk", password: "arbitrary-password" },
+        false, // overrideIsTest = false (simulates production runtime)
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/Authentication service is currently unavailable.*credentials are not configured/i);
+      expect(getStoredUser()).toBeNull();
+
+      spy.mockRestore();
+    });
+
+    it("fails fast on signUpCustomer in non-test runtime when Supabase is unconfigured", async () => {
+      signOutCustomer();
+      const spy = vi.spyOn(supabaseLib, "isSupabaseConfigured").mockReturnValue(false);
+
+      const result = await signUpCustomer(
+        {
+          email: "procurement@cityhospital.pk",
+          full_name: "Dr. Production User",
+          password: "password123",
+          company_name: "City Hospital Lahore",
+        },
+        false, // overrideIsTest = false (simulates production runtime)
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/Registration service is currently unavailable.*credentials are not configured/i);
+      expect(getStoredUser()).toBeNull();
+
+      spy.mockRestore();
+    });
+
+    it("fails fast on requestCustomerMagicLink in non-test runtime when Supabase is unconfigured", async () => {
+      const spy = vi.spyOn(supabaseLib, "isSupabaseConfigured").mockReturnValue(false);
+
+      const result = await requestCustomerMagicLink(
+        "surgeon@cityhospital.pk",
+        false, // overrideIsTest = false (simulates production runtime)
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.message).toMatch(/Authentication service is currently unavailable.*credentials are not configured/i);
+
+      spy.mockRestore();
+    });
+
+    it("sanitizes network/auth failures in non-test runtime and never falls back to mock user profile", async () => {
+      signOutCustomer();
+
+      const result = await signInCustomer(
+        { email: "intruder@clinic.pk", password: "password123" },
+        false, // overrideIsTest = false
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/temporarily unavailable|invalid/i);
+      expect(getStoredUser()).toBeNull();
     });
   });
 });
