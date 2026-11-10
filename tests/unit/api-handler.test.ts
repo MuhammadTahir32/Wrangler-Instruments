@@ -1,9 +1,20 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { handleApiRequest } from "@/server/api-handler";
 import * as transactions from "@/server/transactions";
+import {
+  COD_CHECKOUT_RATE_LIMITER,
+  RFQ_RATE_LIMITER,
+  INQUIRY_RATE_LIMITER,
+  type KVNamespaceLike,
+} from "@/server/security";
 import worker from "@/worker";
 
 describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
+  beforeEach(() => {
+    COD_CHECKOUT_RATE_LIMITER.reset();
+    RFQ_RATE_LIMITER.reset();
+    INQUIRY_RATE_LIMITER.reset();
+  });
   describe("Routing & Dispatch Behavior", () => {
     it("returns null for non-API routes allowing static asset passthrough", async () => {
       const request = new Request("https://wranglersurgical.com/catalog/forceps");
@@ -178,6 +189,55 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       );
       spy.mockRestore();
     });
+
+    it("attaches RFC rate limit headers to responses (AUDIT-09)", async () => {
+      const request = new Request("https://wranglersurgical.com/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const response = await handleApiRequest(request);
+      expect(response).not.toBeNull();
+      expect(response!.headers.get("X-RateLimit-Limit")).toBe("5");
+      expect(response!.headers.get("X-RateLimit-Remaining")).toBe("4");
+      expect(response!.headers.get("X-RateLimit-Reset")).toBeTruthy();
+    });
+
+    it("blocks checkout requests with HTTP 429 when rate limit is exceeded (AUDIT-09)", async () => {
+      const clientIp = "192.0.2.77";
+      const makeRequest = () =>
+        new Request("https://wranglersurgical.com/api/checkout", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "cf-connecting-ip": clientIp,
+          },
+          body: JSON.stringify({
+            payload: {
+              items: [{ variant_id: "v-1", quantity: 1 }],
+              shipping_address: { city: "Lahore" },
+            },
+            turnstileToken: "mock-turnstile-checkout-token",
+          }),
+        });
+
+      // Exhaust 5 allowed attempts
+      for (let i = 0; i < 5; i++) {
+        const res = await handleApiRequest(makeRequest());
+        expect(res).not.toBeNull();
+        expect(res!.status).toBe(200);
+      }
+
+      // 6th attempt must be rejected with 429 Too Many Requests
+      const blockedRes = await handleApiRequest(makeRequest());
+      expect(blockedRes).not.toBeNull();
+      expect(blockedRes!.status).toBe(429);
+      expect(blockedRes!.headers.get("X-RateLimit-Remaining")).toBe("0");
+      expect(blockedRes!.headers.get("Retry-After")).toBeTruthy();
+      const json = await blockedRes!.json();
+      expect(json.success).toBe(false);
+      expect(json.error).toMatch(/Too many checkout requests/i);
+    });
   });
 
   describe("POST /api/quote Endpoint", () => {
@@ -285,6 +345,42 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       );
       spy.mockRestore();
     });
+
+    it("blocks quote requests with HTTP 429 when rate limit is exceeded (AUDIT-09)", async () => {
+      const clientIp = "192.0.2.88";
+      const makeRequest = () =>
+        new Request("https://wranglersurgical.com/api/quote", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "cf-connecting-ip": clientIp,
+          },
+          body: JSON.stringify({
+            payload: {
+              items: [{ sku: "WR-201-160", requested_quantity: 10 }],
+              guest_info: { email: "buyer@clinic.de" },
+            },
+            turnstileToken: "mock-turnstile-quote-token",
+          }),
+        });
+
+      // Exhaust 5 allowed attempts
+      for (let i = 0; i < 5; i++) {
+        const res = await handleApiRequest(makeRequest());
+        expect(res).not.toBeNull();
+        expect(res!.status).toBe(200);
+      }
+
+      // 6th attempt must be rejected with 429 Too Many Requests
+      const blockedRes = await handleApiRequest(makeRequest());
+      expect(blockedRes).not.toBeNull();
+      expect(blockedRes!.status).toBe(429);
+      expect(blockedRes!.headers.get("X-RateLimit-Remaining")).toBe("0");
+      expect(blockedRes!.headers.get("Retry-After")).toBeTruthy();
+      const json = await blockedRes!.json();
+      expect(json.success).toBe(false);
+      expect(json.error).toMatch(/Too many quote requests/i);
+    });
   });
 
   describe("POST /api/inquiries Endpoint", () => {
@@ -352,6 +448,83 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       const json = await response!.json();
       expect(json.success).toBe(true);
       expect(json.inquiryId).toBeDefined();
+    });
+
+    it("blocks inquiry requests with HTTP 429 when rate limit is exceeded (AUDIT-09)", async () => {
+      const clientIp = "192.0.2.99";
+      const makeRequest = () =>
+        new Request("https://wranglersurgical.com/api/inquiries", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "cf-connecting-ip": clientIp,
+          },
+          body: JSON.stringify({
+            name: "Dr. Repeat User",
+            email: "repeat@hospital.de",
+            country_code: "DE",
+            inquiry_type: "general",
+            message: "Testing inquiry rate limiting threshold",
+            turnstile_token: "mock-turnstile-token",
+          }),
+        });
+
+      // Exhaust 5 allowed attempts
+      for (let i = 0; i < 5; i++) {
+        const res = await handleApiRequest(makeRequest());
+        expect(res).not.toBeNull();
+        expect(res!.status).toBe(200);
+      }
+
+      // 6th attempt must be rejected with 429 Too Many Requests
+      const blockedRes = await handleApiRequest(makeRequest());
+      expect(blockedRes).not.toBeNull();
+      expect(blockedRes!.status).toBe(429);
+      expect(blockedRes!.headers.get("X-RateLimit-Remaining")).toBe("0");
+      expect(blockedRes!.headers.get("Retry-After")).toBeTruthy();
+      const json = await blockedRes!.json();
+      expect(json.success).toBe(false);
+      expect(json.error).toMatch(/Too many inquiries/i);
+    });
+
+    it("supports distributed Cloudflare KV storage adapter for rate limiting (AUDIT-09)", async () => {
+      const kvStore = new Map<string, string>();
+      const mockKv: KVNamespaceLike = {
+        async get(key: string, type?: "text" | "json") {
+          const val = kvStore.get(key);
+          if (!val) return null;
+          return type === "json" ? JSON.parse(val) : val;
+        },
+        async put(key: string, value: string) {
+          kvStore.set(key, value);
+        },
+        async delete(key: string) {
+          kvStore.delete(key);
+        },
+      };
+
+      const runtimeEnv = { RATE_LIMIT_KV: mockKv };
+      const request = new Request("https://wranglersurgical.com/api/inquiries", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-connecting-ip": "203.0.113.88",
+        },
+        body: JSON.stringify({
+          name: "Dr. KV Test",
+          email: "kv@hospital.de",
+          country_code: "DE",
+          inquiry_type: "general",
+          message: "Testing KV distributed rate limiting",
+          turnstile_token: "mock-turnstile-token",
+        }),
+      });
+
+      const response = await handleApiRequest(request, runtimeEnv);
+      expect(response).not.toBeNull();
+      expect(response!.status).toBe(200);
+      // Verify key was written to mockKv
+      expect(kvStore.has("rl:contact_inquiry:203.0.113.88")).toBe(true);
     });
   });
 

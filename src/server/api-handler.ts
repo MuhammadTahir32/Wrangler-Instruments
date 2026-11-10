@@ -14,11 +14,24 @@ import { placeCodOrderWithTurnstile, submitQuoteWithTurnstile } from "./transact
 import { submitInquiry } from "./inquiries";
 import { handleHealthCheckRequest } from "./observability/health";
 import { CANONICAL_SECURITY_HEADERS } from "./edge-security/config";
+import {
+  COD_CHECKOUT_RATE_LIMITER,
+  RFQ_RATE_LIMITER,
+  INQUIRY_RATE_LIMITER,
+  CloudflareKVRateLimitStorage,
+  type KVNamespaceLike,
+  type SlidingWindowRateLimiter,
+} from "./security";
 
-function jsonResponse(data: unknown, status = 200): Response {
+function jsonResponse(
+  data: unknown,
+  status = 200,
+  extraHeaders?: Record<string, string>,
+): Response {
   const headers = new Headers({
     "Content-Type": "application/json",
     ...CANONICAL_SECURITY_HEADERS,
+    ...extraHeaders,
   });
 
   return new Response(JSON.stringify(data), {
@@ -34,6 +47,29 @@ function getClientIp(request: Request): string | undefined {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     undefined
   );
+}
+
+function getRateLimiter(
+  baseLimiter: SlidingWindowRateLimiter,
+  runtimeEnv?: Record<string, unknown>,
+): SlidingWindowRateLimiter {
+  const kv = (runtimeEnv?.RATE_LIMIT_KV || runtimeEnv?.RATE_LIMITS) as
+    | KVNamespaceLike
+    | undefined;
+
+  if (
+    kv &&
+    typeof kv === "object" &&
+    typeof kv.get === "function" &&
+    typeof kv.put === "function" &&
+    typeof kv.delete === "function"
+  ) {
+    return baseLimiter.withStorage(
+      new CloudflareKVRateLimitStorage(kv, `rl:${baseLimiter.name}:`),
+    );
+  }
+
+  return baseLimiter;
 }
 
 export async function handleApiRequest(
@@ -70,6 +106,23 @@ export async function handleApiRequest(
       return jsonResponse({ success: false, error: "Method Not Allowed" }, 405);
     }
 
+    const clientIp = getClientIp(request) || "127.0.0.1";
+    const limiter = getRateLimiter(COD_CHECKOUT_RATE_LIMITER, runtimeEnv);
+    const rateLimit = await limiter.checkAsync(clientIp);
+    const rateLimitHeaders = limiter.getHeaders(rateLimit);
+
+    if (!rateLimit.allowed) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "Too many checkout requests. Please wait before attempting another submission.",
+          retryAfter: Math.ceil(rateLimit.resetMs / 1000),
+        },
+        429,
+        rateLimitHeaders,
+      );
+    }
+
     try {
       const body = (await request.json()) as {
         payload?: Record<string, unknown>;
@@ -81,10 +134,10 @@ export async function handleApiRequest(
         return jsonResponse(
           { success: false, error: "Missing or invalid checkout payload" },
           400,
+          rateLimitHeaders,
         );
       }
 
-      const clientIp = getClientIp(request);
       const result = await placeCodOrderWithTurnstile(
         body.payload,
         body.idempotencyKey,
@@ -95,13 +148,13 @@ export async function handleApiRequest(
 
       if (!result.success) {
         const status = result.error?.includes("Turnstile") ? 403 : 400;
-        return jsonResponse(result, status);
+        return jsonResponse(result, status, rateLimitHeaders);
       }
 
-      return jsonResponse(result, 200);
+      return jsonResponse(result, 200, rateLimitHeaders);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Invalid request body";
-      return jsonResponse({ success: false, error: message }, 400);
+      return jsonResponse({ success: false, error: message }, 400, rateLimitHeaders);
     }
   }
 
@@ -109,6 +162,23 @@ export async function handleApiRequest(
   if (pathname === "/api/quote") {
     if (request.method !== "POST") {
       return jsonResponse({ success: false, error: "Method Not Allowed" }, 405);
+    }
+
+    const clientIp = getClientIp(request) || "127.0.0.1";
+    const limiter = getRateLimiter(RFQ_RATE_LIMITER, runtimeEnv);
+    const rateLimit = await limiter.checkAsync(clientIp);
+    const rateLimitHeaders = limiter.getHeaders(rateLimit);
+
+    if (!rateLimit.allowed) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "Too many quote requests. Please wait before attempting another submission.",
+          retryAfter: Math.ceil(rateLimit.resetMs / 1000),
+        },
+        429,
+        rateLimitHeaders,
+      );
     }
 
     try {
@@ -121,10 +191,10 @@ export async function handleApiRequest(
         return jsonResponse(
           { success: false, error: "Missing or invalid quote payload" },
           400,
+          rateLimitHeaders,
         );
       }
 
-      const clientIp = getClientIp(request);
       const result = await submitQuoteWithTurnstile(
         body.payload,
         body.turnstileToken,
@@ -134,13 +204,13 @@ export async function handleApiRequest(
 
       if (!result.success) {
         const status = result.error?.includes("Turnstile") ? 403 : 400;
-        return jsonResponse(result, status);
+        return jsonResponse(result, status, rateLimitHeaders);
       }
 
-      return jsonResponse(result, 200);
+      return jsonResponse(result, 200, rateLimitHeaders);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Invalid request body";
-      return jsonResponse({ success: false, error: message }, 400);
+      return jsonResponse({ success: false, error: message }, 400, rateLimitHeaders);
     }
   }
 
@@ -150,20 +220,36 @@ export async function handleApiRequest(
       return jsonResponse({ success: false, error: "Method Not Allowed" }, 405);
     }
 
+    const clientIp = getClientIp(request) || "127.0.0.1";
+    const limiter = getRateLimiter(INQUIRY_RATE_LIMITER, runtimeEnv);
+    const rateLimit = await limiter.checkAsync(clientIp);
+    const rateLimitHeaders = limiter.getHeaders(rateLimit);
+
+    if (!rateLimit.allowed) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "Too many inquiries. Please wait before attempting another submission.",
+          retryAfter: Math.ceil(rateLimit.resetMs / 1000),
+        },
+        429,
+        rateLimitHeaders,
+      );
+    }
+
     try {
       const body = await request.json();
-      const clientIp = getClientIp(request);
       const result = await submitInquiry(body, runtimeEnv, clientIp);
 
       if (!result.success) {
         const status = result.error?.includes("Security verification failed") ? 403 : 400;
-        return jsonResponse(result, status);
+        return jsonResponse(result, status, rateLimitHeaders);
       }
 
-      return jsonResponse(result, 200);
+      return jsonResponse(result, 200, rateLimitHeaders);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Invalid request body";
-      return jsonResponse({ success: false, error: message }, 400);
+      return jsonResponse({ success: false, error: message }, 400, rateLimitHeaders);
     }
   }
 
