@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { handleApiRequest } from "@/server/api-handler";
 import * as transactions from "@/server/transactions";
+import * as outboxProcessor from "@/server/email/outbox-processor";
 import {
   COD_CHECKOUT_RATE_LIMITER,
   RFQ_RATE_LIMITER,
@@ -660,6 +661,55 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       const env = {};
       const response = await worker.fetch(request, env);
       expect(response.status).toBe(404);
+    });
+
+    it("gracefully skips scheduled outbox execution when Supabase credentials are not configured (AUDIT-14)", async () => {
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const controller = { scheduledTime: Date.now(), cron: "* * * * *" };
+      const env = {}; // Unconfigured
+
+      await expect(worker.scheduled(controller, env)).resolves.not.toThrow();
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining("Skipping scheduled outbox run"),
+      );
+      warnSpy.mockRestore();
+    });
+
+    it("dispatches outbox batch processing when invoked via scheduled cron trigger (AUDIT-14)", async () => {
+      const mockResult = {
+        totalProcessed: 2,
+        sent: 2,
+        failed: 0,
+        retried: 0,
+        errors: [],
+      };
+      const processSpy = vi.spyOn(outboxProcessor, "processEmailOutboxBatch").mockResolvedValue({
+        result: mockResult,
+        updatedItems: [],
+      });
+
+      const controller = { scheduledTime: Date.now(), cron: "* * * * *" };
+      const env = {
+        PUBLIC_SUPABASE_URL: "https://test.supabase.co",
+        PUBLIC_SUPABASE_ANON_KEY: "test-anon-key",
+        SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key",
+      };
+
+      const result = await worker.scheduled(controller, env);
+      expect(processSpy).toHaveBeenCalled();
+      expect(result).toEqual(mockResult);
+
+      processSpy.mockRestore();
+    });
+
+    it("wires ctx.waitUntil to keep Worker isolate alive during scheduled cron execution (AUDIT-14)", async () => {
+      const controller = { scheduledTime: Date.now(), cron: "* * * * *" };
+      const waitUntilMock = vi.fn();
+      const ctx = { waitUntil: waitUntilMock };
+      const env = {};
+
+      await worker.scheduled(controller, env, ctx);
+      expect(waitUntilMock).toHaveBeenCalledWith(expect.any(Promise));
     });
   });
 });
