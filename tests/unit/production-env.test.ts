@@ -154,6 +154,56 @@ describe("Production Environments & Deployment Topology (P11-01)", () => {
       expect(serverEnv.SUPABASE_SERVICE_ROLE_KEY).toBe("prod-service-role-secret-key-12345");
       expect(serverEnv.SESSION_SECRET).toBe("cryptographic-session-secret-32-bytes-long");
     });
+
+    it("rejects insecure default SESSION_SECRET in production environment (AUDIT-10)", () => {
+      expect(() => {
+        getServerEnv({
+          PUBLIC_SUPABASE_URL: "https://prod-project.supabase.co",
+          PUBLIC_SUPABASE_ANON_KEY: "prod-anon-key",
+          SUPABASE_SERVICE_ROLE_KEY: "prod-service-role-secret-key-12345",
+          SESSION_SECRET: "dev-session-secret-at-least-16-chars", // Insecure default
+          ENVIRONMENT: "production",
+          SITE_URL: "https://wranglersurgical.com",
+        });
+      }).toThrow(/Insecure default SESSION_SECRET cannot be used in production/i);
+    });
+
+    it("rejects missing SESSION_SECRET when ENVIRONMENT is production (AUDIT-10)", () => {
+      expect(() => {
+        getServerEnv({
+          PUBLIC_SUPABASE_URL: "https://prod-project.supabase.co",
+          PUBLIC_SUPABASE_ANON_KEY: "prod-anon-key",
+          SUPABASE_SERVICE_ROLE_KEY: "prod-service-role-secret-key-12345",
+          ENVIRONMENT: "production", // SESSION_SECRET omitted, would otherwise fallback to insecure default
+          SITE_URL: "https://wranglersurgical.com",
+        });
+      }).toThrow(/Insecure default SESSION_SECRET cannot be used in production/i);
+    });
+
+    it("rejects insecure default SESSION_SECRET in staging environment (AUDIT-10)", () => {
+      expect(() => {
+        getServerEnv({
+          PUBLIC_SUPABASE_URL: "https://staging.supabase.co",
+          PUBLIC_SUPABASE_ANON_KEY: "staging-anon-key",
+          SUPABASE_SERVICE_ROLE_KEY: "staging-service-role-secret-key-12345",
+          SESSION_SECRET: "dev-session-secret-at-least-16-chars",
+          ENVIRONMENT: "staging",
+          SITE_URL: "https://staging.wranglersurgical.com",
+        });
+      }).toThrow(/Insecure default SESSION_SECRET cannot be used in production or staging/i);
+    });
+
+    it("accepts dev default SESSION_SECRET when ENVIRONMENT is development (AUDIT-10)", () => {
+      const devEnv = getServerEnv({
+        PUBLIC_SUPABASE_URL: "https://dev.supabase.co",
+        PUBLIC_SUPABASE_ANON_KEY: "dev-anon-key",
+        SUPABASE_SERVICE_ROLE_KEY: "dev-service-role-secret-key-12345",
+        ENVIRONMENT: "development",
+      });
+
+      expect(devEnv.ENVIRONMENT).toBe("development");
+      expect(devEnv.SESSION_SECRET).toBe("dev-session-secret-at-least-16-chars");
+    });
   });
 
   describe("Production Environment & Secrets Auditor Execution", () => {
