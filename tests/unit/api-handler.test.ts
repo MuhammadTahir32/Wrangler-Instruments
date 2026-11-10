@@ -538,7 +538,7 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       expect(json.status).toBe("alive");
     });
 
-    it("serves static assets via env.ASSETS and injects canonical security headers", async () => {
+    it("serves static assets via env.ASSETS and injects canonical security headers and CSP (AUDIT-11)", async () => {
       const request = new Request("https://wranglersurgical.com/catalog");
       const mockAssetFetch = vi.fn().mockResolvedValue(
         new Response("<html><body>Wrangler Surgical</body></html>", {
@@ -554,6 +554,41 @@ describe("Edge API Handler & Cloudflare Worker Gateway (AUDIT-02)", () => {
       expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
       expect(response.headers.get("X-Frame-Options")).toBe("DENY");
       expect(response.headers.get("Strict-Transport-Security")).toContain("max-age=63072000");
+
+      // AUDIT-11: Content-Security-Policy assertion on static assets
+      const csp = response.headers.get("Content-Security-Policy");
+      expect(csp).toBeTruthy();
+      expect(csp).toContain("default-src 'self'");
+      expect(csp).toContain("frame-ancestors 'none'");
+      expect(csp).toContain("object-src 'none'");
+      expect(csp).toContain("base-uri 'self'");
+      expect(csp).toContain("form-action 'self'");
+      expect(csp).toContain("https://challenges.cloudflare.com");
+      expect(csp).toContain("upgrade-insecure-requests");
+    });
+
+    it("synthesizes development CSP and omits HSTS when ENVIRONMENT is development (AUDIT-11)", async () => {
+      const request = new Request("https://localhost:3000/catalog");
+      const mockAssetFetch = vi.fn().mockResolvedValue(
+        new Response("<html><body>Dev View</body></html>", {
+          status: 200,
+          headers: { "Content-Type": "text/html" },
+        }),
+      );
+      const env = {
+        ASSETS: { fetch: mockAssetFetch },
+        ENVIRONMENT: "development",
+      };
+
+      const response = await worker.fetch(request, env);
+      expect(response.status).toBe(200);
+      // HSTS must be omitted in dev
+      expect(response.headers.get("Strict-Transport-Security")).toBeNull();
+      // CSP must allow dev WebSocket & localhost
+      const csp = response.headers.get("Content-Security-Policy");
+      expect(csp).toBeTruthy();
+      expect(csp).toContain("'unsafe-eval'");
+      expect(csp).toContain("ws://localhost:*");
     });
 
     it("returns 404 when env.ASSETS is unavailable and route is non-API", async () => {

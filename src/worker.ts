@@ -10,12 +10,13 @@
  */
 
 import { handleApiRequest } from "./server/api-handler";
-import { CANONICAL_SECURITY_HEADERS } from "./server/edge-security/config";
+import { synthesizeEdgeSecurityHeaders } from "./server/edge-security/verifier";
 
 export interface WorkerEnv {
   ASSETS?: {
     fetch: (request: Request) => Promise<Response>;
   };
+  ENVIRONMENT?: string;
   [key: string]: unknown;
 }
 
@@ -31,9 +32,13 @@ export default {
     if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
       const assetResponse = await env.ASSETS.fetch(request);
       const response = new Response(assetResponse.body, assetResponse);
-      for (const [key, value] of Object.entries(CANONICAL_SECURITY_HEADERS)) {
+      const isDevelopment = env.ENVIRONMENT === "development";
+      const edgeHeaders = synthesizeEdgeSecurityHeaders({ isDevelopment });
+
+      edgeHeaders.forEach((value, key) => {
         response.headers.set(key, value);
-      }
+      });
+
       return response;
     }
 
