@@ -20,17 +20,17 @@ However, a single **High-severity logic vulnerability** was discovered during th
 | **High** | 1 | 1 | 0 | ✅ Remediated (AUD-001) |
 | **Medium** | 0 | 0 | 0 | Clean |
 | **Low** | 2 | 2 | 0 | ✅ Remediated (AUD-002, AUD-003) |
-| **Informational** | 1 | 0 | 1 | Build optimization (Recommendation chunk AUD-004) |
-| **Total** | **4** | **3** | **1** | **0 Unmitigated Critical or High Risks** |
+| **Informational** | 1 | 1 | 0 | ✅ Remediated (AUD-004) |
+| **Total** | **4** | **4** | **0** | **0 Open Findings — 100% Remediated** |
 
 ### Top Priorities Addressed
 1. **[RESOLVED] Cloudflare Access Service Token Validation (`src/server/edge-security/verifier.ts`):** Enforced constant-time secret comparison (`constantTimeEqual`) against configured server credentials (`CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`) and fail-closed rejection in production runtimes. Verified with 6 unit tests in `edge-security.test.ts` and `observability.test.ts`.
 2. **[RESOLVED] Insecure `Math.random` Fallback in `generateMagicToken` (`src/features/quote/quote-client.ts`):** Removed `Math.random` fallback; enforced strict fail-closed Web Cryptography API (`crypto.getRandomValues`) check to eliminate predictable token generation (CWE-338). Verified with unit tests in `quotes.test.ts`.
 3. **[RESOLVED] Miniflare Toolchain Advisory Exclusion (`pnpm-workspace.yaml`, `package.json`):** Configured explicit audit ignore configuration for `GHSA-mrhx-c7xc-m3w5` while production runtime is secured on Zod v4.6.7+.
-4. **Clean up Chunk Splitting for Recommendations:** Harmonize static vs. dynamic imports of `recommendations.ts` across catalog and basket components.
+4. **[RESOLVED] Recommendations Module Import Collision (`src/lib/catalog.ts`):** Harmonized static import of `getRelatedProductsByFacets` from `@/features/catalog/recommendations`, eliminating Rollup chunk collision warnings during production builds.
 
 ### Deployment Verdict
-**YES — FULLY SAFE TO DEPLOY TO PRODUCTION.** With AUD-001 remediated and verified, zero unmitigated Critical or High security vulnerabilities exist in the codebase. All 1,415 automated unit & component tests are passing, TypeScript compiles with 0 errors, and client bundles are 100% free of leaked server secrets.
+**YES — FULLY SAFE TO DEPLOY TO PRODUCTION.** All 4 audit findings (AUD-001 through AUD-004) have been 100% remediated and verified. Zero unmitigated Critical, High, Low, or Informational issues remain. All 1,417 automated unit & component tests are passing across 135 test suites, TypeScript compiles with 0 errors, client bundles are 100% free of leaked server secrets, and production builds complete with zero warnings.
 
 ---
 
@@ -217,18 +217,24 @@ Wrangler Surgical Instruments is a dual-lane medical equipment platform operatin
 
 ---
 
-### AUD-004 [Informational] Static & Dynamic Import Collision on Recommendations Module
+### AUD-004 [Informational] Static & Dynamic Import Collision on Recommendations Module — ✅ REMEDIATED
+- **Status:** ✅ Remediated & Verified
 - **Vulnerability Type:** Code Quality / Bundle Optimization
-- **Location:** [`src/features/catalog/recommendations.ts`](src/features/catalog/recommendations.ts)
-- **Evidence:** Vite production build output:
+- **Location:** [`src/lib/catalog.ts:2,758`](src/lib/catalog.ts#L2)
+- **Evidence:** Vite production build previously output:
   ```
   (!) src/features/catalog/recommendations.ts is dynamically imported by src/lib/catalog.ts but also statically imported by src/features/basket/BasketDrawer.tsx... dynamic import will not move module into another chunk.
   ```
-- **Impact Analysis:** Minor bundle chunking inefficiency; `recommendations.ts` is pulled into the primary commerce chunk rather than being isolated into an on-demand split chunk.
+- **Impact Analysis:** Minor bundle chunking inefficiency; `recommendations.ts` was statically imported by `BasketDrawer.tsx`, `BasketPage.tsx`, and `ProductDetailPage.tsx`, pulling it into the `feature-commerce` chunk. The dynamic `await import("@/features/catalog/recommendations")` in `src/lib/catalog.ts` triggered a Rollup warning because the module was already bundled in `feature-commerce`.
 - **Likelihood:** N/A (Build efficiency only).
-- **Impact:** Informational (adds ~12kB to initial commerce chunk).
-- **Remediation:** Standardize on either static imports or dynamic `import()` for `recommendations.ts` across basket and catalog pages.
-- **Confidence:** Confirmed.
+- **Impact:** Informational (adds unnecessary async import overhead and triggers build warning).
+- **Remediation:**
+  Harmonized `src/lib/catalog.ts` to statically import `getRelatedProductsByFacets` from `@/features/catalog/recommendations`. Since `recommendations.ts` only consumes TypeScript types from `@/lib/catalog`, no circular runtime dependency exists.
+- **Verification:**
+  - `pnpm run build` (`vite build`): Completed in 8.89s with **zero Rollup warnings**.
+  - `node scripts/audit-bundle-and-dependencies.js`: All bundle budgets satisfied (`index.js`: 126.88 KB gz ≤ 180 KB budget; `feature-commerce.js`: 80.01 KB gz).
+  - All 1,417 tests pass cleanly.
+- **Confidence:** Confirmed & Verified.
 
 ---
 

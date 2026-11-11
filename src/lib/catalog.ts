@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
+import { getRelatedProductsByFacets } from "@/features/catalog/recommendations";
 import type {
   CatalogProductView,
   CatalogSearchResult,
@@ -755,7 +756,6 @@ export async function getRelatedProducts(
   const target = allItems.find((p) => p.sku === productId || p.id === productId);
 
   if (target) {
-    const { getRelatedProductsByFacets } = await import("@/features/catalog/recommendations");
     return getRelatedProductsByFacets(target, allItems, limit);
   }
 

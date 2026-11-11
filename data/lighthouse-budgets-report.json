@@ -1,13 +1,13 @@
 {
-  "timestamp": "2026-11-11T14:01:13.018Z",
+  "timestamp": "2026-11-11T14:13:40.128Z",
   "status": "PASS",
   "violations": [],
   "warnings": [],
   "bundleMetrics": {
     "entryChunk": {
-      "file": "index-DLY3kCN8.js",
-      "rawKb": 570.23,
-      "gzipKb": 126.83
+      "file": "index-NWbex1EU.js",
+      "rawKb": 570.35,
+      "gzipKb": 126.88
     },
     "cssChunk": {
       "file": "index-3zXivTSL.css",
@@ -72,7 +72,7 @@
       "network": "4G LTE (10 Mbps, 90ms RTT)",
       "metrics": {
         "fcpMs": 186,
-        "lcpMs": 448,
+        "lcpMs": 449,
         "cls": 0,
         "tbtMs": 27
       },
