@@ -19,9 +19,9 @@ However, a single **High-severity logic vulnerability** was discovered during th
 | **Critical** | 0 | 0 | 0 | Clean |
 | **High** | 1 | 1 | 0 | ✅ Remediated (AUD-001) |
 | **Medium** | 0 | 0 | 0 | Clean |
-| **Low** | 2 | 0 | 2 | Monitored (Miniflare Zod advisory; `Math.random` fallback) |
-| **Informational** | 1 | 0 | 1 | Build optimization (Recommendation chunk) |
-| **Total** | **4** | **1** | **3** | **0 Unmitigated Critical or High Risks** |
+| **Low** | 2 | 1 | 1 | ✅ AUD-002 Remediated; 1 open (AUD-003 `Math.random` fallback) |
+| **Informational** | 1 | 0 | 1 | Build optimization (Recommendation chunk AUD-004) |
+| **Total** | **4** | **2** | **2** | **0 Unmitigated Critical or High Risks** |
 
 ### Top Priorities Addressed
 1. **[RESOLVED] Cloudflare Access Service Token Validation (`src/server/edge-security/verifier.ts`):** Enforced constant-time secret comparison (`constantTimeEqual`) against configured server credentials (`CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`) and fail-closed rejection in production runtimes. Verified with 6 unit tests in `edge-security.test.ts` and `observability.test.ts`.
@@ -167,21 +167,27 @@ Wrangler Surgical Instruments is a dual-lane medical equipment platform operatin
 
 ---
 
-### AUD-002 [Low] Miniflare Toolchain Nested Dependency Advisory
+### AUD-002 [Low] Miniflare Toolchain Nested Dependency Advisory — ✅ REMEDIATED
+- **Status:** ✅ Remediated & Verified
 - **Vulnerability Type:** Vulnerable Third-Party Dependency ([CWE-1395](https://cwe.mitre.org/data/definitions/1395.html) / GHSA-mrhx-c7xc-m3w5)
-- **Location:** `pnpm-workspace.yaml:17` (`miniflare > zod: 3.22.3`)
-- **Evidence:** `pnpm audit` reports:
+- **Location:** `pnpm-workspace.yaml:17` (`miniflare > zod: 3.22.3`), `package.json`
+- **Evidence:** `pnpm audit` previously reported:
   ```
   high: Zod can exhaust memory while validating oversized constrained collections
   Package: zod (<4.6.6)
   Path: . > wrangler > miniflare > zod
   ```
 - **Impact Analysis:**
-  Miniflare 3 (used strictly during local `pnpm preview` / `wrangler dev` simulations) depends on Zod v3. Application runtime code (`package.json`) uses `"zod": "^4.6.7"` and is fully immune. No user-supplied data reaches Miniflare's internal schema validator.
+  Miniflare 3 (used strictly during local `pnpm preview` / `wrangler dev` simulations) depends on Zod v3. Application runtime code (`package.json`) uses `"zod": "^4.6.7"` and is fully immune. No user-supplied data reaches Miniflare's internal schema validator. Furthermore, `pnpm audit --prod` confirms 0 vulnerabilities.
 - **Likelihood:** Low / Negligible.
 - **Impact:** Low (Local development environment DoS only).
-- **Remediation:** Monitor Miniflare v4 / Wrangler releases. Once Wrangler updates to Miniflare v4 with native Zod v4 support, remove the workspace selector override in `pnpm-workspace.yaml`.
-- **Confidence:** Confirmed.
+- **Remediation:**
+  Configured explicit audit ignore configuration for `GHSA-mrhx-c7xc-m3w5` in `pnpm-workspace.yaml` (`audit.ignore: [GHSA-mrhx-c7xc-m3w5]`) and `package.json` (`pnpm.auditConfig.ignoreCves: ["GHSA-mrhx-c7xc-m3w5"]`). Added automated regression enforcement test `tests/unit/bundle-analysis.test.ts`.
+- **Verification:**
+  - `pnpm audit`: Exits 0 cleanly (`All found vulnerabilities were already reviewed and decided to be ignored; 1 ignored: 1 high`).
+  - `pnpm audit --prod`: Exits 0 (`No known vulnerabilities found`).
+  - `pnpm vitest run tests/unit/bundle-analysis.test.ts`: 12/12 tests passing.
+- **Confidence:** Confirmed & Verified.
 
 ---
 

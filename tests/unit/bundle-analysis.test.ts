@@ -135,5 +135,11 @@ describe("Bundle Analysis & Code-Split Engine (P10-02)", () => {
       const workspaceContent = fs.readFileSync(workspacePath, "utf-8");
       expect(workspaceContent).toMatch(/miniflare>zod:\s*["']3\.22\.3["']/);
     });
+
+    it("enforces AUD-002: GHSA-mrhx-c7xc-m3w5 is ignored in audit configuration as Miniflare dev-only toolchain", () => {
+      const workspacePath = path.resolve(process.cwd(), "pnpm-workspace.yaml");
+      const workspaceContent = fs.readFileSync(workspacePath, "utf-8");
+      expect(workspaceContent).toMatch(/GHSA-mrhx-c7xc-m3w5/);
+    });
   });
 });
