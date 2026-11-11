@@ -13,20 +13,27 @@ import {
 } from "./quote-storage";
 
 /**
- * Deterministically generates a random 32-byte hex token string (64 characters)
+ * Generates a cryptographically secure random 32-byte hex token string (64 characters).
+ * Fails closed if the Web Cryptography API (crypto.getRandomValues) is unavailable (AUD-003).
  */
 export function generateMagicTokenHex(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+  const cryptoObj =
+    typeof globalThis !== "undefined" && globalThis.crypto
+      ? globalThis.crypto
+      : typeof crypto !== "undefined"
+        ? crypto
+        : undefined;
+
+  if (cryptoObj && typeof cryptoObj.getRandomValues === "function") {
     const bytes = new Uint8Array(32);
-    crypto.getRandomValues(bytes);
+    cryptoObj.getRandomValues(bytes);
     return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
   }
-  // Fallback pseudorandom generator
-  let hex = "";
-  for (let i = 0; i < 64; i++) {
-    hex += Math.floor(Math.random() * 16).toString(16);
-  }
-  return hex;
+
+  // Fail-closed: Never fall back to Math.random() for capability tokens (CWE-338)
+  throw new Error(
+    "Web Cryptography API (crypto.getRandomValues) is required for cryptographically secure magic token generation."
+  );
 }
 
 /**

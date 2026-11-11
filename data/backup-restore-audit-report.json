@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-11T13:33:56.655Z",
+  "generatedAt": "2026-11-11T14:01:28.053Z",
   "auditTask": "P11-05",
   "status": "PASS",
   "rpoMinutesSla": 5,
@@ -9,8 +9,8 @@
   "totalCoreTablesAudited": 21,
   "manifestTotalRows": 1533,
   "drillReport": {
-    "drillId": "drill-1794404036651-h8wx8",
-    "executedAt": "2026-11-11T13:33:56.651Z",
+    "drillId": "drill-1794405688047-5yuxm",
+    "executedAt": "2026-11-11T14:01:28.048Z",
     "sourceBackupId": "bak-prod-2026-11-11",
     "targetEnvironment": "staging",
     "status": "PASS",
@@ -47,7 +47,7 @@
       {
         "step": "05_Staging_PII_Scrubbing_And_Safety_Neutralization",
         "status": "PASS",
-        "durationMs": 0,
+        "durationMs": 1,
         "message": "Sanitized 7 customer emails, masked 7 phones, neutralized 22 outbox dispatches."
       },
       {

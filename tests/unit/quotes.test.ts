@@ -193,6 +193,31 @@ describe("Quote Storage & Client Engine (P5-08)", () => {
     expect(ref).toMatch(/^RFQ-\d{4}-\d{4}$/);
   });
 
+  it("enforces AUD-003: fails closed when Web Cryptography API is unavailable and never uses Math.random fallback", () => {
+    const originalCrypto = globalThis.crypto;
+    const mathRandomSpy = vi.spyOn(Math, "random");
+
+    try {
+      // Temporarily simulate environment without crypto.getRandomValues
+      Object.defineProperty(globalThis, "crypto", {
+        value: { getRandomValues: undefined },
+        configurable: true,
+      });
+
+      expect(() => generateMagicTokenHex()).toThrowError(
+        /Web Cryptography API \(crypto\.getRandomValues\) is required/
+      );
+      // Ensure Math.random() was NEVER invoked as an insecure fallback
+      expect(mathRandomSpy).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(globalThis, "crypto", {
+        value: originalCrypto,
+        configurable: true,
+      });
+      mathRandomSpy.mockRestore();
+    }
+  });
+
   it("submits quote and provides magic link and persisted status record", async () => {
     const result = await submitQuote(
       {
