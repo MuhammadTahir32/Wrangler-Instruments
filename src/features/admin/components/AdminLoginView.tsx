@@ -125,12 +125,12 @@ export function AdminLoginView(): React.JSX.Element {
           <button
             type="button"
             onClick={() => {
-              setEmail("a.vance@wranglersurgical.com");
-              setPassword("admin123");
+              setEmail("wranglerinstruments35@gmail.com");
+              setPassword("Wrangler!@#$%^&*()35");
             }}
             className="text-[11px] font-mono text-[var(--color-petrol-700)] hover:underline cursor-pointer"
           >
-            Fill Super Admin Demo Credentials (Dr. Alistair Vance)
+            Fill Super Admin Demo Credentials (Wrangler Instruments Admin)
           </button>
         </div>
       </div>

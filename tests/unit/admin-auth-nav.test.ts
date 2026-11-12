@@ -227,6 +227,52 @@ describe("Admin RBAC & Auth Store (P6-01)", () => {
       expect(result.current.hasPermission("quotes.read")).toBe(true);
     });
 
+    it("preserves authentic staff identity (fullName, email, ID) during role switching and return to owner", () => {
+      const realStaffUser: StaffMemberProfile = {
+        id: "real-uuid-38fefbd3",
+        email: "wranglerinstruments35@gmail.com",
+        fullName: "Wrangler Instruments Admin",
+        role: "owner",
+        roleTitle: ROLE_TITLES.owner,
+        permissions: ["*"],
+        isActive: true,
+        mfaEnforced: true,
+      };
+
+      const { result } = renderHook(() => useAdminAuth(), {
+        wrapper: ({ children }) =>
+          React.createElement(
+            AdminAuthProvider,
+            { initialStaff: realStaffUser },
+            children,
+          ),
+      });
+
+      expect(result.current.staffUser?.fullName).toBe("Wrangler Instruments Admin");
+      expect(result.current.staffUser?.email).toBe("wranglerinstruments35@gmail.com");
+
+      // Switch to sales
+      act(() => {
+        result.current.switchRolePersona("sales", true);
+      });
+
+      expect(result.current.staffUser?.role).toBe("sales");
+      expect(result.current.staffUser?.fullName).toBe("Wrangler Instruments Admin");
+      expect(result.current.staffUser?.email).toBe("wranglerinstruments35@gmail.com");
+      expect(result.current.staffUser?.id).toBe("real-uuid-38fefbd3");
+
+      // Switch back to owner
+      act(() => {
+        result.current.switchRolePersona("owner", true);
+      });
+
+      expect(result.current.staffUser?.role).toBe("owner");
+      // Assert it does NOT change to Dr. Alistair Vance
+      expect(result.current.staffUser?.fullName).toBe("Wrangler Instruments Admin");
+      expect(result.current.staffUser?.email).toBe("wranglerinstruments35@gmail.com");
+      expect(result.current.staffUser?.id).toBe("real-uuid-38fefbd3");
+    });
+
     it("strictly blocks privilege escalation when overrideIsTest is false (production mode)", () => {
       const initialViewer: StaffMemberProfile = {
         ...DEFAULT_ADMIN_STAFF,

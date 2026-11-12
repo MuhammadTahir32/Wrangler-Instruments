@@ -243,6 +243,10 @@ export function AdminAuthProvider({
     getInitialStaffUser(initialStaff),
   );
 
+  const [baseStaffUser, setBaseStaffUser] = useState<StaffMemberProfile | null>(() =>
+    getInitialStaffUser(initialStaff),
+  );
+
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -281,23 +285,59 @@ export function AdminAuthProvider({
                 "Session integrity failure: No active Supabase token found. Purging unverified staff session (VULN-03).",
               );
               setStaffUser(null);
+              setBaseStaffUser(null);
               if (typeof window !== "undefined") {
                 window.localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
               }
             }
-          } else if (staffUser && staffUser.id !== session.user.id) {
-            console.warn(
-              "Session user mismatch: Synchronizing staff profile with active token (VULN-03).",
-            );
-            setStaffUser(null);
-            if (typeof window !== "undefined") {
-              window.localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
-            }
+          } else {
+            // Active session found: Reconcile or hydrate authentic staff profile from staff_members
+            void Promise.resolve(
+              supabase
+                .from("staff_members")
+                .select("*, roles(name)")
+                .eq("id", session.user.id)
+                .single(),
+            )
+              .then(({ data: memberRow, error: memberErr }) => {
+                if (!isMounted || memberErr || !memberRow || !(memberRow as { is_active: boolean }).is_active) {
+                  return;
+                }
+                const roleName = ((memberRow as { roles?: { name?: string } }).roles?.name || "owner") as StaffRoleName;
+                const permissions = ROLE_PERMISSIONS_MAP[roleName] || [];
+                const authenticProfile: StaffMemberProfile = {
+                  id: (memberRow as { id: string }).id,
+                  email: (memberRow as { email: string }).email,
+                  fullName: (memberRow as { full_name: string }).full_name,
+                  role: roleName,
+                  roleTitle: ROLE_TITLES[roleName] || "Staff Member",
+                  permissions,
+                  isActive: (memberRow as { is_active: boolean }).is_active,
+                  mfaEnforced: (memberRow as { mfa_enforced: boolean }).mfa_enforced,
+                };
+
+                setBaseStaffUser(authenticProfile);
+
+                // If currently stored user was mock, uninitialized, or mismatched, restore authentic profile
+                setStaffUser((current) => {
+                  if (
+                    !current ||
+                    current.id.startsWith("staff-") ||
+                    current.fullName === "Dr. Alistair Vance" ||
+                    current.id !== session.user.id
+                  ) {
+                    return authenticProfile;
+                  }
+                  return current;
+                });
+              })
+              .catch(() => {});
           }
         })
         .catch(() => {
           if (isMounted) {
             setStaffUser(null);
+            setBaseStaffUser(null);
             if (typeof window !== "undefined") {
               window.localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
             }
@@ -311,6 +351,7 @@ export function AdminAuthProvider({
         if (!isMounted) return;
         if (event === "SIGNED_OUT" || !session) {
           setStaffUser(null);
+          setBaseStaffUser(null);
           if (typeof window !== "undefined") {
             window.localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
           }
@@ -370,19 +411,52 @@ export function AdminAuthProvider({
       }
 
       const permissions = ROLE_PERMISSIONS_MAP[role] || [];
-      setStaffUser({
-        id: `staff-${role}-simulated`,
-        email: `${role}@wranglersurgical.com`,
-        fullName: role === "owner" ? "Dr. Alistair Vance" : `Staff (${role.toUpperCase()})`,
-        role,
-        roleTitle: ROLE_TITLES[role],
-        permissions,
-        isActive: true,
-        mfaEnforced: role === "owner" || role === "admin",
-        lastLoginAt: new Date().toISOString(),
+
+      setStaffUser((prev) => {
+        const activeBase = baseStaffUser || prev;
+
+        // If an authenticated staff user is logged in (real email/id), preserve their authentic identity
+        if (activeBase && activeBase.email && !activeBase.id.startsWith("staff-")) {
+          return {
+            ...activeBase,
+            role,
+            roleTitle: ROLE_TITLES[role] || activeBase.roleTitle,
+            permissions,
+            mfaEnforced: role === "owner" || role === "admin" ? activeBase.mfaEnforced : false,
+          };
+        }
+
+        // If previous state had a non-mock identity, preserve it
+        if (prev && prev.email && !prev.id.startsWith("staff-")) {
+          return {
+            ...prev,
+            role,
+            roleTitle: ROLE_TITLES[role],
+            permissions,
+            mfaEnforced: role === "owner" || role === "admin" ? prev.mfaEnforced : false,
+          };
+        }
+
+        // Fallback for automated test harnesses or unauthenticated mock previews:
+        return {
+          id: activeBase?.id || `staff-${role}-simulated`,
+          email: activeBase?.email || `${role}@wranglersurgical.com`,
+          fullName:
+            activeBase?.fullName && activeBase.fullName !== "Dr. Alistair Vance"
+              ? activeBase.fullName
+              : role === "owner"
+                ? "Wrangler Instruments Admin"
+                : `Staff (${role.toUpperCase()})`,
+          role,
+          roleTitle: ROLE_TITLES[role],
+          permissions,
+          isActive: true,
+          mfaEnforced: role === "owner" || role === "admin",
+          lastLoginAt: new Date().toISOString(),
+        };
       });
     },
-    [],
+    [baseStaffUser],
   );
 
   const signInAsStaff = useCallback(
@@ -458,6 +532,7 @@ export function AdminAuthProvider({
           };
 
           setStaffUser(profile);
+          setBaseStaffUser(profile);
           setIsLoading(false);
           return { success: true };
         }
@@ -512,6 +587,7 @@ export function AdminAuthProvider({
       await supabase.auth.signOut();
     }
     setStaffUser(null);
+    setBaseStaffUser(null);
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
     }
