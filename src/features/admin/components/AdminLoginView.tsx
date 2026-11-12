@@ -119,20 +119,6 @@ export function AdminLoginView(): React.JSX.Element {
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </form>
-
-        {/* Quick Dev Preset Helper */}
-        <div className="pt-2 border-t border-[var(--color-steel-100)] text-center">
-          <button
-            type="button"
-            onClick={() => {
-              setEmail("wranglerinstruments35@gmail.com");
-              setPassword("Wrangler!@#$%^&*()35");
-            }}
-            className="text-[11px] font-mono text-[var(--color-petrol-700)] hover:underline cursor-pointer"
-          >
-            Fill Super Admin Demo Credentials (Wrangler Instruments Admin)
-          </button>
-        </div>
       </div>
     </div>
   );

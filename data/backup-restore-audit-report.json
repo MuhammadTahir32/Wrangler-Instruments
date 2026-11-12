@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12T17:00:31.600Z",
+  "generatedAt": "2026-11-12T17:24:08.463Z",
   "auditTask": "P11-05",
   "status": "PASS",
   "rpoMinutesSla": 5,
@@ -9,8 +9,8 @@
   "totalCoreTablesAudited": 21,
   "manifestTotalRows": 1533,
   "drillReport": {
-    "drillId": "drill-1794502831597-f85ot",
-    "executedAt": "2026-11-12T17:00:31.597Z",
+    "drillId": "drill-1794504248460-0zasu",
+    "executedAt": "2026-11-12T17:24:08.460Z",
     "sourceBackupId": "bak-prod-2026-11-12",
     "targetEnvironment": "staging",
     "status": "PASS",

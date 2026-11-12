@@ -80,7 +80,7 @@ describe("Admin Shell Suite (P6-01)", () => {
       expect(screen.queryByTestId("admin-shell-container")).not.toBeInTheDocument();
     });
 
-    it("allows filling demo super admin credentials to sign in", async () => {
+    it("allows entering staff credentials to sign in", async () => {
       render(
         <AdminAuthProvider initialStaff={null}>
           <AdminShell>
@@ -89,10 +89,12 @@ describe("Admin Shell Suite (P6-01)", () => {
         </AdminAuthProvider>,
       );
 
-      const demoBtn = screen.getByRole("button", {
-        name: /Fill Super Admin Demo Credentials/i,
+      fireEvent.change(screen.getByLabelText(/Institutional Email/i), {
+        target: { value: "wranglerinstruments35@gmail.com" },
       });
-      fireEvent.click(demoBtn);
+      fireEvent.change(screen.getByLabelText(/Password \/ Access Key/i), {
+        target: { value: "Wrangler!@#$%^&*()35" },
+      });
 
       const submitBtn = screen.getByRole("button", {
         name: /Enter Operations Console/i,
